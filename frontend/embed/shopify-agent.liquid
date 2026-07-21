@@ -1,0 +1,151 @@
+{% comment %}
+------------------------------------------------------------------------------
+  shopify-agent.liquid — Shopify Theme Embed Snippet
+  ---------------------------------------------------------------------------
+  Paste this into your Shopify theme's `theme.liquid` just before </body>
+  to embed the Shopify-Agent chat widget on your store.
+
+  Configuration (edit the "CONFIG" section below):
+    - CHAT_API_URL: The URL where your backend is deployed.
+    - FRONTEND_URL: The URL where your Next.js frontend is deployed.
+    - WIDGET_TITLE: The title shown in the chat header.
+    - PRIMARY_COLOR: The accent color for buttons/highlights.
+    - POSITION: 'right' or 'left' for the floating button.
+------------------------------------------------------------------------------
+{% endcomment %}
+
+{% assign CHAT_API_URL = "https://your-backend.example.com" %}
+{% assign FRONTEND_URL = "https://your-frontend.vercel.app" %}
+{% assign WIDGET_TITLE = "Product Assistant" %}
+{% assign PRIMARY_COLOR = "#2563eb" %}
+{% assign POSITION = "right" %}
+
+<style>
+  #shopify-agent-widget {
+    position: fixed;
+    bottom: 20px;
+    {{ POSITION }}: 20px;
+    z-index: 9999;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  #shopify-agent-toggle {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: {{ PRIMARY_COLOR }};
+    color: white;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  #shopify-agent-toggle:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  }
+
+  #shopify-agent-toggle svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  #shopify-agent-frame {
+    display: none;
+    position: fixed;
+    bottom: 90px;
+    {{ POSITION }}: 20px;
+    width: 380px;
+    height: 600px;
+    max-height: calc(100vh - 120px);
+    max-width: calc(100vw - 40px);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: white;
+    transition: opacity 0.3s, transform 0.3s;
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  #shopify-agent-frame.open {
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  #shopify-agent-frame iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+
+  @media (max-width: 480px) {
+    #shopify-agent-frame {
+      width: 100vw;
+      max-width: 100vw;
+      height: 100vh;
+      max-height: 100vh;
+      bottom: 0;
+      {{ POSITION }}: 0;
+      border-radius: 0;
+    }
+  }
+</style>
+
+<div id="shopify-agent-widget">
+  <button id="shopify-agent-toggle" onclick="toggleChat()" aria-label="Open chat">
+    <!-- Chat bubble icon -->
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12z"/>
+      <path d="M7 9h10v2H7zm0-3h10v2H7zm0 6h7v2H7z"/>
+    </svg>
+  </button>
+
+  <div id="shopify-agent-frame">
+    <iframe
+      src="{{ FRONTEND_URL }}?embed=true"
+      title="{{ WIDGET_TITLE }}"
+      allow="clipboard-write"
+    ></iframe>
+  </div>
+</div>
+
+<script>
+  var chatOpen = false;
+
+  function toggleChat() {
+    chatOpen = !chatOpen;
+    var frame = document.getElementById('shopify-agent-frame');
+    var toggle = document.getElementById('shopify-agent-toggle');
+
+    if (chatOpen) {
+      frame.classList.add('open');
+      toggle.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="24" height="24">
+          <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+        </svg>
+      `;
+    } else {
+      frame.classList.remove('open');
+      toggle.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="24" height="24">
+          <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12z"/>
+          <path d="M7 9h10v2H7zm0-3h10v2H7zm0 6h7v2H7z"/>
+        </svg>
+      `;
+    }
+  }
+
+  // Listen for messages from the iframe (e.g., close request)
+  window.addEventListener('message', function(event) {
+    if (event.data === 'close-chat' && chatOpen) {
+      toggleChat();
+    }
+  });
+</script>
