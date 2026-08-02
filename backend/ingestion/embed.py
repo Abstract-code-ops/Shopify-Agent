@@ -7,6 +7,7 @@ Includes rate-limit handling with exponential backoff.
 """
 
 import os
+import random
 import time
 from typing import Sequence
 
@@ -32,6 +33,17 @@ EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "gemini-embedding-001")
 client = genai.Client(api_key=GEMINI_API_KEY)
 
 
+def set_api_key(api_key: str):
+    """Override the Gemini API key at runtime (e.g. from CLI flag).
+
+    Call this *before* any embed calls if you want a key different from
+    the one in the environment or .env file.
+    """
+    global GEMINI_API_KEY, client
+    GEMINI_API_KEY = api_key
+    client = genai.Client(api_key=api_key)
+
+
 # Detect exact dimension at startup
 _EMBEDDING_DIM: int | None = None
 
@@ -45,8 +57,12 @@ def get_embedding_dimension() -> int:
     return _EMBEDDING_DIM
 
 
-def _call_with_retry(texts: list[str], max_retries: int = 5) -> list[list[float]]:
-    """Call embed_content with rate-limit retry and exponential backoff."""
+def _call_with_retry(texts: list[str], max_retries: int = 10) -> list[list[float]]:
+    """Call embed_content with rate-limit retry and jittered exponential backoff.
+
+    This is a last-resort defense — the TokenBucket in run_ingestion.py
+    handles primary pacing. Retries here are only for brief contention spikes.
+    """
     for attempt in range(1, max_retries + 1):
         try:
             result = client.models.embed_content(
@@ -56,9 +72,10 @@ def _call_with_retry(texts: list[str], max_retries: int = 5) -> list[list[float]
             return [e.values for e in result.embeddings]
         except genai_errors.ClientError as e:
             if "RESOURCE_EXHAUSTED" in str(e) or "429" in str(e):
-                # Parse retry delay from error message if available
-                wait = min(2 ** attempt * 5, 120)  # 10, 20, 40, 80, 120s
-                print(f"   ⏳ Rate limited. Retrying in {wait}s (attempt {attempt}/{max_retries})...")
+                base_wait = min(2 ** attempt * 2, 60)  # 4, 8, 16, 32, 60s
+                jitter = random.uniform(0.5, 1.5)
+                wait = base_wait * jitter
+                print(f"   ⏳ Rate limited. Retrying in {wait:.1f}s (attempt {attempt}/{max_retries})...")
                 time.sleep(wait)
             else:
                 raise

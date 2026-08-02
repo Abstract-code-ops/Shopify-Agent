@@ -128,13 +128,14 @@ def search(
         limit=limit,
         with_payload=True,
     )
+    points = hits.points or []
     return [
         {
             "id": hit.id,
             "score": hit.score,
-            "payload": hit.payload,
+            "payload": hit.payload or {},
         }
-        for hit in hits.points
+        for hit in points
     ]
 
 

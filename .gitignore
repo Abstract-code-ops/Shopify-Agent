@@ -2,3 +2,17 @@ node_modules/
 frontend/node_modules/
 
 .env
+
+# Ingestion checkpoint files (generated at runtime)
+.ingestion_checkpoint.json
+.ingestion_vectors.jsonl
+
+# Runtime artifacts (regenerated on demand)
+qdrant_storage/
+__pycache__/
+*.pyc
+backend/pylib/
+frontend/.next/
+*.log
+# Scratch file with a live API key — never commit
+s.txt

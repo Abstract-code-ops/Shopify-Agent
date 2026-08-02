@@ -372,8 +372,8 @@ def resolve_live_data(
             "tags": prod.get("tags") if live else payload.get("tags"),
             "options": prod.get("options") if live else None,
             "selected_options": live.get("selectedOptions") if live else None,
-            "seo_title": prod.get("seo", {}).get("title") if live else None,
-            "seo_description": prod.get("seo", {}).get("description") if live else None,
+            "seo_title": (prod.get("seo") or {}).get("title") if live else None,
+            "seo_description": (prod.get("seo") or {}).get("description") if live else None,
             "online_store_url": prod.get("onlineStoreUrl") if live else None,
             # ⚠️  Stale flags
             "price_is_stale": is_stale,

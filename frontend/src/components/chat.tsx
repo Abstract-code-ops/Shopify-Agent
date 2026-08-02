@@ -167,9 +167,11 @@ export default function Chat() {
   const [shouldAutoScroll, setShouldAutoScroll] = useState(true);
   const [isRTL, setIsRTL] = useState(false);
 
-  // Read backend URL from env var, fall back to localhost
+  // Read backend URL from env var, fall back to localhost.
+  // When using the Next.js rewrites proxy (next.config.ts), set this to empty
+  // so requests go to the same origin and get proxied to the backend.
   const API_BASE =
-    process.env.NEXT_PUBLIC_CHAT_API_URL || 'http://127.0.0.1:8000';
+    process.env.NEXT_PUBLIC_CHAT_API_URL || '';
 
   const handleScroll = () => {
     if (!containerRef.current) return;

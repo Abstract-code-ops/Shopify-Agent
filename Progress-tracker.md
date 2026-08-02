@@ -1,15 +1,15 @@
 # 📊 Progress Tracker — Shopify-Agent
 
-> **Last updated:** 2025-07-18  
+> **Last updated:** 2026-08-02  
 > **Repository:** `/workspaces/Shopify-Agent`
 
 ---
 
 ## Current Phase
 
-**Phase 4 / 5 / 6** — Chat Backend Tool Integration, Frontend Product Cards, Shopify Embed
+**Phase 7 — Production Bringup & Bugfixing**
 
-**Current Goal:** Complete Phase 4 (tool integration), Phase 5 (frontend cards), and Phase 6 (shopify embed snippet).
+**Current Goal:** Get the full stack (Qdrant + Backend + Frontend) running and talking to each other in Codespaces, fix pydantic_ai API migration issues, re-ingest store data.
 
 ---
 
@@ -29,6 +29,7 @@
 - [x] Orchestrator script (`run_ingestion.py`)
 - [x] Incremental sync via webhooks (`webhook_handler.py`)
 - [x] Qdrant storage populated with product data
+- [x] Direct GraphQL export fallback (`direct_export.py`) — faster for small stores, bypasses async Bulk Operations API
 
 ### Phase 3 — Retrieval Bridge ✅
 - [x] `resolve_live_data()` function: embed query → search Qdrant → batch live fetch via `nodes(ids: [...])`
@@ -56,7 +57,7 @@
   - Uses `fetch` + `ReadableStream` instead of `EventSource` for POST-based streaming
   - Handles new SSE event types (`text`, `tool_call`, `tool_return`, `products`, `done`)
   - Renders product cards inline when `products` events arrive
-  - Reads `NEXT_PUBLIC_CHAT_API_URL` env var (falls back to `http://127.0.0.1:8000`)
+  - Reads `NEXT_PUBLIC_CHAT_API_URL` env var (falls back to relative URL for proxy)
   - Shows loading states, typing animation, error messages
   - Empty state with example prompts
 - [x] `frontend/src/components/ProductCard.tsx`:
@@ -68,7 +69,7 @@
   - Stale data warning when live fetch failed
   - Storefront link (opens in new tab)
   - Responsive grid layout
-- [x] `frontend/.env.local` with `NEXT_PUBLIC_CHAT_API_URL`
+- [x] `frontend/.env.local` with `NEXT_PUBLIC_CHAT_API_URL` (set empty to use proxy)
 
 ### Phase 6 — Shopify Theme Embed ✅
 - [x] `frontend/embed/shopify-agent.liquid` — Liquid snippet for Shopify themes
@@ -78,6 +79,22 @@
   - Configurable position, primary color, widget title
   - Message listener for `close-chat` command
   - Z-index management for overlay
+
+### Phase 7 — Production Bringup & Bugfixing ✅
+- [x] Fixed `.env` comment syntax (`//` → `#`) to stop python-dotenv warnings
+- [x] Updated `agents.py` — provider name `google-gla` → `google` (pydantic_ai 2.14.1 API change)
+- [x] Switched model from `gemini-2.0-flash` → `gemini-3.1-flash-lite`
+- [x] Rewrote `chatStreamer.py` for pydantic_ai 2.14.1 (removed `.stream()`, uses `stream_text(delta=True)` + `all_messages()`)
+- [x] Fixed null-handling bugs causing `'NoneType' object is not subscriptable`:
+  - `search_products.py:118` — `r.get("description", "")[:300]` when key exists with `None` value
+  - `retrieval_bridge.py` — `prod.get("seo", {}).get("title")` when `seo` is GraphQL null
+  - `qdrant_store.py` — `hits.points or []` guard against None
+- [x] `embed.py` — increased retries (5→10) and max backoff (120s→300s) for Gemini rate limits
+- [x] `main.py` — auto-detect Codespaces frontend URL for CORS origins via `CODESPACE_NAME`
+- [x] `next.config.ts` — added rewrite proxy for `/chat/*` and `/health/*` to backend (avoids CORS issues)
+- [x] `chat.tsx` — changed default `API_BASE` from `http://127.0.0.1:8000` to `''` (relative, proxied)
+- [x] `QUICKSTART.md` — fixed Qdrant health check endpoint (`/` or `/healthz`, not `/health`)
+- [x] `direct_export.py` — created direct GraphQL export for small stores (bypasses slow Bulk Operations API)
 
 ### Cross-cutting ✅
 - [x] `DEPLOY.md` — comprehensive deployment guide covering:
@@ -97,17 +114,19 @@
 
 ## In Progress
 
-_Nothing currently in progress._
+- **Testing:** Search relevance + response style fixes shipped (2026-08-02) — verified live end-to-end. Further testing of edge cases ongoing.
+- **Data re-ingestion:** ✅ Complete — `shopify_products` collection fully re-populated (3,979 points, status green). Gemini free-tier rate-limit workaround (12 RPM × batch 10, checkpoint/resume) is in place for future re-syncs.
+- **Rate-limit discovery:** The real bottleneck is **TPM (tokens per minute)** and **RPD (requests per day)**, not RPM:
+  - Free tier: RPM=100, TPM=30K, RPD=1K
+  - Each store text is ~200 tokens (750 chars avg), so batch_size=100 hits TPM immediately
+  - Batch_size=10 × 12 RPM = 24K tokens/min (safe under 30K TPM)
+  - 3,979 points ÷ 10 = 398 batches × 1 RPD each = 398 RPD (tight but fits in 1K daily)
+  - Previous test runs burned through remaining RPD quota
 
 ---
 
 ## Next Up
 
-- **Testing:** End-to-end testing once dependencies can be installed
-  - Verify Qdrant connection
-  - Run ingestion pipeline against test store
-  - Verify chat agent tool calling with actual queries
-  - Verify frontend product card rendering
 - **Production hardening:**
   - Add rate limiting to `/chat/api/chat`
   - Add authentication to backend endpoints
@@ -145,11 +164,35 @@ _Nothing currently in progress._
 | **Point ID** | UUID v5 from GID | Deterministic — re-running ingestion overwrites existing points |
 | **Streaming** | SSE via POST + ReadableStream | Modern browser API, no EventSource limitations on POST |
 | **Frontend** | Next.js (same repo) | Existing project structure; Vercel deployment ready |
+| **API proxy** | Next.js rewrites | Avoids CORS issues in Codespaces; browser talks to same origin |
 
 ---
 
 ## Session Notes
 
-- **2025-07-18:** Completed Phases 4-6. Created `backend/tools/search_products.py`, updated `agents.py` with tool registration, rewrote `chatStreamer.py` with SSE tool-call events, updated `chat.py` with POST endpoint, fixed CORS in `main.py`, rewrote `config.py`. Updated frontend chat component to use fetch+ReadableStream with product card rendering. Created `ProductCard.tsx`. Created Shopify embed Liquid snippet. Wrote `DEPLOY.md` and `Progress-tracker.md`.
-- **Previous sessions:** Completed Phases 1-3 (introspection, ingestion pipeline, retrieval bridge). Qdrant storage populated. Backend skeleton (FastAPI + basic chat) already in place.
-- **Known limitation:** Cannot run `bash` commands on this machine (sandbox blocked). Code is ready for deployment but untested in runtime.
+- **2026-08-02 (session 1 — current):** Chat UX + search relevance fixes:
+  - Rewrote agent system prompt (`backend/utils/agents.py`) — concise by default: one line per product (name, price, availability), no stock/material commentary, no verbose descriptions unless the user explicitly asks about a specific product/tag/size/detail.
+  - Added data-driven attribute filtering to `backend/tools/search_products.py`:
+    - `_get_option_vocab()` scrolls Qdrant payloads (cached 600s) to learn the distinct `opt_*` values (color, size, material...) actually in the catalog.
+    - `_extract_option_filters()` — "what dresses they have in red" now applies an exact Qdrant filter `opt_color=Red` instead of relying on vector similarity (which mixed red + black dresses). Longest-phrase wins ("off white" > "white"); ambiguous phrases matching multiple fields are skipped ("leather" = color AND material); single-char values skipped (avoids "women's" matching size "S"); `opt_title` excluded; "check" stoplisted.
+    - Category refinement — queries naming a category ("dresses") keep only results whose title/product_type match, so "red dresses" doesn't surface red shoes/accessories (word-boundary match).
+    - Empty-result fallback — if filters match nothing (e.g. a color the store doesn't sell), retry unfiltered so users still get results.
+    - Hardened `_parse_filters`: no more IndexError on trailing "from ", vendor stopwords ("sorted by price", "made from wool"), and vendor/product_type values normalized to stored casing via vocab.
+  - Verified end-to-end: "what dresses they have in red" → agent replies "We have the Lace Dress in red ($579.60), available in select sizes." with 4 product cards, all `women's dresses` / color Red (no black dresses, no red heels/necklaces). "show me some dresses" → concise one-line-per-product list + offer for more details.
+- **2025-07-21 (session 2):** Production bringup session. Debugged backend startup failure (`.env` comment syntax, pydantic_ai provider rename). Switched model to `gemini-3.1-flash-lite`. Rewrote `chatStreamer.py` for pydantic_ai 2.14.1 API changes (`.stream()` removed). Fixed multiple `'NoneType' object is not subscriptable` bugs caused by GraphQL null values (`.get(key, default)` returns `None` when key exists with `null`). Added CORS auto-detection for Codespaces frontend URL. Set up Next.js rewrite proxy so frontend calls backend on same origin. Diagnosed poor search results: Qdrant collection had only 3 malformed points (no vectors). Created `direct_export.py` for faster data export. Deleted and began re-ingesting collection (3,979 points). Embedding step ongoing — rate limited by Gemini free tier (100 RPM).
+- **2025-07-21 (session 1):** Fixed Qdrant health check in QUICKSTART.md — Qdrant 1.18.x does not expose `GET /health` (returns 404). Correct endpoints are `GET /` (version info) and `GET /healthz` ("healthz check passed"). Confirmed Qdrant container was already running with populated `shopify_products` collection from previous sessions.
+- **Previous sessions:** Completed Phases 1-3 (introspection, ingestion pipeline, retrieval bridge). Qdrant storage populated. Backend skeleton (FastAPI + basic chat) already in place. Completed Phases 4-6 (tool integration, product cards, embed snippet). Wrote `DEPLOY.md` and `Progress-tracker.md`.
+- **2025-07-22 (session 1 — current):** Improved rate limiting in embedding pipeline:
+  - Rewrote `embed.py`: reduced retry backoff (10s→2s base), max (300s→60s), added jitter
+  - Rewrote `run_ingestion.py`: TokenBucket 95→60→30→10→12 RPM (settled on 12 RPM × batch_size=10)
+  - Discovered real bottleneck is **TPM (30K/min)** not RPM — store texts avg 200 tokens, so batch_size=10 keeps 24K tokens/min
+  - Created `checkpoint.py`: saves batch progress + vectors incrementally to `.ingestion_checkpoint.json` + `.ingestion_vectors.jsonl`  
+  - Updated `run_ingestion.py` with `--resume` flag — can pick up mid-way when quota resets
+  - Added `--gemini-api-key` flag — override the Gemini API key from the command line (uses `set_api_key()` in embed.py to reinitialize the client)
+  - Added `set_api_key()` to `embed.py` — allows runtime key override without re-import
+  - Daily RPD quota (1K) exhausted during testing; ingestion will resume with `python3 backend/ingestion/run_ingestion.py --direct --resume` once it resets
+- **Known limitations:**
+  - Gemini free-tier API key: RPM=100, TPM=30K, RPD=1K. Bulk ingestion of 3,979 points needs ~398 requests (each embedding 10 texts). At ~5s/request, embedding takes ~33 minutes once daily quota resets.
+  - Checkpoint files (`.ingestion_checkpoint.json`, `.ingestion_vectors.jsonl`) are created at project root — added to `.gitignore` recommended
+  - Qdrant `/health` endpoint doesn't exist in 1.18.x — use `/` or `/healthz`
+  - `dict.get(key, default)` returns `None` when key exists with GraphQL null — always use `(d.get(key) or default)` pattern

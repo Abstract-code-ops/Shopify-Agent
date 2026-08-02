@@ -32,6 +32,14 @@ def create_app() -> FastAPI:
         o.strip() for o in cors_origins_str.split(",") if o.strip()
     ]
 
+    # Auto-detect Codespaces preview URL so you don't need CORS_ORIGINS
+    # every time you spin up a new codespace.
+    codespace_name = os.getenv("CODESPACE_NAME")
+    if codespace_name:
+        codespace_frontend = f"https://{codespace_name}-3000.preview.app.github.dev"
+        if codespace_frontend not in cors_origins:
+            cors_origins.append(codespace_frontend)
+
     app.add_middleware(
         CORSMiddleware,
         allow_origins=cors_origins,
