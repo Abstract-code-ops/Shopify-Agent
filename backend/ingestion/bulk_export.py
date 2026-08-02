@@ -16,7 +16,7 @@ import io
 
 # ── Config ─────────────────────────────────────────────────────────────
 STORE_URL     = os.getenv("SHOPIFY_STORE_URL",     "test-store-sicheen.myshopify.com")
-ADMIN_TOKEN   = os.getenv("SHOPIFY_ACCESS_TOKEN",  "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")
+ADMIN_TOKEN   = os.getenv("SHOPIFY_ACCESS_TOKEN")
 API_VERSION   = os.getenv("SHOPIFY_API_VERSION",   "2024-10")
 API_ENDPOINT  = f"https://{STORE_URL}/admin/api/{API_VERSION}/graphql.json"
 HEADERS       = {"Content-Type": "application/json", "X-Shopify-Access-Token": ADMIN_TOKEN}

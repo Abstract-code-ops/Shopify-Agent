@@ -32,7 +32,7 @@ import qdrant_store
 
 # ── Config ─────────────────────────────────────────────────────────────
 STORE_URL = os.getenv("SHOPIFY_STORE_URL", "test-store-sicheen.myshopify.com")
-ADMIN_TOKEN = os.getenv("SHOPIFY_ACCESS_TOKEN", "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")
+ADMIN_TOKEN = os.getenv("SHOPIFY_ACCESS_TOKEN")
 STOREFRONT_TOKEN = os.getenv("SHOPIFY_STOREFRONT_TOKEN", "")
 API_VERSION = os.getenv("SHOPIFY_API_VERSION", "2024-10")
 ADMIN_API = f"https://{STORE_URL}/admin/api/{API_VERSION}/graphql.json"

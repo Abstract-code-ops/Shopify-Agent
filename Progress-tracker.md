@@ -170,6 +170,7 @@
 
 ## Session Notes
 
+- **2026-08-02 (session 2):** Security cleanup — removed the hardcoded Shopify Admin token (`shpat_...`) fallback from `retrieval_bridge.py`, `bulk_export.py`, and `direct_export.py`. Tokens now come only from `SHOPIFY_ACCESS_TOKEN` in `.env` (verified: all 3 modules resolve from env, app still works end-to-end). ⚠️ The old token value remains in git history — **rotate it in Shopify**. Also found `s.txt` at repo root containing what looks like a live Google API key — gitignored, not committed; move it into `.env` and rotate.
 - **2026-08-02 (session 1 — current):** Chat UX + search relevance fixes:
   - Rewrote agent system prompt (`backend/utils/agents.py`) — concise by default: one line per product (name, price, availability), no stock/material commentary, no verbose descriptions unless the user explicitly asks about a specific product/tag/size/detail.
   - Added data-driven attribute filtering to `backend/tools/search_products.py`:
