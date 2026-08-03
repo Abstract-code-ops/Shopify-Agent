@@ -14,5 +14,6 @@ __pycache__/
 backend/pylib/
 frontend/.next/
 *.log
+logs/
 # Scratch file with a live API key — never commit
 s.txt

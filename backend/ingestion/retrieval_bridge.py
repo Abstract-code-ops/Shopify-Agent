@@ -30,6 +30,12 @@ if _THIS_DIR not in sys.path:
 import embed as embed_mod
 import qdrant_store
 
+try:
+    from backend.tracing import trace
+except Exception:  # standalone usage — tracing is best-effort
+    def trace(stage: str, **data):
+        pass
+
 # ── Config ─────────────────────────────────────────────────────────────
 STORE_URL = os.getenv("SHOPIFY_STORE_URL", "test-store-sicheen.myshopify.com")
 ADMIN_TOKEN = os.getenv("SHOPIFY_ACCESS_TOKEN")
@@ -313,6 +319,20 @@ def resolve_live_data(
     #    out-of-stock products (step 4) still leaves up to `limit` results.
     candidate_limit = min(max(limit * 2, limit + 5), 40)
     hits = qdrant_store.search(query_vector, limit=candidate_limit, filter_dict=filters)
+    trace(
+        "qdrant.hits",
+        candidate_limit=candidate_limit,
+        hit_count=len(hits),
+        hits=[
+            {
+                "id": h["id"],
+                "score": round(h["score"], 4),
+                "title": h["payload"].get("product_title"),
+                "product_type": h["payload"].get("product_type"),
+            }
+            for h in hits
+        ],
+    )
     candidate_gids = []
     for hit in hits:
         gid = hit["payload"].get("variant_gid") or hit["payload"].get("product_gid")
@@ -331,6 +351,7 @@ def resolve_live_data(
     # 4. Merge
     results = []
     cache_hits = 0
+    dropped_out_of_stock = 0
     for hit in hits:
         payload = hit["payload"]
         gid = payload.get("variant_gid") or payload.get("product_gid", "")
@@ -395,12 +416,23 @@ def resolve_live_data(
         # as unavailable. Unknown availability (stale fallback without a
         # snapshot) is kept — we can't confirm it's out of stock.
         if result["available_for_sale"] is False:
+            dropped_out_of_stock += 1
             continue
 
         results.append(result)
 
     # Cap to the requested number of in-stock results.
     results = results[:limit]
+
+    # ── Observability: what survived the merge ─────────────────────────
+    trace(
+        "qdrant.merged",
+        kept=len(results),
+        dropped_out_of_stock=dropped_out_of_stock,
+        live_fetch_success=live_success,
+        cache_hits=cache_hits,
+        hits_requested=limit,
+    )
 
     return {
         "results": results,

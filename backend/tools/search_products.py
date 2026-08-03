@@ -21,6 +21,12 @@ if _INGESTION_DIR not in sys.path:
 
 from retrieval_bridge import resolve_live_data
 
+try:
+    from backend.tracing import trace
+except Exception:  # standalone usage — tracing is best-effort
+    def trace(stage: str, **data):
+        pass
+
 
 # ── Filter vocabulary (drives both the tool prompt and sanitization) ─────
 
@@ -236,6 +242,14 @@ def search_products(
         limit = max(1, min(int(limit), 20))
         filters = _sanitize_filters(filters)
 
+        # ── Observability: what the agent actually searched with ───────
+        trace(
+            "tool.search_products",
+            query=query[:300],
+            limit=limit,
+            filters=filters,
+        )
+
         # Call the retrieval bridge
         result = resolve_live_data(
             query_text=query,
@@ -290,6 +304,15 @@ def search_products(
                     "these are semantically similar products instead."
                 )
             products.append(product)
+
+        # ── Observability: what the search returned ────────────────────
+        trace(
+            "tool.search_products.result",
+            n=len(products),
+            titles=[p.get("title") for p in products],
+            scores=[p.get("score") for p in products],
+            filters_dropped=filters_dropped,
+        )
 
         return products
 

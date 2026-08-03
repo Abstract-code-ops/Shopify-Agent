@@ -112,5 +112,50 @@ async def stream_chat_response(agent: Agent, user_message: str):
                             except (json.JSONDecodeError, TypeError, AttributeError):
                                 pass
 
+        # ── Observability: message history + usage + answer (A+B) ──────
+        # Everything the model saw and said: the exact prompt, the exact
+        # search_products args it emitted, the tool result it received, the
+        # streamed answer, and token usage. Truncated to keep traces small.
+        try:
+            from backend.tracing import trace
+
+            def _summarize(messages) -> list[dict]:
+                out = []
+                for m in messages:
+                    if isinstance(m, ModelRequest):
+                        for p in m.parts:
+                            if isinstance(p, TextPart):
+                                out.append({"role": "user", "content": str(p.content)[:500]})
+                            elif isinstance(p, ToolReturnPart):
+                                out.append({
+                                    "role": "tool_return",
+                                    "tool": p.tool_name,
+                                    "content": str(p.content)[:500],
+                                })
+                    elif isinstance(m, ModelResponse):
+                        for p in m.parts:
+                            if isinstance(p, ToolCallPart):
+                                out.append({
+                                    "role": "tool_call",
+                                    "tool": p.tool_name,
+                                    "args": str(p.args)[:500],
+                                })
+                            elif isinstance(p, TextPart):
+                                out.append({"role": "assistant", "content": str(p.content)[:500]})
+                return out
+
+            trace("llm.messages", messages=_summarize(result.all_messages()))
+            usage = result.usage  # attribute (RunUsage) in pydantic_ai 2.14.x
+            if usage is not None:
+                trace(
+                    "llm.usage",
+                    input_tokens=usage.input_tokens,
+                    output_tokens=usage.output_tokens,
+                    requests=usage.requests,
+                )
+            trace("llm.answer", text=full_text[:2000])
+        except Exception as e:
+            print(f"   ⚠  trace (llm) error: {e}")
+
         # ── Signal completion ─────────────────────────────────────────
         yield f"data: {json.dumps({'type': 'done', 'role': 'assistant'})}\n\n"

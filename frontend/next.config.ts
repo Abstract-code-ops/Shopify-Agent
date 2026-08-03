@@ -22,6 +22,10 @@ const nextConfig: NextConfig = {
         source: "/health/:path*",
         destination: `${process.env.NEXT_PUBLIC_CHAT_API_URL || "http://127.0.0.1:8000"}/health/:path*`,
       },
+      {
+        source: "/history/:path*",
+        destination: `${process.env.NEXT_PUBLIC_CHAT_API_URL || "http://127.0.0.1:8000"}/history/:path*`,
+      },
     ];
   },
 };

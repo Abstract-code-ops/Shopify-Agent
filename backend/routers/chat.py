@@ -10,6 +10,7 @@ or ReadableStream.
 """
 
 import json
+import time
 import uuid
 
 from fastapi import APIRouter, Request
@@ -17,6 +18,7 @@ from fastapi.responses import StreamingResponse, JSONResponse
 
 from backend.utils.agents import agent, answer_question
 from backend.tools.search_products import search_products
+from backend.tracing import trace, new_request_id, set_request_id
 
 router = APIRouter()
 
@@ -61,7 +63,35 @@ async def chat_api(request: Request):
                 content={"error": "message is required", "session_id": session_id},
             )
 
-        return answer_question(message)
+        # ── Observability: correlate every stage of this request ──────
+        request_id = new_request_id()
+        set_request_id(request_id)
+        started = time.time()
+        trace(
+            "chat.request",
+            request_id=request_id,
+            message=message[:500],
+            session_id=session_id,
+        )
+
+        response = answer_question(message)
+
+        async def _stream_with_trace():
+            """Pass through the SSE stream, then log completion/latency."""
+            try:
+                async for chunk in response.body_iterator:
+                    yield chunk
+            finally:
+                trace(
+                    "chat.complete",
+                    latency_ms=round((time.time() - started) * 1000),
+                )
+
+        return StreamingResponse(
+            _stream_with_trace(),
+            media_type=response.media_type,
+            headers=dict(response.headers),
+        )
 
     except json.JSONDecodeError:
         return JSONResponse(

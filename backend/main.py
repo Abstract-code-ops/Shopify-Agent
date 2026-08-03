@@ -10,7 +10,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.routers import health, chat
+from backend.routers import health, chat, history
 from backend.ingestion.webhook_handler import router as webhook_router
 
 
@@ -51,6 +51,7 @@ def create_app() -> FastAPI:
     # ── Routers ─────────────────────────────────────────────────────────
     app.include_router(health.router, prefix="/health", tags=["health"])
     app.include_router(chat.router, prefix="/chat", tags=["chat"])
+    app.include_router(history.router, prefix="/history", tags=["history"])
     app.include_router(webhook_router, prefix="", tags=["webhooks"])
 
     return app
