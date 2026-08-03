@@ -29,6 +29,7 @@ interface ProductCardProps {
 export default function ProductCard({ product }: ProductCardProps) {
   const {
     title,
+    description,
     price,
     compare_at_price,
     available_for_sale,
@@ -114,6 +115,13 @@ export default function ProductCard({ product }: ProductCardProps) {
         <h3 className="font-semibold text-sm text-white line-clamp-2 leading-tight">
           {title || 'Unknown Product'}
         </h3>
+
+        {/* Short description snippet (kept brief — not detailed) */}
+        {description && (
+          <p className="text-xs text-gray-300 line-clamp-2 leading-snug">
+            {description}
+          </p>
+        )}
 
         {/* Vendor + Type */}
         <div className="text-xs text-gray-400">

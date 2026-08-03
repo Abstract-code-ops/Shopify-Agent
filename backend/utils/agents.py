@@ -23,7 +23,12 @@ if not GEMINI_API_KEY:
 
 # ── Import tool function ────────────────────────────────────────────────
 
-from backend.tools.search_products import search_products, TOOL_DEFINITION
+from backend.tools.search_products import (
+    search_products,
+    TOOL_DEFINITION,
+    get_filter_vocab,
+    format_filter_vocab,
+)
 
 # ── Agent setup ─────────────────────────────────────────────────────────
 
@@ -35,6 +40,16 @@ agent = Agent(
         "When a user asks about products or wants recommendations, use the "
         "search_products tool. The tool returns live pricing and availability "
         "from Shopify.\n\n"
+        "Filter extraction: when the user's question implies attributes — brand/"
+        "vendor, product type/category, color, size, material, status, tags — "
+        "extract them into the `filters` argument of search_products. The "
+        "available filter fields and their valid values are listed in the "
+        "'Available filters' section below; only use fields and values from "
+        "that list, never invent values. Prefer an exact filter over vector "
+        "similarity when the user names a specific attribute value (e.g. "
+        "\"red dresses\" → filters={\"product_type\": \"women's dresses\", "
+        "\"opt_color\": \"Red\"}). Leave filters empty when the query is "
+        "purely semantic.\n\n"
         "Response style:\n"
         "- Be concise. Short answers, no filler.\n"
         "- For catalog/search questions, list the matching products in one short "
@@ -62,6 +77,16 @@ agent = Agent(
         )
     ],
 )
+
+
+# ── Dynamic system prompt: available filter vocabulary ──────────────────
+# Injected per-request (lazily, with a 600s cache) so the agent always sees
+# the filters/values that actually exist in the catalog. Qdrant being down
+# degrades this to a "no filters" notice rather than failing the agent.
+
+@agent.system_prompt
+def available_filters_prompt() -> str:
+    return format_filter_vocab(get_filter_vocab())
 
 
 # ── Public API ──────────────────────────────────────────────────────────

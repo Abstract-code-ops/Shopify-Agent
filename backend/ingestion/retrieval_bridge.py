@@ -309,8 +309,10 @@ def resolve_live_data(
     # 1. Embed the query
     query_vector = embed_mod.embed_text(query_text)
 
-    # 2. Search Qdrant
-    hits = qdrant_store.search(query_vector, limit=limit, filter_dict=filters)
+    # 2. Search Qdrant — fetch extra candidates so filtering out
+    #    out-of-stock products (step 4) still leaves up to `limit` results.
+    candidate_limit = min(max(limit * 2, limit + 5), 40)
+    hits = qdrant_store.search(query_vector, limit=candidate_limit, filter_dict=filters)
     candidate_gids = []
     for hit in hits:
         gid = hit["payload"].get("variant_gid") or hit["payload"].get("product_gid")
@@ -389,7 +391,16 @@ def resolve_live_data(
         if result["handle"]:
             result["storefront_url"] = f"https://{STORE_URL}/products/{result['handle']}"
 
+        # Never surface out-of-stock products: drop results Shopify reports
+        # as unavailable. Unknown availability (stale fallback without a
+        # snapshot) is kept — we can't confirm it's out of stock.
+        if result["available_for_sale"] is False:
+            continue
+
         results.append(result)
+
+    # Cap to the requested number of in-stock results.
+    results = results[:limit]
 
     return {
         "results": results,

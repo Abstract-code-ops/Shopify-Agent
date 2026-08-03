@@ -40,7 +40,7 @@
 
 ### Phase 4 — Chat Backend Tool Integration ✅
 - [x] `backend/tools/search_products.py` — tool function that embeds query, searches Qdrant, calls `resolve_live_data()`
-- [x] Natural-language filter extraction (vendor, product_type from query text)
+- [x] Agent-driven filter extraction — the LLM extracts structured `filters` (vendor, product_type, opt_* options, status, category, tags, sku) from the user's query; available fields/values are injected into the agent's system prompt from the live Qdrant vocabulary (see Session Notes 2026-08-02)
 - [x] `backend/utils/agents.py` — pydantic_ai agent with `search_products` registered as callable tool
 - [x] `backend/utils/chatStreamer.py` — SSE streaming with tool-call events:
   - `text` events for streamed tokens
@@ -170,6 +170,16 @@
 
 ## Session Notes
 
+- **2026-08-02 (session 3):** Reworked filter extraction — manual keyword heuristics replaced with LLM-driven filtering:
+  - `search_products()` now takes a `filters: dict[str,str] | None` argument; the agent extracts structured filters from the user's semantic query and passes them to the tool for filtered vector search (exact-match Qdrant payload conditions, ANDed).
+  - `get_filter_vocab()` (renamed from `_get_option_vocab`) collects distinct filterable values from the catalog — `product_type`, `vendor`, `category`, `status`, `sku`, `tags`, and all `opt_*` variant options (color/size/material...), cached 600s, fails open when Qdrant is down. Failures are **not** cached, so the prompt recovers as soon as Qdrant does.
+  - `format_filter_vocab()` renders the vocabulary as an "Available filters" section appended to the agent's system prompt via a dynamic `@agent.system_prompt` — the model only filters on fields/values that actually exist in the store.
+  - Removed `_parse_filters`, `_extract_option_filters`, `_category_words`/`_CATEGORY_TOKENS` and the category-refinement post-filter (semantics now handled by the LLM). 🐛 Side-discovery: the old `_FILTER_MAP` matched on camelCase `productType`, which never exists in the payload — the old manual filters were silently dead; agent filters use the real `product_type` key.
+  - Kept + hardened: `_sanitize_filters()` (synonym aliases brand→vendor, type→product_type; drops invented fields; case-normalizes values to stored casing) and the 0-hit fallback — now retries unfiltered AND sets `filters_dropped=true` + a `filter_note` on every result so the LLM caveats that results are similar, not filter-exact.
+  - `opt_title` excluded from vocab by exact key (not substring — `opt_subtitle` stays valid). `TOOL_DEFINITION` trimmed to name+description (pydantic_ai derives the JSON schema from the function signature + docstring).
+  - **Qdrant restarted** (`docker start qdrant`) — v1.18.3, `healthz check passed`, `shopify_products` green: 3,979 points / 3,500 indexed, 3072-dim cosine.
+  - **Verified live end-to-end** (with `.env` loaded): vocab loads 11 fields — `product_type` (76), `vendor` (108), `opt_color` (280), `opt_size` (134), plus `opt_material`, `opt_scent`, `opt_size_free`, `category`, `status` (ACTIVE), `sku`, `tags`. `search_products("lace dress", filters={"opt_color": "Red"})` → 3 Lace Dress results, live price 579.60, `price_is_stale=False`, `filters_dropped=None` (filters matched, no fallback). Unfiltered semantic search works; fail-open confirmed (missing `SHOPIFY_ACCESS_TOKEN` → stale snapshot + `price_is_stale=True`, no crash).
+  - Verified via mocked smoke tests: schema exposes `filters` (query required, filters optional), sanitization, fallback, dynamic prompt.
 - **2026-08-02 (session 2):** Security cleanup — removed the hardcoded Shopify Admin token (`shpat_...`) fallback from `retrieval_bridge.py`, `bulk_export.py`, and `direct_export.py`. Tokens now come only from `SHOPIFY_ACCESS_TOKEN` in `.env` (verified: all 3 modules resolve from env, app still works end-to-end). ⚠️ The old token value remains in git history — **rotate it in Shopify**. Also found `s.txt` at repo root containing what looks like a live Google API key — gitignored, not committed; move it into `.env` and rotate.
 - **2026-08-02 (session 1 — current):** Chat UX + search relevance fixes:
   - Rewrote agent system prompt (`backend/utils/agents.py`) — concise by default: one line per product (name, price, availability), no stock/material commentary, no verbose descriptions unless the user explicitly asks about a specific product/tag/size/detail.

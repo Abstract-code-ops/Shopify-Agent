@@ -2,12 +2,14 @@
 search_products.py — Tool for the chat agent to search products via vector DB + live bridge.
 
 This is registered as a callable tool with the pydantic_ai agent.
-The agent decides when to invoke it based on the conversation context.
+The agent decides when to invoke it based on the conversation context and
+extracts structured `filters` from the user's natural-language query — the
+available filter fields/values are listed in the agent's system prompt
+(see format_filter_vocab), so filtering reflects the LLM's understanding of
+the query instead of keyword heuristics.
 """
 
-import json
 import os
-import re
 import sys
 import time
 from typing import Any
@@ -20,102 +22,49 @@ if _INGESTION_DIR not in sys.path:
 from retrieval_bridge import resolve_live_data
 
 
-# ── Natural-language filter parser ──────────────────────────────────────
+# ── Filter vocabulary (drives both the tool prompt and sanitization) ─────
 
-# Common filter keywords mapped to Qdrant payload field names
-_FILTER_MAP = {
-    "product_type": "productType",
-    "product type": "productType",
-    "product-type": "productType",
-    "type": "productType",
-    "vendor": "vendor",
+# Static payload fields the agent may filter on. `opt_*` variant option
+# fields (color, size, material, ...) are discovered dynamically from the
+# catalog since they vary per store.
+_FILTER_FIELDS = ("vendor", "product_type", "category", "status", "sku", "tags")
+
+# Agent-facing synonyms → actual Qdrant payload field names.
+_FILTER_ALIASES = {
     "brand": "vendor",
-    "category": "category",
+    "type": "product_type",
+    "producttype": "product_type",
+    "product type": "product_type",
+    "product-type": "product_type",
     "tag": "tags",
-    "tags": "tags",
-    "status": "status",
-    "sku": "sku",
+    "availability": "status",
+    "lifecycle": "status",
 }
-
-# Value normalizers (lowercase keyword fields)
-_KEYWORD_FIELDS = {"product_type", "vendor", "category", "status"}
-
-
-# Words that can follow "from/by/brand" in a query without being a vendor name
-_VENDOR_STOPWORDS = {
-    "price", "prices", "pricing", "sale", "sales", "stock", "the", "a", "an",
-    "us", "me", "you", "your", "wool", "cotton", "linen", "leather", "silk",
-    "cashmere", "polyester", "hemp", "what", "which", "where", "how",
-}
-
-
-def _parse_filters(user_message: str) -> dict[str, str] | None:
-    """
-    Attempt to extract filter conditions from natural language.
-    Very simple keyword-based parser. Patterns like:
-      "mattresses from brand SleepCo" → {"vendor": "SleepCo"}
-      "queen size foam mattress" → no filter (all semantic)
-      "products of type Mattress" → {"productType": "Mattress"}
-    Returns None if no filters detected.
-    """
-    # Look for "from <vendor/brand>" pattern
-    lower_msg = user_message.lower()
-    filters = {}
-
-    def _next_word(idx: int) -> str:
-        """Word right after the pattern match, or '' if the message ends there."""
-        rest = user_message[idx:].strip().split()
-        if not rest:
-            return ""
-        return rest[0].strip(".,;:!?")
-
-    # "from <brand>" or "by <vendor>" pattern
-    for pattern in ["from ", "by ", "brand "]:
-        idx = lower_msg.find(pattern)
-        if idx < 0:
-            continue
-        word = _next_word(idx + len(pattern)).lower()
-        # "sorted by price", "made from wool" etc. are not vendor mentions
-        if word and word not in _VENDOR_STOPWORDS:
-            filters["vendor"] = _normalize_field_value("vendor", word)
-
-    # "type <product_type>" pattern
-    for pattern in ["type ", "category "]:
-        idx = lower_msg.find(pattern)
-        if idx < 0:
-            continue
-        word = _next_word(idx + len(pattern))
-        # Check the word after "type" — if it's "of" or "is", skip
-        if word and word.lower() not in ("of", "is", "=", ":", "and", "the"):
-            filters["product_type"] = _normalize_field_value("product_type", word)
-
-    return filters if filters else None
-
-
-# ── Option-value filter extraction ──────────────────────────────────────
 
 _OPTION_VOCAB_TTL = 600  # seconds — re-check vocabulary when data changes
 # Option keys that are NOT attribute filters (e.g. variant titles like "Black")
-_OPTION_VOCAB_EXCLUDE = ("title",)
-# Option values that are also common English words — too ambiguous to filter on
-_OPTION_VALUE_STOPLIST = {"check"}
+# — excluded by exact key, not substring, so e.g. opt_subtitle stays valid.
+_OPTION_VOCAB_EXCLUDE = ("opt_title",)
 
-_option_vocab_cache: tuple[float, dict[str, list[str]]] | None = None
+_vocab_cache: tuple[float, dict[str, list[str]]] | None = None
 
 
-def _get_option_vocab() -> dict[str, list[str]]:
+def get_filter_vocab() -> dict[str, list[str]]:
     """
-    Distinct option values currently stored in Qdrant, keyed by payload field.
+    Distinct filter values currently stored in Qdrant, keyed by payload field.
 
     Returns e.g. {"opt_color": ["Black", "Navy", ...], "opt_size": ["Medium", ...],
-    "vendor": ["Marsell", ...], "product_type": ["women's dresses", ...]}.
-    opt_* entries drive attribute-filter extraction; vendor/product_type are used
-    to normalize explicit "from/by/type" mentions to the casing Qdrant stores.
+    "vendor": ["Marsell", ...], "product_type": ["women's dresses", ...],
+    "status": ["ACTIVE"], "category": [...], "tags": [...], "sku": [...]}.
+
+    Drives (a) the agent prompt — which filters exist and which values are
+    valid — and (b) filter sanitization in search_products. Cached for
+    _OPTION_VOCAB_TTL seconds; fails open (empty dict) when Qdrant is down.
     """
-    global _option_vocab_cache
+    global _vocab_cache
     now = time.time()
-    if _option_vocab_cache and now - _option_vocab_cache[0] < _OPTION_VOCAB_TTL:
-        return _option_vocab_cache[1]
+    if _vocab_cache and now - _vocab_cache[0] < _OPTION_VOCAB_TTL:
+        return _vocab_cache[1]
 
     import qdrant_store
 
@@ -133,121 +82,145 @@ def _get_option_vocab() -> dict[str, list[str]]:
             for p in points:
                 payload = p.payload or {}
                 for key, value in payload.items():
-                    if not isinstance(value, str) or not value.strip():
-                        continue
-                    # Options are attribute filters (color, size, ...) — except
-                    # variant-title options, which aren't attributes.
                     if key.startswith("opt_"):
-                        if any(ex in key for ex in _OPTION_VOCAB_EXCLUDE):
+                        # Options are attribute filters (color, size, ...) — except
+                        # variant-title options, which aren't attributes.
+                        if key in _OPTION_VOCAB_EXCLUDE:
                             continue
-                    # vendor/product_type are also attribute-like filters.
-                    elif key not in ("vendor", "product_type"):
-                        continue
-                    vocab.setdefault(key, set()).add(value.strip())
+                        if isinstance(value, str) and value.strip():
+                            vocab.setdefault(key, set()).add(value.strip())
+                    elif key in _FILTER_FIELDS:
+                        if isinstance(value, list):
+                            for v in value:
+                                if isinstance(v, str) and v.strip():
+                                    vocab.setdefault(key, set()).add(v.strip())
+                        elif isinstance(value, str) and value.strip():
+                            vocab.setdefault(key, set()).add(value.strip())
             if offset is None:
                 break
     except Exception as e:
-        print(f"   ⚠  Could not load option vocabulary: {e}")
-        vocab = {}
-
-    _option_vocab_cache = (now, {k: list(v) for k, v in vocab.items()})
-    return _option_vocab_cache[1]
-
-
-def _normalize_field_value(field: str, word: str) -> str:
-    """
-    Return `word` in the casing Qdrant actually stores, so case-sensitive
-    keyword matches succeed. Falls back to the raw word when unknown.
-    """
-    vocab = _get_option_vocab()
-    word_lower = word.lower()
-    for stored in vocab.get(field, []):
-        if stored.lower() == word_lower:
-            return stored
-    return word
-
-
-def _extract_option_filters(user_message: str) -> dict[str, str]:
-    """
-    Detect option values (color, size, material, ...) mentioned in the query.
-
-    Examples: "what dresses they have in red" → {"opt_color": "Red"}
-              "red dress size medium"        → {"opt_size": "Medium", "opt_color": "Red"}
-              "off white top"                → {"opt_color": "Off White"}
-    Only matches values that actually exist in the catalog. Single-character
-    values (e.g. size "S") are skipped — "women's" would otherwise match "S".
-    Phrases matching multiple option fields (e.g. "leather" is both a color
-    and a material) are skipped as ambiguous; longer phrases win over
-    sub-phrases ("off white" over "white").
-    """
-    vocab = _get_option_vocab()
-    if not vocab:
+        # Fail open — but do NOT cache the failure, otherwise the prompt says
+        # "no filters" and opt_* filters are dropped for the full TTL after
+        # Qdrant recovers.
+        print(f"   ⚠  Could not load filter vocabulary: {e}")
         return {}
-    lower_msg = f" {re.sub(r'\s+', ' ', user_message.lower()).strip()} "
 
-    # phrase -> [(key, value), ...] for every stored value whose text appears in the query
-    matches: dict[str, list[tuple[str, str]]] = {}
-    for key, values in vocab.items():
-        if not key.startswith("opt_"):
-            continue  # vendor/product_type handled by _parse_filters instead
-        for value in values:
-            v_lower = " ".join(value.lower().split())
-            if len(v_lower) < 2 or v_lower in _OPTION_VALUE_STOPLIST:
-                continue
-            if re.search(rf"(?<![a-z0-9]){re.escape(v_lower)}(?![a-z0-9])", lower_msg):
-                matches.setdefault(v_lower, []).append((key, value))
+    _vocab_cache = (now, {k: sorted(v) for k, v in vocab.items()})
+    return _vocab_cache[1]
 
-    filters: dict[str, str] = {}
-    for phrase in sorted(matches, key=len, reverse=True):
-        candidates = matches[phrase]
-        # Ambiguous phrase (one value, several option fields) — skip, let the
-        # vector search decide.
-        if len({key for key, _ in candidates}) > 1:
+
+def format_filter_vocab(vocab: dict[str, list[str]] | None = None) -> str:
+    """
+    Render the available-filter vocabulary as a prompt section telling the
+    agent which `filters` it may pass to search_products and which values
+    are valid for each field.
+    """
+    vocab = vocab if vocab is not None else get_filter_vocab()
+    if not vocab:
+        return (
+            "Available filters: none currently known (catalog vocabulary "
+            "unavailable) — search without filters."
+        )
+
+    lines = [
+        "Available filters for search_products — pass them in the `filters` "
+        "argument. Each filter is an exact-match condition ANDed with the others.",
+    ]
+    order = ["product_type", "vendor", "category", "status", "tags", "sku"]
+    seen = set(order)
+    keys = order + sorted(k for k in vocab if k not in seen)
+
+    labels = {
+        "product_type": "product_type (product type/category of the item)",
+        "vendor": "vendor (brand)",
+        "status": "status (product lifecycle status)",
+        "category": "category (merchandising category path)",
+        "tags": "tags (product tags; matches any product carrying this tag)",
+        "sku": "sku (stock-keeping unit)",
+    }
+
+    for key in keys:
+        values = vocab.get(key)
+        if not values:
             continue
-        key, value = candidates[0]
-        filters.setdefault(key, value)  # most specific (longest) phrase wins per key
-    return filters
+        if len(values) > 30:
+            shown = ", ".join(repr(v) for v in values[:30]) + f", ... ({len(values)} total)"
+        else:
+            shown = ", ".join(repr(v) for v in values)
+        label = labels.get(key, f"{key} (variant option: color, size, material, ...)")
+        lines.append(f"- {label}: {shown}")
+
+    lines.append(
+        "Rules: only use fields and values listed above; never invent a value. "
+        "Leave `filters` empty ({}) when the query is purely semantic."
+    )
+    return "\n".join(lines)
 
 
-# ── Category refinement ─────────────────────────────────────────────────
-
-# Product-category words we can spot in a query and use to prefer matching results
-_CATEGORY_TOKENS = frozenset({
-    "dress", "dresses", "top", "tops", "pant", "pants", "trouser", "trousers",
-    "shoe", "shoes", "boot", "boots", "sandal", "sandals", "heel", "heels",
-    "coat", "coats", "jacket", "jackets", "skirt", "skirts", "knit", "knits",
-    "knitwear", "shirt", "shirts", "sweater", "sweaters", "jean", "jeans",
-    "bag", "bags", "necklace", "necklaces", "ring", "rings", "earring",
-    "earrings", "scarf", "scarves", "hat", "hats", "glove", "gloves",
-    "sock", "socks", "lingerie", "swim", "swimwear", "short", "shorts",
-    "jumper", "jumpers", "hoodie", "hoodies", "tee", "tees", "t-shirt",
-    "t-shirts", "blouse", "blouses", "cardigan", "cardigans", "gown", "gowns",
-    "jumpsuit", "jumpsuits", "suit", "suits", "vest", "vests", "tank", "tanks",
-    "camisole", "camisoles", "legging", "leggings", "belt", "belts", "wallet",
-    "wallets", "watch", "watches", "accessory", "accessories", "footwear",
-    "button-up", "button-ups", "oxford", "oxfords",
-})
+def _match_vocab_value(vocab: dict[str, list[str]], field: str, value: str) -> str | None:
+    """Return `value` in the casing Qdrant stores (case-insensitive), or None."""
+    target = value.strip().lower()
+    for stored in vocab.get(field, []):
+        if stored.lower() == target:
+            return stored
+    return None
 
 
-def _category_words(query: str) -> set[str]:
-    """Product-category words mentioned in the query (e.g. {'dress'})."""
-    return {w for w in re.findall(r"[a-z0-9-]+", query.lower()) if w in _CATEGORY_TOKENS}
+def _sanitize_filters(filters: dict[str, str] | None) -> dict[str, str] | None:
+    """
+    Normalize agent-supplied filters before handing them to the vector search:
+    - map synonyms (brand → vendor, type → product_type)
+    - drop unknown fields (the agent can only filter on catalog fields)
+    - case-normalize values to the casing Qdrant stores, so exact matches hit
+
+    Returns None when no usable filters remain. Unknown values are kept as-is
+    (they may be legitimate new catalog entries); the unfiltered-retry fallback
+    in search_products covers values that match nothing.
+    """
+    if not filters:
+        return None
+
+    vocab = get_filter_vocab()
+    # Static fields are always admissible; opt_* only if seen in the catalog.
+    known_fields = set(_FILTER_FIELDS) | set(vocab)
+
+    cleaned: dict[str, str] = {}
+    for key, value in filters.items():
+        if not isinstance(key, str) or not isinstance(value, str) or not value.strip():
+            continue
+        field = _FILTER_ALIASES.get(key.strip().lower(), key.strip().lower())
+        if field not in known_fields:
+            continue  # unknown field — the agent invented it; ignore rather than fail
+        stored = _match_vocab_value(vocab, field, value)
+        cleaned[field] = stored or value.strip()
+
+    return cleaned or None
 
 
 # ── Tool implementation ─────────────────────────────────────────────────
 
-def search_products(query: str, limit: int = 8) -> list[dict[str, Any]]:
+def search_products(
+    query: str,
+    limit: int = 8,
+    filters: dict[str, str] | None = None,
+) -> list[dict[str, Any]]:
     """
-    Search Shopify products using semantic vector search.
-    
-    The query is embedded and matched against the Qdrant vector database.
-    Results are enriched with live (authoritative) price/availability data
-    from Shopify.
-    
+    Search Shopify products using semantic vector search, optionally filtered.
+
+    The query is embedded and matched against the Qdrant vector database,
+    combined with exact-match payload filters (vendor, product_type, status,
+    category, sku, tags, and variant options like opt_color/opt_size) supplied
+    by the caller. Results are enriched with live (authoritative) price and
+    availability data from Shopify.
+
     Args:
-        query: Natural language search query (e.g. "foam mattress queen size")
-        limit: Maximum number of results to return (default 8, max 20)
-    
+        query: Natural language search query (e.g. "foam mattress queen size").
+        limit: Maximum number of results to return (default 8, max 20).
+        filters: Optional exact-match payload filters, e.g.
+            {"product_type": "women's dresses", "opt_color": "Red"}.
+            Field names and values should come from the available-filters
+            list in the system prompt. Conditions are ANDed together.
+
     Returns:
         A list of product result dicts with keys:
         - title, description, price, compare_at_price, inventory_quantity,
@@ -255,57 +228,42 @@ def search_products(query: str, limit: int = 8) -> list[dict[str, Any]]:
           tags, score, sku, handle, options, selected_options
         - price_is_stale: bool (True means live fetch failed)
         - inventory_is_stale: bool
+        - filters_dropped + filter_note: set on every result when the requested
+          filters matched nothing and the search was retried unfiltered —
+          caveat that these are similar, not filter-exact, products.
     """
     try:
-        filters = _parse_filters(query) or {}
-        filters.update(_extract_option_filters(query))
         limit = max(1, min(int(limit), 20))
+        filters = _sanitize_filters(filters)
 
         # Call the retrieval bridge
         result = resolve_live_data(
             query_text=query,
-            limit=min(limit, 20),
-            filters=filters or None,
+            limit=limit,
+            filters=filters,
         )
 
-        # Fallback: the filters matched nothing in the catalog (e.g. a color
+        # Fallback: the filters matched nothing in the catalog (e.g. a value
         # the store doesn't sell). Retry unfiltered so the user still gets
-        # semantically-relevant results instead of an empty list.
+        # semantically-relevant results instead of an empty list — and flag the
+        # drop so the LLM can caveat that the requested filters didn't match.
+        filters_dropped = False
         if not result.get("results") and filters:
             print(f"   ⚠  Filtered search returned 0 hits ({filters}); retrying unfiltered")
+            filters_dropped = True
             result = resolve_live_data(
                 query_text=query,
-                limit=min(limit, 20),
+                limit=limit,
                 filters=None,
             )
 
-        # Category refinement: if the query names a product category (e.g.
-        # "dresses"), keep only results whose title/product_type match it, so a
-        # "red dresses" query doesn't surface red shoes or accessories. If no
-        # result matches the category (e.g. "dress shirts" stored as button-ups),
-        # keep the original list rather than returning nothing.
-        category_words = _category_words(query)
-        if category_words and result.get("results"):
-            kept = []
-            for r in result["results"]:
-                type_text = (r.get("product_type") or "").lower()
-                title_text = (r.get("title") or "").lower()
-                if any(
-                    re.search(rf"(?<![a-z0-9]){re.escape(w)}(?![a-z0-9])", type_text)
-                    or re.search(rf"(?<![a-z0-9]){re.escape(w)}(?![a-z0-9])", title_text)
-                    for w in category_words
-                ):
-                    kept.append(r)
-            if kept:
-                result["results"] = kept
-        
         # Transform results for the agent — compact but complete
         products = []
         for r in result.get("results", []):
-            products.append({
+            product = {
                 "title": r.get("title", "Unknown"),
                 "handle": r.get("handle"),
-                "description": (r.get("description") or "")[:300],  # truncate for LLM context
+                "description": (r.get("description") or "")[:120],  # short snippet — small, not detailed
                 "price": r.get("price"),
                 "compare_at_price": r.get("compare_at_price"),
                 "inventory_quantity": r.get("inventory_quantity"),
@@ -324,45 +282,38 @@ def search_products(query: str, limit: int = 8) -> list[dict[str, Any]]:
                 "selected_options": r.get("selected_options"),
                 "price_is_stale": r.get("price_is_stale", False),
                 "inventory_is_stale": r.get("inventory_is_stale", False),
-            })
-        
+            }
+            if filters_dropped:
+                product["filters_dropped"] = True
+                product["filter_note"] = (
+                    f"No products matched the requested filters {filters}; "
+                    "these are semantically similar products instead."
+                )
+            products.append(product)
+
         return products
-    
+
     except Exception as e:
         # Log the error and return a user-friendly message via the tool result
         print(f"   ⚠  search_products error: {e}")
         return [{"error": f"Search failed: {str(e)}"}]
 
 
-# Typical filter structure for the LLM tool description:
-# Filters (optional) can be extracted from natural language:
-# - vendor/brand
-# - product type / category
-# Example: "queen mattresses from SleepCo" → filters vendor=SleepCo
-
 TOOL_DEFINITION = {
     "name": "search_products",
     "description": (
-        "Search Shopify products using semantic (vector) search. "
-        "Use this when the user asks about products, wants recommendations, "
-        "or needs product information (pricing, availability, details). "
-        "Natural language queries work best (e.g. 'foam mattress queen size'). "
-        "Filters for vendor/brand, product type, color, size, and other option "
-        "values are extracted automatically when the user mentions them."
+        "Search Shopify products using semantic (vector) search, optionally "
+        "narrowed by exact-match filters. Use this when the user asks about "
+        "products, wants recommendations, or needs product information "
+        "(pricing, availability, details). Natural language queries work best "
+        "(e.g. 'foam mattress queen size'). Extract structured `filters` from "
+        "the user's question (vendor/brand, product type, color, size, "
+        "material, tags, status, category) using only the fields and values "
+        "listed in the system prompt's available-filters section; leave "
+        "`filters` empty when the query is purely semantic. If a result carries "
+        "filters_dropped=true, the requested filters matched nothing and the "
+        "results are semantically similar instead — say so to the user."
     ),
-    "parameters": {
-        "type": "object",
-        "properties": {
-            "query": {
-                "type": "string",
-                "description": "Natural language search query",
-            },
-            "limit": {
-                "type": "integer",
-                "description": "Maximum results (1-20, default 8)",
-                "default": 8,
-            },
-        },
-        "required": ["query"],
-    },
+    # NOTE: pydantic_ai builds the callable's JSON schema from the function
+    # signature + docstring (agents.py); only `name`/`description` are consumed.
 }
