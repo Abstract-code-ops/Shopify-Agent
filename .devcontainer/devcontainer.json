@@ -1,0 +1,26 @@
+{
+  "name": "Shopify-Agent",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "20" },
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "postCreateCommand": "pip install -r requirements.txt pytest && npm --prefix frontend ci",
+  "forwardPorts": [3000, 8000, 6333],
+  "portsAttributes": {
+    "3000": { "label": "Chat UI", "onAutoForward": "openBrowser" },
+    "8000": { "label": "Backend API (docs at /docs)", "onAutoForward": "notify" },
+    "6333": { "label": "Qdrant dashboard (/dashboard)", "onAutoForward": "silent" }
+  },
+  "secrets": {
+    "GEMINI_API_KEY": { "description": "Google Gemini API key" },
+    "SHOPIFY_STORE_URL": { "description": "your-store.myshopify.com" },
+    "SHOPIFY_ACCESS_TOKEN": { "description": "Shopify Admin API access token" },
+    "SHOPIFY_API_SECRET": { "description": "Shopify app secret (webhook HMAC)" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "dbaeumer.vscode-eslint", "bradlc.vscode-tailwindcss"]
+    }
+  }
+}

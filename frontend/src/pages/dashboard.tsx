@@ -68,6 +68,23 @@ function StageRow({ rec }: { rec: RawRecord }) {
   );
 }
 
+// The backend protects /history with ADMIN_TOKEN when it is set. The token is
+// asked for once and kept in this browser's localStorage, never in the bundle.
+function adminHeaders(): Record<string, string> {
+  if (typeof window === 'undefined') return {};
+  let token = '';
+  try {
+    token = window.localStorage.getItem('adminToken') || '';
+    if (!token) {
+      token = window.prompt('Admin token (leave empty if the backend has none):') || '';
+      if (token) window.localStorage.setItem('adminToken', token);
+    }
+  } catch {
+    /* storage unavailable — send no token */
+  }
+  return token ? { 'X-Admin-Token': token } : {};
+}
+
 export default function Dashboard() {
   const [items, setItems] = useState<HistoryItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -81,7 +98,7 @@ export default function Dashboard() {
   const load = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await fetch('/history?limit=50');
+      const res = await fetch('/history?limit=50', { headers: adminHeaders() });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data: HistoryResponse = await res.json();
       setItems(data.items);
@@ -114,7 +131,7 @@ export default function Dashboard() {
     setRawLoading(true);
     setRaw(null);
     try {
-      const res = await fetch(`/history/${requestId}`);
+      const res = await fetch(`/history/${requestId}`, { headers: adminHeaders() });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       setRaw(data.records as RawRecord[]);

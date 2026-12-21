@@ -54,6 +54,7 @@ def create_payload_indexes():
         ("handle", qm.PayloadSchemaType.KEYWORD),
         ("product_gid", qm.PayloadSchemaType.KEYWORD),
         ("variant_gid", qm.PayloadSchemaType.KEYWORD),
+        ("inventory_item_gid", qm.PayloadSchemaType.KEYWORD),
     ]
     for field, schema_type in indexes:
         try:
@@ -158,8 +159,8 @@ def collection_info() -> dict:
 
 
 if __name__ == "__main__":
+    import json
     print("🧪 Testing Qdrant connection...")
     ensure_collection()
     create_payload_indexes()
     print(json.dumps(collection_info(), indent=2))
-    import json

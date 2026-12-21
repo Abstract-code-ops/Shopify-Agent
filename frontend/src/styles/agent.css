@@ -1,0 +1,288 @@
+/* Product assistant — chat UI. Plain CSS, scoped by the sa- prefix. */
+
+.sa-shell {
+  --paper: #f6f7f3;
+  --sheet: #ffffff;
+  --ink: #16233a;
+  --muted: #667085;
+  --rule: #d9ded3;
+  --green: #1e6b47;
+  --red: #b4382c;
+  --amber: #8a5a00;
+  --focus: #2457c5;
+
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.sa-shell :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ── Top bar ─────────────────────────────────────────────────────────── */
+.sa-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--rule);
+  background: var(--sheet);
+}
+.sa-brand {
+  font-family: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+  margin: 0;
+  white-space: nowrap;
+}
+.sa-actions { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+
+.sa-btn-quiet {
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 0.35rem 0.7rem;
+  cursor: pointer;
+}
+.sa-btn-quiet:hover:not(:disabled) { border-color: var(--rule); }
+.sa-btn-quiet[aria-pressed="true"] { border-color: var(--ink); }
+.sa-btn-quiet:disabled { color: var(--muted); cursor: default; }
+
+.sa-btn-primary {
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #fff;
+  background: var(--ink);
+  border: none;
+  border-radius: 8px;
+  padding: 0 1.1rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+.sa-btn-primary:disabled { opacity: 0.35; cursor: default; }
+
+/* ── Layout ──────────────────────────────────────────────────────────── */
+.sa-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr; }
+.sa-body.with-inspector { grid-template-columns: minmax(0, 1fr) 380px; }
+.sa-main { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.sa-scroll { flex: 1; overflow-y: auto; }
+.sa-column { max-width: 760px; margin: 0 auto; padding: 2rem 1.25rem 1rem; }
+
+/* ── Empty state ─────────────────────────────────────────────────────── */
+.sa-empty { padding-top: 12vh; }
+.sa-intro {
+  font-family: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  font-weight: 500;
+  font-size: clamp(1.5rem, 3.2vw, 2.1rem);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  max-width: 28ch;
+  margin: 0 0 1.75rem;
+}
+.sa-suggestions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.sa-chip {
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+}
+.sa-chip:hover { border-color: var(--ink); }
+
+/* ── Messages ────────────────────────────────────────────────────────── */
+.sa-user { display: flex; justify-content: flex-end; margin: 1.5rem 0 0.75rem; }
+.sa-user p {
+  margin: 0;
+  max-width: 80%;
+  background: var(--ink);
+  color: #fff;
+  padding: 0.55rem 0.9rem;
+  border-radius: 14px 14px 4px 14px;
+  white-space: pre-wrap;
+}
+[dir="rtl"] .sa-user p { border-radius: 14px 14px 14px 4px; }
+
+.sa-assistant { margin-bottom: 0.5rem; }
+.sa-text p { margin: 0 0 0.6rem; max-width: 68ch; }
+.sa-text ul { margin: 0 0 0.6rem; padding-inline-start: 1.2rem; list-style: disc; }
+.sa-text li { margin: 0.15rem 0; }
+.sa-text strong { font-weight: 600; }
+
+.sa-pending { display: flex; align-items: center; gap: 0.5rem; color: var(--muted); margin: 0; }
+.sa-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: sa-pulse 1s ease-in-out infinite; }
+@keyframes sa-pulse { 50% { opacity: 0.25; } }
+
+.sa-error {
+  color: var(--red);
+  border-inline-start: 3px solid var(--red);
+  padding-inline-start: 0.75rem;
+  margin: 0.5rem 0;
+}
+
+/* ── Product shelf ───────────────────────────────────────────────────── */
+.sa-shelf {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 196px;
+  gap: 0.9rem;
+  overflow-x: auto;
+  padding: 0.5rem 0 1rem;
+  scroll-snap-type: x proximity;
+}
+.sa-card { scroll-snap-align: start; }
+.sa-card-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  height: 100%;
+}
+a.sa-card-link:hover .sa-card-title { text-decoration: underline; text-underline-offset: 3px; }
+.sa-card-img { position: relative; aspect-ratio: 1; background: #eceee8; overflow: hidden; border-radius: 4px 4px 0 0; }
+.sa-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sa-card-noimg {
+  display: grid; place-items: center; height: 100%;
+  font-family: "Bricolage Grotesque Variable", sans-serif; font-size: 3rem; color: var(--rule);
+}
+
+/* The hang tag: the one loud element. */
+.sa-tag {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: #fffdf2;
+  color: var(--ink);
+  padding: 0.35rem 0.6rem 0.4rem 1.35rem;
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
+  box-shadow: 0 1px 0 rgba(22, 35, 58, 0.25);
+  transform: rotate(-4deg);
+  transform-origin: right top;
+}
+[dir="rtl"] .sa-tag { transform: rotate(4deg); transform-origin: left top; }
+.sa-tag-hole {
+  position: absolute; left: 7px; top: 50%;
+  width: 6px; height: 6px; margin-top: -3px;
+  border-radius: 50%; background: #eceee8; box-shadow: inset 0 0 0 1px var(--rule);
+}
+.sa-tag-price { font-family: "Bricolage Grotesque Variable", sans-serif; font-weight: 700; font-size: 1.05rem; line-height: 1.1; }
+.sa-tag.is-sale .sa-tag-price { color: var(--red); }
+.sa-tag-was { font-size: 0.75rem; color: var(--muted); }
+.sa-tag-stale { font-size: 0.7rem; color: var(--amber); }
+
+.sa-card-body { padding: 0.7rem 0.8rem 0.85rem; }
+.sa-card-vendor { margin: 0; font-size: 0.8rem; color: var(--muted); }
+.sa-card-title {
+  margin: 0.1rem 0 0.2rem;
+  font-family: "Bricolage Grotesque Variable", sans-serif;
+  font-weight: 500;
+  font-size: 1rem;
+  line-height: 1.25;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.sa-card-variant { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.sa-stock { margin: 0.4rem 0 0; font-size: 0.8rem; font-weight: 500; }
+.sa-stock.tone-ok { color: var(--green); }
+.sa-stock.tone-low { color: var(--amber); }
+.sa-stock.tone-out { color: var(--red); }
+.sa-stock.tone-unknown { color: var(--muted); }
+
+/* ── Composer ────────────────────────────────────────────────────────── */
+.sa-composer {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem 1.25rem;
+}
+.sa-composer textarea {
+  flex: 1;
+  font: inherit;
+  color: var(--ink);
+  resize: none;
+  min-height: 44px;
+  max-height: 160px;
+  field-sizing: content;
+  padding: 0.6rem 0.85rem;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+.sa-composer textarea:focus { border-color: var(--ink); outline: none; }
+.sa-composer textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+/* ── Inspector ───────────────────────────────────────────────────────── */
+.sa-inspector {
+  border-inline-start: 1px solid var(--rule);
+  background: var(--sheet);
+  overflow-y: auto;
+  padding: 1rem 1.1rem 2rem;
+  font-size: 0.85rem;
+}
+.sa-insp-head { display: flex; justify-content: space-between; align-items: center; }
+.sa-insp-head h2 { font-family: "Bricolage Grotesque Variable", sans-serif; font-size: 1rem; font-weight: 700; margin: 0; }
+.sa-insp-session { color: var(--muted); display: flex; gap: 0.5rem; align-items: center; margin: 0.25rem 0 1rem; }
+.sa-insp-session a { margin-inline-start: auto; color: var(--focus); }
+.sa-insp-empty { color: var(--muted); }
+.sa-insp-turns { list-style: none; margin: 0; padding: 0; }
+.sa-insp-turn { border-top: 1px solid var(--rule); padding: 0.85rem 0; }
+.sa-insp-turn.status-running .sa-insp-prompt::after { content: " · running"; color: var(--green); font-weight: 400; }
+.sa-insp-prompt { font-weight: 600; margin: 0 0 0.4rem; }
+.sa-insp-timing { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0 0 0.5rem; }
+.sa-insp-timing div { display: flex; gap: 0.35rem; }
+.sa-insp-timing dt { color: var(--muted); }
+.sa-insp-timing dd { margin: 0; font-variant-numeric: tabular-nums; }
+.sa-insp-search { background: var(--paper); border-radius: 4px; padding: 0.45rem 0.6rem; margin: 0.4rem 0; }
+.sa-insp-search p { margin: 0.1rem 0; }
+.sa-insp-k { color: var(--muted); display: inline-block; min-width: 4.2rem; }
+.sa-insp-filter { display: inline-block; background: #e7ece3; border-radius: 3px; padding: 0 0.3rem; margin: 0 0.25rem 0.2rem 0; }
+.sa-insp-note { color: var(--muted); margin: 0.3rem 0; }
+.sa-insp-warn { color: var(--amber); margin: 0.4rem 0; }
+.sa-insp-table { width: 100%; border-collapse: collapse; margin-top: 0.4rem; }
+.sa-insp-table th { text-align: start; color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--rule); padding: 0.25rem 0.3rem 0.25rem 0; }
+.sa-insp-table td { padding: 0.3rem 0.3rem 0.3rem 0; border-bottom: 1px solid #eef0ea; vertical-align: top; }
+.sa-insp-table .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sa-insp-table .live { color: var(--green); }
+.sa-insp-table .stale { color: var(--amber); }
+.sa-inspector code { font-size: 0.8rem; }
+
+/* ── Small screens: inspector becomes a full-height sheet ───────────── */
+@media (max-width: 1023px) {
+  .sa-body.with-inspector { grid-template-columns: 1fr; }
+  .sa-inspector { position: fixed; inset: 0 0 0 auto; width: min(100%, 420px); z-index: 20; box-shadow: -8px 0 24px rgba(22, 35, 58, 0.12); }
+}
+@media (max-width: 560px) {
+  .sa-topbar { padding: 0.6rem 0.9rem; gap: 0.5rem; }
+  .sa-brand { font-size: 1.05rem; }
+  .sa-actions { flex-wrap: nowrap; gap: 0; }
+  .sa-btn-quiet { padding: 0.35rem 0.45rem; font-size: 0.8rem; }
+  .sa-column { padding: 1.25rem 0.9rem 0.5rem; }
+  .sa-composer { padding: 0.6rem 0.9rem 0.9rem; }
+  .sa-shelf { grid-auto-columns: 160px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sa-dot { animation: none; }
+  .sa-tag, [dir="rtl"] .sa-tag { transform: none; }
+}

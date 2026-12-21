@@ -22,6 +22,8 @@ from backend.tracing import trace, new_request_id, set_request_id
 
 router = APIRouter()
 
+MAX_MESSAGE_CHARS = 2000
+
 
 @router.get("/stream_chat", summary="Stream chat response (GET)")
 async def stream_chat(prompt: str):
@@ -55,7 +57,11 @@ async def chat_api(request: Request):
     try:
         body = await request.json()
         message = body.get("message", "").strip()
-        session_id = body.get("session_id") or str(uuid.uuid4())
+        client_session = body.get("session_id")
+        # Only remember conversations for client-supplied, sane session ids.
+        if not (isinstance(client_session, str) and 0 < len(client_session) <= 100):
+            client_session = None
+        session_id = client_session or str(uuid.uuid4())
 
         if not message:
             return JSONResponse(
@@ -74,7 +80,13 @@ async def chat_api(request: Request):
             session_id=session_id,
         )
 
-        response = answer_question(message)
+        if len(message) > MAX_MESSAGE_CHARS:
+            return JSONResponse(
+                status_code=413,
+                content={"error": f"message longer than {MAX_MESSAGE_CHARS} characters"},
+            )
+
+        response = answer_question(message, session_id=client_session, request_id=request_id)
 
         async def _stream_with_trace():
             """Pass through the SSE stream, then log completion/latency."""
@@ -99,7 +111,8 @@ async def chat_api(request: Request):
             content={"error": "Invalid JSON body"},
         )
     except Exception as e:
+        print(f"   ⚠  chat_api error: {e}")
         return JSONResponse(
             status_code=500,
-            content={"error": f"Internal server error: {str(e)}"},
+            content={"error": "Internal server error"},
         )
