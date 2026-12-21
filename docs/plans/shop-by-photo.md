@@ -212,7 +212,7 @@ Text-search, grounding and multi-turn evals from the earlier plan run in the sam
 
 | Phase | Deliverable | Done when |
 |---|---|---|
-| 0. Foundation | `pyproject.toml` + `uv.lock`, single `Settings`, Ruff, pre-commit, new Dockerfile + `compose.yaml`, CI, repo clean-up | `docker compose up` works from a clean clone; CI green |
+| 0. Foundation | `pyproject.toml` + `uv.lock`, single `Settings`, Shopify token refresh (client credentials), Ruff, pre-commit, new Dockerfile + `compose.yaml` with Caddy for HTTPS, CI, repo clean-up | `docker compose up` works from a clean clone; CI green |
 | 1. Data | `pipelines/` CLI: select → normalise → Shopify CSV → ingest (text + image vectors) | 3–5k ABO products live in the dev store and Qdrant |
 | 2. Photo search API | `POST /search/image`, `GET /search/similar/{id}`, cache, rate limits | p95 < 1 s on a 2-CPU box |
 | 3. UI | Upload/camera, thumbnails, "Find similar", Inspector timings | Works on phone and desktop |
@@ -227,8 +227,9 @@ Each phase is one pull request.
 
 | Topic | Decision |
 |---|---|
-| Catalog | **3,000 products from one category** that a shopper can photograph with a phone. Category to be picked from the shortlist once ABO counts are run (`uv run shop abo-stats`). If the chosen type has fewer than 3,000 usable listings, add its closest sibling types (e.g. chairs + stools + ottomans = "seating"). |
+| Catalog | **3,000 chairs and lamps** (split evenly; the other family fills any gap), selected by `scripts/abo_select.py` — see `docs/setup/01-accounts-and-data.md`. |
 | Image model | **SigLIP 2 base** (`google/siglip2-base-patch16-224`, FastEmbed, 768-dim) as default; **CLIP ViT-B/32** kept as the eval baseline. Words-to-photo search uses the matching text encoder only if FastEmbed ships it; otherwise words use the existing Gemini text vectors. |
 | Tracing | **Logfire** (free Personal plan) — Pydantic AI instruments itself; no self-hosted Phoenix container. |
 | Text embeddings | Gemini free tier, batched (existing `embed_batch` + token bucket). Estimate for 3,000 products: ~20–30 min, bound by tokens per minute. |
+| Shopify auth | New **dev store** `abo-home-demo` and a **Dev Dashboard app** (admin-created custom apps can no longer be made since 1 Jan 2026). The backend exchanges client ID + secret for a 24-hour token and refreshes it (Phase 0). |
 | Hosting | **Oracle Cloud Always Free Arm VM** running the whole compose stack (images built multi-arch). Fallback: Google Cloud Run free tier for the API + Qdrant Cloud free cluster. Hugging Face Spaces is ruled out (Docker Spaces need a paid plan). |
