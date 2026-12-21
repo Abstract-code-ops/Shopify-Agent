@@ -31,7 +31,7 @@ worth publishing.
 |---|---|---|
 | Package and Python management | **uv** (`pyproject.toml` + `uv.lock`) | One tool replaces pip, venv and pip-tools; lockfile gives identical installs in CI, Docker and laptops |
 | Config and secrets | **pydantic-settings** (already a dependency) | One `Settings` class replaces the three hand-written `.env` parsers in the code today |
-| Image embeddings | **FastEmbed** (Qdrant) with `Qdrant/clip-ViT-B-32-vision` | ONNX on CPU — no PyTorch, small image, model loaded once. Its text twin `Qdrant/clip-ViT-B-32-text` lets words search photos |
+| Image embeddings | **FastEmbed** (Qdrant) with `google/siglip2-base-patch16-224` | ONNX on CPU — no PyTorch, model loaded once; CLIP ViT-B/32 kept as the eval baseline |
 | Stronger image model (eval candidate) | **Marqo-Ecommerce-B** (Apache 2.0, OpenCLIP) and `google/siglip2-base-patch16-224` (in FastEmbed) | Compared in the evals; we switch only if the gain is worth the extra weight |
 | Vector search | **Qdrant** (already used) — named vectors `text` + `image` on the same point, Query API with prefetch + RRF fusion | Hybrid text+image ranking and "recommend from this product" are built in; no custom ranking code |
 | Image handling | **Pillow** | Validate, strip EXIF, resize server-side as a safety net |
@@ -40,7 +40,7 @@ worth publishing.
 | HTTP + retries | **httpx** (already used) + **tenacity** | Shopify rate limits and flaky downloads handled by a decorator |
 | Rate limiting | **slowapi** | Per-IP limits on `/search/image` and `/chat` in a few lines |
 | Evals | **pydantic-evals** | Same team as Pydantic AI; datasets, evaluators, LLM judge and reports in code |
-| Tracing | **OpenTelemetry → Arize Phoenix** (self-hosted in compose) — Logfire as an optional hosted alternative | Replaces `backend/tracing.py` and the JSONL trace file; traces for agent, tools and Qdrant calls in one UI |
+| Tracing | **Pydantic Logfire** (free Personal plan) | Replaces `backend/tracing.py` and the JSONL trace file; Pydantic AI and FastAPI instrument with one call each |
 | Lint and format | **Ruff** | One fast tool for lint + format |
 | Tests | **pytest** (already used) | — |
 | Git hooks | **pre-commit** | Ruff and secret scanning before each commit |
@@ -58,7 +58,7 @@ worth publishing.
 
 | Need | Tool |
 |---|---|
-| Containers | Docker + Compose (`compose.yaml`) with profiles `dev`, `observability` |
+| Containers | Docker + Compose (`compose.yaml`) |
 | CI | GitHub Actions with `astral-sh/setup-uv` |
 | Dev environment | Existing `.devcontainer` (switch post-create to `uv sync`) |
 | Image hosting | **Shopify CDN** — products are created with ABO image URLs and Shopify downloads and serves them |
@@ -124,7 +124,7 @@ shopify-agent/
 ├── uv.lock
 ├── .python-version         # 3.12
 ├── .env.example            # every setting, documented
-├── compose.yaml            # qdrant, api, web (+ phoenix in "observability" profile)
+├── compose.yaml            # qdrant, api, web
 ├── Makefile                # make dev | test | evals | ingest | lint
 ├── backend/
 │   └── app/
@@ -160,7 +160,7 @@ requires-python = ">=3.12"
 dependencies = [            # what the API server needs — nothing else
   "fastapi", "uvicorn[standard]", "pydantic-settings", "pydantic-ai-slim[google]",
   "qdrant-client", "fastembed", "pillow", "httpx", "tenacity", "slowapi",
-  "opentelemetry-sdk", "opentelemetry-exporter-otlp",
+  "logfire[fastapi]",
 ]
 
 [dependency-groups]
@@ -177,7 +177,7 @@ Exact versions are pinned by `uv.lock`, not in this file. The server image insta
 
 - **API image:** multi-stage. Build stage copies `uv` from `ghcr.io/astral-sh/uv`, runs `uv sync --locked --no-dev` with a cache mount; runtime stage is `python:3.12-slim` with only the `.venv` and `backend/`. Non-root user, healthcheck on `/health`.
 - **Model weights:** downloaded at build time into the image (or a named volume) so a container start never downloads 300 MB.
-- **Compose services:** `qdrant` (volume, healthcheck), `api` (depends on healthy qdrant), `web` (Next.js standalone build), `phoenix` (profile `observability`).
+- **Compose services:** `qdrant` (volume, healthcheck), `api` (depends on healthy qdrant), `web` (Next.js standalone build). Images built for amd64 and arm64 (Oracle Arm VM).
 - **Secrets:** from `.env` at runtime only; `.dockerignore` excludes `.env*`.
 
 ---
@@ -217,15 +217,18 @@ Text-search, grounding and multi-turn evals from the earlier plan run in the sam
 | 2. Photo search API | `POST /search/image`, `GET /search/similar/{id}`, cache, rate limits | p95 < 1 s on a 2-CPU box |
 | 3. UI | Upload/camera, thumbnails, "Find similar", Inspector timings | Works on phone and desktop |
 | 4. Evals | `evals/` suite + CI smoke run + results table in README | Model comparison chart produced |
-| 5. Tracing | OpenTelemetry → Phoenix; remove `tracing.py` | One trace per request across agent, Qdrant, Shopify |
+| 5. Tracing | Logfire; remove `tracing.py` | One trace per request across agent, Qdrant, Shopify |
 
 Each phase is one pull request.
 
 ---
 
-## 11. Open decisions
+## 11. Decisions (21 Dec 2026)
 
-1. **Subset size:** 3k (fast to build, cheaper to embed) or 5k products?
-2. **Image model default:** start with CLIP-B/32 (lightest) and let evals pick, or start with Marqo-Ecommerce-B (heavier, built for e-commerce)?
-3. **Tracing:** self-hosted Phoenix (free, one more container) or Logfire (hosted, free tier, less to run)?
-4. **Hosting target** for the public demo (affects CPU/RAM budget): e.g. a 2-CPU / 4 GB VM.
+| Topic | Decision |
+|---|---|
+| Catalog | **3,000 products from one category** that a shopper can photograph with a phone. Category to be picked from the shortlist once ABO counts are run (`uv run shop abo-stats`). If the chosen type has fewer than 3,000 usable listings, add its closest sibling types (e.g. chairs + stools + ottomans = "seating"). |
+| Image model | **SigLIP 2 base** (`google/siglip2-base-patch16-224`, FastEmbed, 768-dim) as default; **CLIP ViT-B/32** kept as the eval baseline. Words-to-photo search uses the matching text encoder only if FastEmbed ships it; otherwise words use the existing Gemini text vectors. |
+| Tracing | **Logfire** (free Personal plan) — Pydantic AI instruments itself; no self-hosted Phoenix container. |
+| Text embeddings | Gemini free tier, batched (existing `embed_batch` + token bucket). Estimate for 3,000 products: ~20–30 min, bound by tokens per minute. |
+| Hosting | **Oracle Cloud Always Free Arm VM** running the whole compose stack (images built multi-arch). Fallback: Google Cloud Run free tier for the API + Qdrant Cloud free cluster. Hugging Face Spaces is ruled out (Docker Spaces need a paid plan). |
