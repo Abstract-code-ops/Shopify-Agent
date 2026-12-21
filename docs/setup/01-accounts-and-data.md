@@ -86,6 +86,10 @@ You should get JSON with `"access_token": "..."` and the scopes from step 1b.
 If you get an HTML page saying `application_cannot_be_found ... api_key ` with
 nothing after `api_key`, the client ID variable was empty — run the `read`
 lines again.
+
+> Already filled `.env` (step 6)? Load it instead of the `read` lines:
+> `set -a; source .env; set +a` (run it in the repo folder). Codespaces
+> secrets only appear in the terminal after the Codespace restarts.
 Then check the API answers:
 
 ```bash
