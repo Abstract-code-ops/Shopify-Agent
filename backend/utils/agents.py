@@ -91,7 +91,7 @@ def available_filters_prompt() -> str:
 
 # ── Public API ──────────────────────────────────────────────────────────
 
-def answer_question(question: str) -> StreamingResponse:
+def answer_question(question: str, session_id: str | None = None, request_id: str | None = None) -> StreamingResponse:
     """
     Answer a user question using the agent.
     Returns a StreamingResponse that SSE-streams the response tokens.
@@ -101,7 +101,7 @@ def answer_question(question: str) -> StreamingResponse:
     with the enriched response.
     """
     return StreamingResponse(
-        stream_chat_response(agent, question),
+        stream_chat_response(agent, question, session_id=session_id, request_id=request_id),
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",

@@ -69,11 +69,12 @@ Catalog vectors provide discovery, but product identity and storefront data come
 
 Shopify webhooks are available for:
 
+- `products/create`
 - `products/update`
 - `products/delete`
 - `inventory_levels/update`
 
-Static product-field changes re-embed and upsert the relevant variants. Price, inventory, and other metadata-only changes use faster payload updates. Webhook requests can be verified with Shopify's HMAC header.
+Webhooks are verified with Shopify's base64 HMAC header (rejected when `SHOPIFY_API_SECRET` is missing), acknowledged immediately, and processed in a background task. Each stored point carries a hash of its embedded text: when the hash changes the variant is re-embedded, otherwise only the payload (price, inventory, status) is updated. Variants deleted in Shopify are removed from Qdrant.
 
 ### Streaming chat interface
 
@@ -111,6 +112,7 @@ Request traces are written as JSONL and exposed through read-only history endpoi
 | `POST` | `/chat/api/chat` | Structured chat request with SSE response |
 | `GET` | `/history?limit=50` | Summaries of recent agent requests |
 | `GET` | `/history/{request_id}` | Raw trace records for one request |
+| `POST` | `/webhook/products/create` | Shopify product create webhook |
 | `POST` | `/webhook/products/update` | Shopify product update webhook |
 | `POST` | `/webhook/products/delete` | Shopify product delete webhook |
 | `POST` | `/webhook/inventory_levels/update` | Shopify inventory webhook |
@@ -122,6 +124,15 @@ curl -N -X POST http://localhost:8000/chat/api/chat \
   -H "Content-Type: application/json" \
   -d '{"message":"Find a queen-size foam mattress under $500","session_id":"demo"}'
 ```
+
+## Try it in GitHub Codespaces
+
+1. On GitHub: **Code → Codespaces → Create codespace on main**. The dev container installs Python, Node and Docker and forwards ports 3000 (chat UI), 8000 (API docs at `/docs`) and 6333 (Qdrant dashboard).
+2. Add your keys, either as Codespaces secrets (`GEMINI_API_KEY`, `SHOPIFY_STORE_URL`, `SHOPIFY_ACCESS_TOKEN`, `SHOPIFY_API_SECRET`) or in a `.env` file as below.
+3. Ingest the catalog once: `python3 backend/ingestion/run_ingestion.py --direct`
+4. Start everything: `./scripts/dev.sh` — the chat UI opens on port 3000.
+
+The **Inspector** panel beside the chat shows, for every message, the search query and filters the agent used, each result's match score, whether price and stock were live or from the last sync, time to first word, and the request id to look up under **All traces**.
 
 ## Getting Started
 
@@ -161,6 +172,11 @@ QDRANT_COLLECTION=shopify_products
 BRIDGE_CACHE_TTL=15
 BRIDGE_CACHE_MAX=500
 CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+
+# Protects /history (it contains customer messages). Required in production.
+ADMIN_TOKEN=choose-a-long-random-string
+# Local testing only: accept webhooks without SHOPIFY_API_SECRET
+# ALLOW_UNSIGNED_WEBHOOKS=1
 ```
 
 Do not commit `.env` or credentials to source control.
@@ -223,6 +239,13 @@ Open http://localhost:3000.
 
 For the same-origin proxy configuration, `NEXT_PUBLIC_CHAT_API_URL` can remain empty and Next.js rewrites `/chat`, `/health`, and `/history` to `http://127.0.0.1:8000`.
 
+## Tests
+
+```bash
+pip install pytest
+pytest -q tests
+```
+
 ## Example Questions
 
 - "Show me foam mattresses"
@@ -276,7 +299,7 @@ See [QUICKSTART.md](QUICKSTART.md) and [DEPLOY.md](DEPLOY.md) for Codespaces and
 ## Current Scope
 
 - The agent is read-only and does not add items to cart or initiate checkout.
-- Conversation state is not persisted beyond the request/session identifier.
+- Conversation memory is kept per `session_id` in process memory (last 20 messages, 1-hour idle expiry); use a shared store such as Redis before running several workers.
 - Observability traces are stored locally as JSONL.
 - Live Shopify data is cached briefly in process memory rather than in an external cache.
 

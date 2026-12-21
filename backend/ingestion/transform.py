@@ -13,6 +13,7 @@ Field selections from user:
 
 import re
 import html
+import hashlib
 import json
 import uuid
 from typing import Any
@@ -119,6 +120,13 @@ def build_embedding_text(product: dict, variant: dict | None = None) -> str:
     return "\n".join(parts)
 
 
+def embedding_text_hash(product: dict, variant: dict | None = None) -> str:
+    """Stable hash of the text we embed. Webhooks compare it to decide
+    whether a change needs a re-embed (slow path) or only a payload update."""
+    text = build_embedding_text(product, variant)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
 # ── Build metadata payload ─────────────────────────────────────────────
 
 def build_metadata(product: dict, variant: dict | None = None) -> dict[str, Any]:
@@ -146,6 +154,10 @@ def build_metadata(product: dict, variant: dict | None = None) -> dict[str, Any]
 
     # Has variants?
     meta["has_only_default_variant"] = product.get("hasOnlyDefaultVariant", True)
+
+    # Hash of the embedded text — lets webhooks skip re-embedding when only
+    # price / inventory / other non-embedded fields changed.
+    meta["embedding_text_hash"] = embedding_text_hash(product, variant)
 
     # Variant fields
     if variant:

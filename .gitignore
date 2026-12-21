@@ -17,3 +17,6 @@ frontend/.next/
 logs/
 # Scratch file with a live API key — never commit
 s.txt
+
+# Build artefacts
+*.tsbuildinfo

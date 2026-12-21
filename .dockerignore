@@ -1,0 +1,11 @@
+.git
+.env
+**/.env*
+frontend
+backend/pylib
+qdrant_storage
+logs
+**/__pycache__
+*.log
+.ingestion_checkpoint.json
+.ingestion_vectors.jsonl

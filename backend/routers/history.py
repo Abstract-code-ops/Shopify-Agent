@@ -12,12 +12,25 @@ import json
 import os
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
+import hmac
+
+from fastapi import APIRouter, Depends, Header, HTTPException
 from fastapi.responses import JSONResponse
 
 from backend.tracing import trace_log_path
 
-router = APIRouter()
+ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "")
+if not ADMIN_TOKEN:
+    print("   ⚠  ADMIN_TOKEN not set — /history (customer messages) is unauthenticated. Set it before deploying.")
+
+
+def require_admin(x_admin_token: str = Header(default="")) -> None:
+    """Traces hold every customer message, so guard them when a token is configured."""
+    if ADMIN_TOKEN and not hmac.compare_digest(x_admin_token, ADMIN_TOKEN):
+        raise HTTPException(status_code=401, detail="Admin token required")
+
+
+router = APIRouter(dependencies=[Depends(require_admin)])
 
 
 def _load_traces() -> list[dict[str, Any]]:

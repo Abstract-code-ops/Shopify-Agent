@@ -16,6 +16,7 @@ from pydantic_ai.messages import (
     ToolCallPart,
     ToolReturnPart,
     TextPart,
+    UserPromptPart,
 )
 from datetime import datetime
 from typing_extensions import Literal, TypedDict
@@ -38,7 +39,8 @@ def _make_event(event_type: str, data: Any) -> str:
     return f"data: {payload}\n\n"
 
 
-async def stream_chat_response(agent: Agent, user_message: str):
+async def stream_chat_response(agent: Agent, user_message: str, session_id: str | None = None,
+                               request_id: str | None = None):
     """
     Stream a chat response from the agent as SSE.
 
@@ -49,9 +51,15 @@ async def stream_chat_response(agent: Agent, user_message: str):
     3. If a tool returned product data, a 'products' event is emitted.
     4. A 'done' event signals completion.
 
+    When `session_id` is given, prior turns are passed to the agent as
+    message history and this turn is saved afterwards.
+
     Yields SSE-formatted strings.
     """
-    async with agent.run_stream(user_message) as result:
+    from backend.utils.sessions import sessions
+
+    history = sessions.get(session_id) if session_id else []
+    async with agent.run_stream(user_message, message_history=history or None) as result:
         # ── Stream text tokens ────────────────────────────────────────
         # stream_text() transparently pauses during tool execution and
         # resumes once the model has the tool's result, so the user sees
@@ -69,7 +77,8 @@ async def stream_chat_response(agent: Agent, user_message: str):
         tool_calls_emitted = False
         products_emitted = False
 
-        for msg in result.all_messages():
+        # Only this turn's messages — history would re-emit old product cards.
+        for msg in result.new_messages():
             if isinstance(msg, ModelResponse) and hasattr(msg, "parts"):
                 for part in msg.parts:
                     if isinstance(part, ToolCallPart):
@@ -124,7 +133,7 @@ async def stream_chat_response(agent: Agent, user_message: str):
                 for m in messages:
                     if isinstance(m, ModelRequest):
                         for p in m.parts:
-                            if isinstance(p, TextPart):
+                            if isinstance(p, (UserPromptPart, TextPart)):
                                 out.append({"role": "user", "content": str(p.content)[:500]})
                             elif isinstance(p, ToolReturnPart):
                                 out.append({
@@ -144,7 +153,7 @@ async def stream_chat_response(agent: Agent, user_message: str):
                                 out.append({"role": "assistant", "content": str(p.content)[:500]})
                 return out
 
-            trace("llm.messages", messages=_summarize(result.all_messages()))
+            trace("llm.messages", messages=_summarize(result.new_messages()))
             usage = result.usage  # attribute (RunUsage) in pydantic_ai 2.14.x
             if usage is not None:
                 trace(
@@ -157,5 +166,8 @@ async def stream_chat_response(agent: Agent, user_message: str):
         except Exception as e:
             print(f"   ⚠  trace (llm) error: {e}")
 
+        if session_id:
+            sessions.set(session_id, result.all_messages())
+
         # ── Signal completion ─────────────────────────────────────────
-        yield f"data: {json.dumps({'type': 'done', 'role': 'assistant'})}\n\n"
+        yield f"data: {json.dumps({'type': 'done', 'role': 'assistant', 'session_id': session_id, 'request_id': request_id})}\n\n"
