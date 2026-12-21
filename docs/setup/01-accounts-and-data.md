@@ -67,14 +67,25 @@ Dev Dashboard apps don't show a token. The app asks for one with its client ID
 and secret, and each token lasts **24 hours**. (Phase 0 adds automatic refresh
 to the backend; this is just a manual test.)
 
+Run this in a bash terminal (the Oracle server works). First set the three
+values — the secret is typed hidden and isn't saved in your shell history:
+
 ```bash
-SHOP=abo-home-demo.myshopify.com
+SHOP=abo-home-demo.myshopify.com     # your real store domain
+read -p "Client ID: " SHOPIFY_CLIENT_ID
+read -s -p "Client secret: " SHOPIFY_CLIENT_SECRET; echo
+
 curl -s -X POST "https://$SHOP/admin/oauth/access_token" \
   -H 'Content-Type: application/x-www-form-urlencoded' \
-  -d "grant_type=client_credentials&client_id=$SHOPIFY_CLIENT_ID&client_secret=$SHOPIFY_CLIENT_SECRET"
+  --data-urlencode "grant_type=client_credentials" \
+  --data-urlencode "client_id=$SHOPIFY_CLIENT_ID" \
+  --data-urlencode "client_secret=$SHOPIFY_CLIENT_SECRET"
 ```
 
 You should get JSON with `"access_token": "..."` and the scopes from step 1b.
+If you get an HTML page saying `application_cannot_be_found ... api_key ` with
+nothing after `api_key`, the client ID variable was empty — run the `read`
+lines again.
 Then check the API answers:
 
 ```bash
@@ -299,6 +310,7 @@ token refresh, Docker Compose with Qdrant + Caddy, CI. Then Phase 1 loads these
 | Problem | Fix |
 |---|---|
 | `shop_not_permitted` when requesting a token | App and store are in different organizations in the Dev Dashboard — create the store under the same org as the app |
+| `application_cannot_be_found` with your client ID shown | App not installed on this store, or wrong store domain — release the app version and install it (step 1b) |
 | `Invalid API key or access token` | You sent the client ID/secret to the GraphQL API. Exchange them for a token first (step 1c) |
 | Oracle *Out of capacity* for A1 | Another availability domain, or retry later; keep 2 OCPU / 12 GB |
 | Browser can't reach the server on port 80 | One of the two firewalls is still closed — check the Security List **and** `sudo iptables -L INPUT -n --line-numbers` |
