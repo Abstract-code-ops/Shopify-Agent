@@ -212,7 +212,7 @@ gcloud artifacts repositories set-cleanup-policies shopify-agent \
 cd ~
 git clone https://github.com/Abstract-code-ops/Shopify-Agent.git
 cd Shopify-Agent
-git checkout plan/shop-by-photo     # until PR #15 is merged
+git checkout plan/shop-by-photo     # only until PR #16 is merged
 ```
 
 Install uv (the Python package manager) in your home folder so it survives restarts:
