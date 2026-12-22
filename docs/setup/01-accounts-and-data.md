@@ -1,26 +1,38 @@
-# Setup guide 1 — Accounts, server and data
+# Setup guide 1 — Accounts, Google Cloud and data
 
-**Goal:** by the end you have every account and key the app needs, an Oracle
-Cloud server ready to run it, and the chosen 3,000 chairs and lamps from the
-Amazon Berkeley Objects (ABO) dataset sitting on that server.
+**Goal:** by the end you have every account and key the app needs, a Google
+Cloud project ready to run it on Cloud Run, a free Qdrant Cloud database, and
+the chosen 3,000 chairs and lamps from the Amazon Berkeley Objects (ABO)
+dataset selected and ready to load.
 
-Time: about 1–2 hours, mostly waiting for downloads and sign-ups.
+Time: about 1–2 hours, mostly sign-ups and downloads. Everything runs in your
+browser — **no GitHub Actions, no Codespaces, no server to manage.**
 
-Keep a private note open as you go (a password manager is ideal) and paste
-each value into it as you get it. You will copy them into `.env` in step 6.
+Keep a private note open (a password manager is ideal) and paste each value
+into it as you go. You copy them into `.env` in step 6.
 
 | You will collect | Goes into `.env` as |
 |---|---|
 | Shopify dev store domain | `SHOPIFY_STORE_URL` |
 | Shopify app Client ID | `SHOPIFY_CLIENT_ID` |
-| Shopify app Client secret | `SHOPIFY_CLIENT_SECRET` |
+| Shopify app Client secret | `SHOPIFY_CLIENT_SECRET` (and `SHOPIFY_API_SECRET`) |
 | Gemini API key | `GEMINI_API_KEY` |
 | Logfire write token | `LOGFIRE_TOKEN` |
+| Qdrant Cloud URL and API key | `QDRANT_URL`, `QDRANT_API_KEY` |
+| Google Cloud project ID | `GCP_PROJECT_ID` |
 | A random admin password for the trace dashboard | `ADMIN_TOKEN` |
-| Oracle server public IP | (for SSH and the browser) |
 
-> **Never** paste these into chat, GitHub issues or commits. `.env` is already
-> in `.gitignore`.
+> **Never** paste these into chat, GitHub issues or commits. `.env` is in `.gitignore`.
+
+### Where things run
+
+| Piece | Runs on | Cost |
+|---|---|---|
+| API + photo model + chat UI (one container) | Google **Cloud Run** | Free tier: 180,000 vCPU-seconds, 360,000 GiB-seconds and 2M requests a month |
+| Vector database | **Qdrant Cloud** free cluster | Free (1 GB RAM, 4 GB disk) |
+| Building the container | Google **Cloud Build** | Free: 2,500 build-minutes a month |
+| One-off data steps | Google **Cloud Shell** (browser terminal) | Free: 50 hours a week, 5 GB saved home folder |
+| Container storage | **Artifact Registry** | Free up to 0.5 GB, then $0.10 per GB a month — a few cents (see step 4e) |
 
 ---
 
@@ -67,7 +79,7 @@ Dev Dashboard apps don't show a token. The app asks for one with its client ID
 and secret, and each token lasts **24 hours**. (Phase 0 adds automatic refresh
 to the backend; this is just a manual test.)
 
-Run this in a bash terminal (the Oracle server works). First set the three
+Run this in Cloud Shell (step 4c) or any bash terminal. First set the three
 values — the secret is typed hidden and isn't saved in your shell history:
 
 ```bash
@@ -88,8 +100,8 @@ nothing after `api_key`, the client ID variable was empty — run the `read`
 lines again.
 
 > Already filled `.env` (step 6)? Load it instead of the `read` lines:
-> `set -a; source .env; set +a` (run it in the repo folder). Codespaces
-> secrets only appear in the terminal after the Codespace restarts.
+> `set -a; source .env; set +a` (run it in the repo folder).
+
 Then check the API answers:
 
 ```bash
@@ -108,7 +120,8 @@ store's country to the UAE. Prices will be synthetic but should look local.
 
 ## Step 2 — Gemini API key
 
-1. Open <https://aistudio.google.com/apikey> and **Create API key** (a new project is fine).
+1. Open <https://aistudio.google.com/apikey> and **Create API key**. If you
+   create the Google Cloud project (step 4) first, pick that same project here.
 2. Copy it → `GEMINI_API_KEY`.
 3. Open **Rate limits** in AI Studio and note the numbers for `gemini-embedding-001`
    and the chat model. Embedding 3,000 products takes roughly 20–30 minutes on the free tier.
@@ -127,121 +140,138 @@ store's country to the UAE. Prices will be synthetic but should look local.
 
 ---
 
-## Step 4 — Oracle Cloud server
+## Step 4 — Google Cloud project
 
-### 4a. Create the instance
+### 4a. Project and billing
 
-1. Oracle Cloud console → **Compute → Instances → Create instance**.
-2. Name: `shopify-agent`.
-3. **Image:** Canonical **Ubuntu 24.04** (the aarch64/Arm build).
-4. **Shape:** `VM.Standard.A1.Flex` (Ampere Arm). Set **2 OCPU and 12 GB RAM** —
-   the current Always Free limit for free-tier accounts.
-   If you see *Out of capacity*, try another availability domain or try again
-   later; capacity frees up regularly.
-5. **Networking:** keep the default VCN and public subnet, and make sure
-   *Assign a public IPv4 address* is on.
-6. **SSH keys:** upload your public key, or let Oracle generate a pair and
-   **download the private key now** (you can't get it later).
-7. **Boot volume:** 100 GB (Always Free includes 200 GB of block storage in total).
-8. Create, wait for *Running*, and note the **public IP**.
+1. Open <https://console.cloud.google.com> with the same Google account you use for AI Studio.
+2. **Create project** → name `shopify-agent`. Note the **project ID** (e.g.
+   `shopify-agent-482113`) → `GCP_PROJECT_ID`.
+3. **Billing:** link a billing account. A card is required even for free-tier
+   use; new accounts get a 90-day $300 trial credit on top of the free tier.
 
-### 4b. Open ports 80 and 443 (two places)
+### 4b. Budget alert (do this before anything else runs)
 
-Oracle blocks web traffic twice — in the cloud network and on the server itself.
-Both must be opened.
+**Billing → Budgets & alerts → Create budget**
 
-**In the console:** Instance → **Subnet** → **Security Lists** → *Default
-Security List* → **Add Ingress Rules**:
-- Source CIDR `0.0.0.0/0`, protocol TCP, destination ports `80,443`.
+- Scope: project `shopify-agent`
+- Amount: **$1** per month
+- Alerts at 50%, 90% and 100% to your email
 
-**On the server** (after you SSH in, step 4c):
+An alert doesn't stop spending by itself, but you'll know within a day if
+anything leaves the free tier.
+
+### 4c. Open Cloud Shell and set the defaults
+
+Click the **>_ Activate Cloud Shell** icon at the top right of the console.
+A terminal opens in your browser with `gcloud`, `git`, `docker` and Python
+already installed. Your home folder (5 GB) is kept between sessions.
 
 ```bash
-sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT
-sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 443 -j ACCEPT
-sudo netfilter-persistent save
+gcloud config set project YOUR_PROJECT_ID
+gcloud config set run/region europe-west1
 ```
 
-Keep ports **6333 (Qdrant)** and **8000 (API)** closed to the internet; only
-the web front door (80/443) is public.
+> **Region:** `europe-west1` (Belgium) is a lowest-price region, so the free
+> allowance goes furthest. The Gulf regions (Doha, Dammam) are nearer but cost
+> more per second, so the same free allowance covers less use.
 
-### 4c. First login and tools
+### 4d. Turn on the services
 
 ```bash
-# From your laptop (Windows: PowerShell; Mac/Linux: Terminal)
-ssh -i path/to/private.key ubuntu@<PUBLIC_IP>
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com \
+  artifactregistry.googleapis.com secretmanager.googleapis.com \
+  cloudscheduler.googleapis.com
 ```
 
-Then on the server:
+### 4e. Container registry with automatic clean-up
+
+Every deploy stores a new container image. Keeping only the latest two keeps
+storage near the free 0.5 GB. The photo model makes each image roughly 1 GB, so
+expect a few cents a month — the one non-zero item.
 
 ```bash
-# System updates
-sudo apt update && sudo apt -y upgrade && sudo apt -y install git make unzip
+gcloud artifacts repositories create shopify-agent \
+  --repository-format=docker --location=europe-west1
 
-# Docker (official convenience script) + run docker without sudo
-curl -fsSL https://get.docker.com | sudo sh
-sudo usermod -aG docker $USER
-newgrp docker
-docker run --rm hello-world
+cat > /tmp/keep-two.json <<'EOF'
+[
+  {"name": "keep-latest-two", "action": {"type": "Keep"},
+   "mostRecentVersions": {"keepCount": 2}},
+  {"name": "delete-older", "action": {"type": "Delete"},
+   "condition": {"tagState": "ANY"}}
+]
+EOF
+gcloud artifacts repositories set-cleanup-policies shopify-agent \
+  --location=europe-west1 --policy=/tmp/keep-two.json --no-dry-run
+```
 
-# uv (Python package manager)
+### 4f. Get the code into Cloud Shell
+
+```bash
+cd ~
+git clone https://github.com/Abstract-code-ops/Shopify-Agent.git
+cd Shopify-Agent
+git checkout plan/shop-by-photo     # until PR #15 is merged
+```
+
+Install uv (the Python package manager) in your home folder so it survives restarts:
+
+```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
 source ~/.local/bin/env
 uv --version
-
-# A 4 GB swap file — protects the 12 GB box during image embedding
-sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile
-sudo mkswap /swapfile && sudo swapon /swapfile
-echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 ```
 
-### 4d. Get the code onto the server
-
-```bash
-git clone https://github.com/Abstract-code-ops/Shopify-Agent.git
-cd Shopify-Agent
-```
-
-(The repository is public, so no key is needed to clone. For pushing from the
-server later, add a GitHub deploy key or use `gh auth login`.)
+Deploying the app itself is Phase 0 — a single `gcloud run deploy --source .`
+from this folder. Cloud Build builds the container, so no GitHub Actions minutes
+are used.
 
 ---
 
-## Step 5 — Optional: a free domain with HTTPS
+## Step 5 — Qdrant Cloud (free vector database)
 
-You can use the bare IP for now. When you want a shareable `https://` link:
+1. Sign up at <https://cloud.qdrant.io> (no card needed).
+2. **Create cluster → Free.** Provider **GCP**, a **Europe West** region
+   (closest to `europe-west1`). Name: `shopify-agent`.
+3. When it's ready, copy the **cluster URL** → `QDRANT_URL`.
+4. **API keys → Create** → copy it → `QDRANT_API_KEY`.
 
-1. Create a free subdomain at <https://www.duckdns.org> (e.g. `abo-home.duckdns.org`) and point it at the server's public IP.
-2. Phase 0 adds **Caddy** to `compose.yaml`; it gets and renews the HTTPS certificate automatically.
+> A free cluster is **suspended after 1 week without use** and deleted after 4
+> weeks. Phase 0 adds a tiny weekly keep-alive (a Cloud Scheduler job, within its
+> free allowance). Until then, open the Qdrant dashboard at least once a week.
 
 ---
 
-## Step 6 — Create `.env` on the server
+## Step 6 — Create `.env` in Cloud Shell
 
 ```bash
 cd ~/Shopify-Agent
 cp .env.example .env
-chmod 600 .env          # only your user can read it
-nano .env               # paste the values from your note
+chmod 600 .env
+openssl rand -hex 24          # copy this into ADMIN_TOKEN
+cloudshell edit .env          # opens the file in the browser editor
 ```
 
-Generate the admin password for the trace dashboard:
+Fill at least: `GCP_PROJECT_ID`, `SHOPIFY_STORE_URL`, `SHOPIFY_CLIENT_ID`,
+`SHOPIFY_CLIENT_SECRET`, `SHOPIFY_API_SECRET` (same value as the client
+secret), `GEMINI_API_KEY`, `LOGFIRE_TOKEN`, `QDRANT_URL`, `QDRANT_API_KEY`,
+`ADMIN_TOKEN`.
 
-```bash
-openssl rand -hex 24    # paste the output into ADMIN_TOKEN
-```
-
-Fill at least: `SHOPIFY_STORE_URL`, `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET`,
-`GEMINI_API_KEY`, `LOGFIRE_TOKEN`, `ADMIN_TOKEN`. For webhooks, set
-`SHOPIFY_API_SECRET` to the same value as the client secret.
+This `.env` is for the data pipeline you run in Cloud Shell. The live Cloud Run
+service gets the same values from **Secret Manager** in Phase 0, so secrets are
+never baked into the container.
 
 ---
 
 ## Step 7 — Get the data (chairs and lamps)
 
-The ABO data is public — no AWS account needed. Run these on the server, inside
-the repo folder. The script uses only standard Python, so it works before any
-other setup.
+The ABO data is public — no AWS account needed. Run these in Cloud Shell, inside
+the repo folder. The script uses only standard Python.
+
+> Cloud Shell closes a session after about 40 minutes without typing. The
+> script skips files it has already downloaded, so if a session drops, run the
+> same command again.
 
 ### 7a. See what's available
 
@@ -255,9 +285,9 @@ minutes), then prints the chair and lamp counts:
 - **usable** — has an English title and a main image
 - **2+ images** — also has another photo; these power the photo-search evals
 
-It also writes the full table to `data/abo/stats.csv` (every product type).
-Check the matched types look right — for example, that `CHAIR` didn't pull in
-something odd. If it did, tell me and I'll tighten the matching words.
+It also writes the full table to `data/abo/stats.csv`. Check that the matched
+types look right — for example, that `CHAIR` didn't pull in something odd. If it
+did, tell me and I'll tighten the matching words.
 
 ### 7b. Select the catalog
 
@@ -271,24 +301,31 @@ python3 scripts/abo_select.py select --total 3000 --types CHAIR,LAMP
 - Puts products with extra photos first.
 - Uses a fixed random seed (`--seed 42`), so running it again gives the same 3,000.
 
-Results:
-
 | File | What it is |
 |---|---|
 | `data/abo/selected.jsonl` | The 3,000 products, one per line: title, brand, bullets, colour, material, style, dimensions, image links |
 | `data/abo/selected_summary.txt` | Counts per family, photo coverage, 360° spins, 3D models |
 | `data/abo/stats.csv` | All product types with counts |
 
-### 7c. Check one image link opens
+### 7c. Check one image link of each kind opens
 
 ```bash
 head -1 data/abo/selected.jsonl | python3 -c "import sys,json; p=json.load(sys.stdin); print(p['main_image']); print(p['main_image_small'])"
 ```
 
 Open both links in your browser. The `small` one is up to 256 px (used for
-embedding); the `original` one is full size (used for the Shopify product page).
+embedding); the `original` one is full size (used on the Shopify product page).
 
-`data/` is not committed to git — it's rebuilt from the script.
+### 7d. Free up Cloud Shell space
+
+The raw download is only needed to make the selection:
+
+```bash
+du -sh data/abo
+rm -f data/abo/abo-listings.tar     # keeps the extracted files and your selection
+```
+
+`data/` is not committed to git — the script rebuilds it.
 
 ---
 
@@ -297,15 +334,17 @@ embedding); the `original` one is full size (used for the Shopify product page).
 - [ ] Shopify dev store created, app installed, token test returns the shop name
 - [ ] Gemini key created and rate limits noted
 - [ ] Logfire project and write token
-- [ ] Oracle server running; SSH works; `docker run hello-world` works; `uv --version` works
-- [ ] Ports 80/443 open in the Security List **and** iptables
-- [ ] `.env` filled and `chmod 600`
+- [ ] Google Cloud project with billing **and a $1 budget alert**
+- [ ] Cloud Run, Cloud Build, Artifact Registry, Secret Manager and Cloud Scheduler enabled
+- [ ] Artifact Registry repo with the keep-two clean-up policy
+- [ ] Qdrant Cloud free cluster, URL and API key
+- [ ] `.env` filled in Cloud Shell and `chmod 600`
 - [ ] `data/abo/selected.jsonl` has 3,000 lines (`wc -l data/abo/selected.jsonl`)
 - [ ] `selected_summary.txt` shared with me so we can confirm the split
 
-**Next (Phase 0):** uv project, single settings file with automatic Shopify
-token refresh, Docker Compose with Qdrant + Caddy, CI. Then Phase 1 loads these
-3,000 products into the Shopify store and Qdrant.
+**Next (Phase 0):** uv project, one settings file with automatic Shopify token
+refresh, the Cloud Run container (chat UI served from the same container),
+secrets in Secret Manager, the Qdrant keep-alive, and a one-command deploy.
 
 ---
 
@@ -316,9 +355,10 @@ token refresh, Docker Compose with Qdrant + Caddy, CI. Then Phase 1 loads these
 | `shop_not_permitted` when requesting a token | App and store are in different organizations in the Dev Dashboard — create the store under the same org as the app |
 | `application_cannot_be_found` with your client ID shown | App not installed on this store, or wrong store domain — release the app version and install it (step 1b) |
 | `Invalid API key or access token` | You sent the client ID/secret to the GraphQL API. Exchange them for a token first (step 1c) |
-| Oracle *Out of capacity* for A1 | Another availability domain, or retry later; keep 2 OCPU / 12 GB |
-| Browser can't reach the server on port 80 | One of the two firewalls is still closed — check the Security List **and** `sudo iptables -L INPUT -n --line-numbers` |
-| `docker: permission denied` | Log out and back in (or `newgrp docker`) after `usermod` |
+| `gcloud services enable` asks for billing | Link the billing account to the project first (step 4a) |
+| Cloud Shell says the weekly quota is used | It resets weekly (50 hours). Any terminal with `gcloud` installed works the same way |
+| `No space left on device` in Cloud Shell | Run step 7d; check `du -sh ~/*` |
+| Qdrant cluster shows *Suspended* | Resume it in the Qdrant Cloud console — data is kept for 4 weeks |
 | Fewer than 3,000 products selected | The summary shows a ⚠ line. Lower `--total`, or add a third family, e.g. `--types CHAIR,LAMP,TABLE` |
 
 **Data licence:** ABO is CC BY-NC 4.0 — non-commercial use with attribution.
