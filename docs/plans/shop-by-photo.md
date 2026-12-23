@@ -175,9 +175,10 @@ Exact versions are pinned by `uv.lock`, not in this file. The server image insta
 
 ## 7. Docker
 
-- **API image:** multi-stage. Build stage copies `uv` from `ghcr.io/astral-sh/uv`, runs `uv sync --locked --no-dev` with a cache mount; runtime stage is `python:3.12-slim` with only the `.venv` and `backend/`. Non-root user, healthcheck on `/health`.
-- **Model weights:** downloaded at build time into the image (or a named volume) so a container start never downloads 300 MB.
-- **Compose services:** `qdrant` (volume, healthcheck), `api` (depends on healthy qdrant), `web` (Next.js standalone build). Images built for amd64 and arm64 (Oracle Arm VM).
+- **One Cloud Run image (linux/amd64):** stage 1 builds the Next.js UI as static files; stage 2 copies `uv` from `ghcr.io/astral-sh/uv` and runs `uv sync --locked --no-dev`; runtime is `python:3.12-slim` with the `.venv`, `backend/` and the static UI, which FastAPI serves. One service, one URL, one cold start. Listens on `$PORT`; non-root user.
+- **Model weights:** downloaded at build time into the image so a cold start never downloads them; Artifact Registry keeps only the latest two images (a few cents a month above the free 0.5 GB).
+- **Deploy:** `gcloud run deploy --source .` from Cloud Shell (Cloud Build free minutes), settings `--cpu 2 --memory 4Gi --min-instances 0 --max-instances 2 --concurrency 8`; secrets from Secret Manager. Max 2 instances caps the bill.
+- **Local dev:** `compose.yaml` still runs Qdrant + API + UI on a laptop.
 - **Secrets:** from `.env` at runtime only; `.dockerignore` excludes `.env*`.
 
 ---
@@ -212,7 +213,7 @@ Text-search, grounding and multi-turn evals from the earlier plan run in the sam
 
 | Phase | Deliverable | Done when |
 |---|---|---|
-| 0. Foundation | `pyproject.toml` + `uv.lock`, single `Settings`, Shopify token refresh (client credentials), Ruff, pre-commit, new Dockerfile + `compose.yaml` with Caddy for HTTPS, CI, repo clean-up | `docker compose up` works from a clean clone; CI green |
+| 0. Foundation | `pyproject.toml` + `uv.lock`, single `Settings`, Shopify token refresh (client credentials), Ruff, pre-commit, Cloud Run Dockerfile (UI served by FastAPI), `scripts/deploy.sh` (Secret Manager + `gcloud run deploy`), Qdrant keep-alive (Cloud Scheduler), local `compose.yaml`, repo clean-up. CI on GitHub Actions only once the quota resets. | `docker compose up` works from a clean clone; CI green |
 | 1. Data | `pipelines/` CLI: select → normalise → Shopify CSV → ingest (text + image vectors) | 3–5k ABO products live in the dev store and Qdrant |
 | 2. Photo search API | `POST /search/image`, `GET /search/similar/{id}`, cache, rate limits | p95 < 1 s on a 2-CPU box |
 | 3. UI | Upload/camera, thumbnails, "Find similar", Inspector timings | Works on phone and desktop |
@@ -232,4 +233,4 @@ Each phase is one pull request.
 | Tracing | **Logfire** (free Personal plan) — Pydantic AI instruments itself; no self-hosted Phoenix container. |
 | Text embeddings | Gemini free tier, batched (existing `embed_batch` + token bucket). Estimate for 3,000 products: ~20–30 min, bound by tokens per minute. |
 | Shopify auth | New **dev store** `abo-home-demo` and a **Dev Dashboard app** (admin-created custom apps can no longer be made since 1 Jan 2026). The backend exchanges client ID + secret for a 24-hour token and refreshes it (Phase 0). |
-| Hosting | **Oracle Cloud Always Free Arm VM** running the whole compose stack (images built multi-arch). Fallback: Google Cloud Run free tier for the API + Qdrant Cloud free cluster. Hugging Face Spaces is ruled out (Docker Spaces need a paid plan). |
+| Hosting | **Google Cloud Run** (API + photo model + static chat UI in one container, scale to zero, `europe-west1`), **Qdrant Cloud** free cluster, **Cloud Build** for images (no GitHub Actions — those minutes are used up), **Cloud Shell** for one-off data steps, **Secret Manager** for keys, $1 budget alert. Oracle dropped: free Arm capacity unavailable. |
