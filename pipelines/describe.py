@@ -25,6 +25,7 @@ from pydantic_ai import Agent, BinaryContent, ModelHTTPError, NativeOutput
 from pydantic_ai.models import Model
 from pydantic_ai.models.google import GoogleModel
 from pydantic_ai.providers.google import GoogleProvider
+from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
 
 from backend.config import settings
 from backend.vectors import gemini
@@ -88,6 +89,17 @@ def google(model: str) -> GoogleModel:
     return GoogleModel(model, provider=GoogleProvider(client=gemini))
 
 
+def photo_client() -> httpx.AsyncClient:
+    # A few connections at a time: Cloud Shell's name lookup fails when flooded.
+    return httpx.AsyncClient(timeout=60, limits=httpx.Limits(max_connections=6))
+
+
+@retry(
+    retry=retry_if_exception_type(httpx.TransportError),
+    wait=wait_exponential(max=20),
+    stop=stop_after_attempt(5),
+    reraise=True,
+)
 async def fetch_photo(http: httpx.AsyncClient, url: str) -> bytes:
     response = await http.get(url)
     response.raise_for_status()
@@ -118,7 +130,9 @@ async def describe(abo: dict, photos: list[bytes], model: Model) -> tuple[Descri
                 raise
             if "PerDay" in str(error.body):
                 raise DailyLimitReached from error
-            await asyncio.sleep(error.retry_after or 30)  # the per-minute limit
+            wait = error.retry_after or 30
+            print(f"Gemini's limit per minute is reached, waiting {wait:.0f} seconds")
+            await asyncio.sleep(wait)
     try:
         cost = sum(r.cost().total_price for r in result.all_messages() if r.kind == "response")
     except LookupError:  # a model newer than the price list
@@ -161,7 +175,7 @@ async def run(selected: list[dict], limit: int | None, model: str, photos: int) 
         if count % 50 == 0:
             print(f"{count} of {len(todo)}, ${spent:.2f} at paid prices")
 
-    async with httpx.AsyncClient(timeout=60) as http:
+    async with photo_client() as http:
         await asyncio.gather(*(one(abo) for abo in todo))
     print(f"{count} written, ${spent:.2f} at paid prices (free tier: $0). {stop}")
 
@@ -186,6 +200,7 @@ async def compare(selected: list[dict], number: int, setups: list[tuple[str, int
                 print(f"{names[i]}: {error!r}")
                 return "No answer"
         costs[i].append(cost)
+        print(f"{sum(map(len, costs))} of {len(sample) * len(setups)} answers")
         return result
 
     async def product(abo: dict, row: int) -> str:
@@ -209,7 +224,7 @@ async def compare(selected: list[dict], number: int, setups: list[tuple[str, int
             "</div></section>"
         )
 
-    async with httpx.AsyncClient(timeout=60) as http:
+    async with photo_client() as http:
         sections = await asyncio.gather(*(product(abo, i) for i, abo in enumerate(sample)))
     for name, paid in zip(names, costs, strict=True):
         each = sum(paid) / max(len(paid), 1)

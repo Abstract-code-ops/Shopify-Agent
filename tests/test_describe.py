@@ -39,6 +39,7 @@ class FakeGemini:
     def __init__(self):
         self.photos: list[int] = []
         self.errors: list[dict] = []
+        self.offline = 0
 
     def answer(self, messages, info):
         content = messages[-1].parts[-1].content
@@ -58,11 +59,15 @@ def model(monkeypatch, tmp_path):
     Image.new("RGB", (2000, 1000)).save(picture, "PNG")
 
     async def get(self, url):
+        if fake.offline:
+            fake.offline -= 1
+            raise httpx.ConnectError("Temporary failure in name resolution")
         status = 404 if "broken" in url else 200
         request = httpx.Request("GET", url)
         return httpx.Response(status, content=picture.getvalue(), request=request)
 
     monkeypatch.setattr(httpx.AsyncClient, "get", get)
+    monkeypatch.setattr(describe.fetch_photo.retry, "wait", lambda _: 0)
     return fake
 
 
@@ -71,6 +76,12 @@ async def test_answers_are_saved_and_not_bought_twice(model):
     assert describe.saved()["A"]["title"] == "Symbol Black Loafer"
     await describe.run([abo("A"), abo("B"), abo("C")], None, "m", 3)
     assert len(describe.saved()) == 3 and model.photos == [3, 3, 3]
+
+
+async def test_a_lost_connection_is_tried_again(model):
+    model.offline = 4
+    await describe.run([abo("A")], None, "m", 1)
+    assert "A" in describe.saved()
 
 
 async def test_a_broken_photo_does_not_stop_the_rest(model, capsys):
