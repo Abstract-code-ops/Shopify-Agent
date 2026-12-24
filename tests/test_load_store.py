@@ -1,6 +1,6 @@
 import pytest
 
-from pipelines import load_store
+from pipelines import abo_select, load_store
 
 
 def abo(title: str, color: str = "", material: str = "", shoe: bool = True, abo_id: str = "B1"):
@@ -28,6 +28,12 @@ def abo(title: str, color: str = "", material: str = "", shoe: bool = True, abo_
         (abo("10k White Gold Heart Anklet", "white-gold", "white-gold", shoe=False),
          ["Anklet", "Silver", "Gold", None]),
         (abo("Diamond Pendant", shoe=False), ["Necklace", None, None, None]),
+        (abo("Oval Locket Necklace", "White", "sterling-silver", shoe=False),
+         ["Necklace", "Silver", "Sterling silver", None]),
+        (abo("Platinum Plated Sterling Silver Necklace", shoe=False),
+         ["Necklace", "Silver", "Sterling silver", None]),
+        (abo("Women's Embellished Slide Smoking Loafer, Black"), ["Flats", "Black", None, "Women"]),
+        (abo("find. Espadrille Trainers Gold"), ["Sneakers", "Gold", None, None]),
     ],
 )  # fmt: skip
 def test_messy_abo_text_becomes_clean_attributes(product, expected):
@@ -40,6 +46,31 @@ def test_messy_abo_text_becomes_clean_attributes(product, expected):
         options.get("Material"),
         shopper,
     ] == expected
+
+
+@pytest.mark.parametrize(
+    "title, cleaned",
+    [
+        ("Amazon Brand - Symbol Men's Brown Leather Thong Sandals-7 UK (41 EU) (8 US) (AZ-KY-408B)",
+         "Symbol Men's Brown Leather Thong Sandals"),
+        ("FLAVIA Women's Pink Running Shoes-UK7 (FKT/SD-0053/PNK)",
+         "FLAVIA Women's Pink Running Shoes"),
+        ("The Fix Amazon Brand Women's Block Heel Dress Sandal, Summer Navy, 10 B US",
+         "The Fix Women's Block Heel Dress Sandal, Summer Navy"),
+        ("find. FERN-S-SH-1-70 Sling Back Heels, Black (Black), 6 UK",
+         "find. FERN-S-SH-1-70 Sling Back Heels, Black"),
+        ("find. Espadrille Trainers Gold), 3/ 3.5 UK", "find. Espadrille Trainers Gold"),
+        ("Symbol Men's Khaki Canvas Sneakers-7 UK/India (41 EU) (AZ-GI-370B)",
+         "Symbol Men's Khaki Canvas Sneakers"),
+        ("Klepe Boy's White/Green Running Shoes-2 UK (34 EU) (3 Kids US) (KD/KPK-10/WHT)",
+         "Klepe Boy's White/Green Running Shoes"),
+        ('ellie byrd 10k Gold Two Tone Initial "A" Disc Necklace, 18"',
+         'ellie byrd 10k Gold Two Tone Initial "A" Disc Necklace, 18"'),
+        ("Amazon Brand - Symbol", "Symbol"),
+    ],
+)  # fmt: skip
+def test_titles_lose_sizes_and_codes(title, cleaned):
+    assert abo_select.clean(title) == cleaned
 
 
 def test_prices_are_the_same_every_time():

@@ -16,8 +16,8 @@ Outputs (in ./data/abo):
   selected_summary.txt   counts per type and duplicates removed
 
 Duplicates: ABO often lists the same item several times (other countries,
-sizes or metals). A product is skipped when its brand + title or its main photo
-is already taken. Photos used by more than one listing (gift boxes, size
+sizes or metals). A product is skipped when its brand + title (without the size)
+or its main photo is already taken. Photos used by more than one listing (gift boxes, size
 charts, twin listings) are dropped from every product's photo list, so a photo
 search can't "win" by matching a shared picture.
 
@@ -100,6 +100,27 @@ def first(field) -> str:
     return vals[0] if vals else ""
 
 
+# "8 UK", "10 B US", "3 Kids US", "UK7", "Size 7"
+SHOE_SIZE = re.compile(
+    r"\bsize\s?\d"
+    r"|\b\d{1,2}(\.5|½)?(\s?/\s?\d{1,2}(\.5)?)?\s?([A-Z0-9]{1,3}\s)?(Kids\s)?(UK|US|EU)\b"
+    r"|\b(UK|US|EU)\s?\d",
+    re.I,
+)
+CHAIN_LENGTH = re.compile(r"\b\d+(\.\d+)?\s?(\"|''|”|-?inch).*", re.I)
+
+
+def clean(text: str) -> str:
+    """Title or brand without Amazon's own label, the shoe size and what follows it."""
+    text = re.sub(r"\bAmazon Brand\b[\s:–-]*", "", text)
+    if (size := SHOE_SIZE.search(text)) and size.start() > 15:
+        text = text[: size.start()]
+    text = re.sub(r"(\b\w[\w ]*?) \(\1\)", r"\1", text)  # Black (Black)
+    if text.count("(") != text.count(")"):
+        text = text.replace("(", " ").replace(")", " ")
+    return re.sub(r"\s+", " ", text).strip(" ,-/")
+
+
 def product_type(rec: dict) -> str:
     vals = [x.get("value", "") for x in rec.get("product_type") or [] if isinstance(x, dict)]
     return vals[0].upper() if vals else "UNKNOWN"
@@ -111,7 +132,10 @@ def image_ids(rec: dict, image_paths: dict[str, str]) -> list[str]:
 
 
 def usable(rec: dict, image_paths: dict[str, str]) -> bool:
-    return bool(first(rec.get("item_name"))) and rec.get("main_image_id") in image_paths
+    # Japanese listings have machine-spelled "English" titles nobody can search for.
+    title = first(rec.get("item_name"))
+    readable = title and rec.get("country") != "JP" and not re.search(r"[\u3000-\u9fff]", title)
+    return bool(readable) and rec.get("main_image_id") in image_paths
 
 
 def url(path: str, size: str) -> str:
@@ -179,11 +203,9 @@ def cmd_select(args) -> None:
                 return
             if id(rec) in taken:
                 continue
-            key = (
-                re.sub(r"\W+", " ", f"{first(rec.get('brand'))} {first(rec.get('item_name'))}")
-                .lower()
-                .strip()
-            )
+            # The same shoe in another size, or necklace in another length, is a duplicate.
+            title = CHAIN_LENGTH.sub("", clean(first(rec.get("item_name"))))
+            key = re.sub(r"\W+", " ", f"{clean(first(rec.get('brand')))} {title}").lower().strip()
             main = rec["main_image_id"]
             if key in seen_titles or main in seen_mains:
                 dupes[t].add(id(rec))
@@ -210,8 +232,8 @@ def cmd_select(args) -> None:
                         {
                             "abo_id": rec.get("item_id"),
                             "product_type": t,
-                            "title": first(rec.get("item_name")),
-                            "brand": first(rec.get("brand")),
+                            "title": clean(first(rec.get("item_name"))),
+                            "brand": clean(first(rec.get("brand"))),
                             "bullets": english(rec.get("bullet_point"))[:6],
                             "color": first(rec.get("color")),
                             "material": first(rec.get("material")),

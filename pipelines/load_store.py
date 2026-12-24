@@ -32,12 +32,17 @@ JEWELRY = [
 ]
 SHOES = [
     ("Boots", "aa-8-3", r"\w*boots?|booties?"),
-    ("Sandals", "aa-8-6", r"\w*sandals?|slides?|flip[- ]?flops?|espadrilles?"),
+    ("Flats", "aa-8-9", "loafers?|moccasins?|ballerinas?"),
+    ("Sandals", "aa-8-6", r"\w*sandals?|slides?|sliders?|flip[- ]?flops?"),
     ("Slippers", "aa-8-7", "slippers?"),
     ("Athletic shoes", "aa-8-1", "running|training|sports?|gym|hiking|athletic|football|tennis"),
     ("Sneakers", "aa-8-8", "sneakers?|trainers?|(low|high)[- ]?tops?"),
     ("Heels", "aa-8-10", r"heels?|heeled|pumps?|stilettos?|court shoes?"),
-    ("Flats", "aa-8-9", "flats?|loafers?|ballet|ballerinas?|oxfords?|moccasins?|brogues?|derby"),
+    (
+        "Flats",
+        "aa-8-9",
+        "flats?|ballet|oxfords?|brogues?|derby|derbies|espadrilles?|mules?|slip[- ]?ons?",
+    ),
     ("Shoes", "aa-8", ""),
 ]
 COLORS = [
@@ -58,20 +63,25 @@ COLORS = [
     ("Yellow", "yellow|mustard"),
     ("Orange", "orange|rust"),
 ]
-MATERIALS = [
+SHOE_MATERIALS = [
     ("Faux leather", "(faux|vegan|synthetic|pu|imitation)[- ]leather|leatherette"),
     ("Suede", "suede|nubuck"),
     ("Leather", "leather"),
-    ("Platinum", "platinum"),
+    ("Canvas", "canvas|cotton|textile|fabric|denim"),
+    ("Synthetic", "synthetic|polyester|nylon|mesh|polyurethane|rubber|pvc|eva|pu"),
+]
+# Silver first: "platinum plated sterling silver" is silver.
+JEWELRY_MATERIALS = [
     ("Sterling silver", "sterling[- ]silver|925"),
     ("Gold plated", "gold[- ](plated|tone|filled|flashed)|vermeil"),
+    ("Platinum", "platinum"),
     ("Gold", r"\d+k|gold"),
     ("Stainless steel", "stainless[- ]steel|titanium"),
     ("Silver", "silver"),
-    ("Canvas", "canvas|cotton|textile|fabric|denim"),
-    ("Synthetic", "synthetic|polyester|nylon|mesh|polyurethane|rubber|pvc|eva"),
     ("Metal", "brass|metal|alloy|copper"),
 ]
+# ABO describes the metal: "yellow" means yellow gold.
+METAL_COLORS = {"Yellow": "Gold", "White": "Silver", "Pink": "Rose gold"}
 SHOPPERS = [
     ("Kids", "kids?|boys?|girls?|toddlers?|bab(y|ies)|infants?|child(ren)?('?s)?"),
     ("Women", "wom[ae]n'?s?|lad(y|ies)'?s?"),
@@ -94,12 +104,15 @@ def main_color(text: str) -> str | None:
 
 
 def build_product(abo: dict, location_id: str) -> dict:
-    title = re.sub(r"\s+", " ", abo["title"])[:255]
+    title = abo["title"][:255]
     is_shoe = abo["product_type"] == "SHOES"
     product_type, category, _ = first_match(SHOES if is_shoe else JEWELRY, title)
+    color = main_color(f"{abo['color']} {title}")
+    materials = SHOE_MATERIALS if is_shoe else JEWELRY_MATERIALS
+    material = first_match(materials, f"{abo['material']} {title}")
     options = {
-        "Color": main_color(f"{abo['color']} {title}"),
-        "Material": (first_match(MATERIALS, f"{abo['material']} {title}") or [None])[0],
+        "Color": color if is_shoe else METAL_COLORS.get(color, color),
+        "Material": material[0] if material else None,
     }
     # A product without options still needs Shopify's placeholder.
     options = {k: v for k, v in options.items() if v} or {"Title": "Default Title"}
@@ -207,11 +220,17 @@ def preview(selected: list[dict]) -> None:
         "Materials": [o for p in products for o in option(p, "Material")],
     }.items():
         print(f"{name}: " + ", ".join(f"{k} {n}" for k, n in Counter(values).most_common()))
-    print()
-    for p in random.Random(1).sample(products, min(25, len(products))):
-        v = p["variants"][0]
+    show("Examples", products)
+    show("Shoes of no known type", [p for p in products if p["productType"] == "Shoes"])
+    show("No color found", [p for p in products if option(p, "Color") == ["not stated"]])
+
+
+def show(heading: str, products: list[dict]) -> None:
+    print(f"\n── {heading} ({len(products)})")
+    for p in random.Random(1).sample(products, min(20, len(products))):
         details = [p["productType"], *option(p, "Color"), *option(p, "Material"), *p["tags"]]
-        print(f"{' / '.join(details)} | AED {v['price']} | {p['vendor']} | {p['title'][:90]}")
+        price = p["variants"][0]["price"]
+        print(f"{' / '.join(details)} | AED {price} | {p['vendor']} | {p['title'][:90]}")
 
 
 def option(product: dict, name: str) -> list[str]:
