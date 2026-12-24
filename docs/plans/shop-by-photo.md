@@ -77,8 +77,8 @@ ABO images (small set) ─┼─► 1. select subset ─► 2. normalise ─► 
                                                                        named vectors: text, image
 ```
 
-1. **Select:** 3,000 products — necklaces, bracelets, anklets and shoes — with an English title and a main image, duplicates removed (same brand + title, or same main photo). Done: `pipelines/abo_select.py`.
-2. **Clean up:** type, color, material and "for women/men/kids" are read from ABO's messy text into one fixed vocabulary, and each product gets a category from **Shopify's Standard Product Taxonomy**. Done: `pipelines/load_store.py`.
+1. **Select:** 3,000 jewelry and shoe products with an English title, a main photo and a readable description. Listings of the same product are combined, and shoe sizes become variants. Done: `pipelines/abo_select.py`.
+2. **Clean up:** type, color, material and "for women/men/kids" are read from ABO's fields and title, then its description, into one fixed vocabulary ("yellow" + "14k gold" → Yellow gold), and each product gets a category from **Shopify's Standard Product Taxonomy**. Done: `pipelines/load_store.py`.
 3. **Load into Shopify:** the same script creates products with `productSet`, passing ABO's image links. Shopify downloads the images and serves them from its CDN — we never host product images.
 4. **Prices and stock:** ABO has neither. Both are generated, the same way every time, and the chat page says so.
 5. **Embed:** `pipelines/ingest.py` stores a text vector (Gemini) and a photo vector (SigLIP 2, main photo only) per product. The other photos stay out of the index so the evals can use them as unseen queries.
@@ -125,7 +125,7 @@ backend/                 # the app: ten short files, no sub-folders
 ├── chat.py              # POST /api/chat, live events, sessions
 ├── agent.py             # the agent and its search tool
 ├── search.py            # filters, vector search, live price merge
-├── catalog.py           # Shopify product → Qdrant points
+├── catalog.py           # Shopify product → one Qdrant point
 ├── vectors.py           # Gemini embeddings and the Qdrant collection
 ├── photos.py            # photo embeddings (SigLIP 2)
 ├── shopify.py           # access token, GraphQL, live prices
@@ -196,7 +196,7 @@ Each phase is one pull request.
 
 | Topic | Decision |
 |---|---|
-| Catalog | **3,000 jewelry and shoes**: ABO type `FINENECKLACEBRACELETANKLET` (all ~916) + `SHOES` (the rest); duplicates removed by brand + title or main photo; photos shared by 2+ listings left out), selected by `pipelines/abo_select.py` — see `docs/setup/01-accounts-and-data.md`. |
+| Catalog | **3,000 jewelry and shoes**: ABO type `FINENECKLACEBRACELETANKLET` (all ~916) + `SHOES` (the rest); a description is required; listings of one product are combined, with shoe sizes as variants; photos shared by several products left out), selected by `pipelines/abo_select.py` — see `docs/setup/01-accounts-and-data.md`. |
 | Image model | **SigLIP 2 base** (`google/siglip2-base-patch16-224`, FastEmbed, 768-dim) as default; **CLIP ViT-B/32** kept as the eval baseline. FastEmbed also ships the matching text model, so words can search photos directly. |
 | Tracing | **Logfire** (free Personal plan) — Pydantic AI instruments itself; no self-hosted Phoenix container. |
 | Text embeddings | Gemini free tier, batched (existing `embed_batch` + token bucket). Estimate for 3,000 products: ~20–30 min, bound by tokens per minute. |

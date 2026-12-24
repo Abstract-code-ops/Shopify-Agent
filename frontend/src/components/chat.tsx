@@ -164,7 +164,7 @@ export default function Chat() {
             case 'products':
               // A turn can hold several searches: add to what is already shown.
               for (const p of ev.products || []) {
-                if (!products.some((x) => x.variant_gid === p.variant_gid)) products.push(p);
+                if (!products.some((x) => x.product_gid === p.product_gid)) products.push(p);
               }
               updateAssistant(turnId, () => ({ products: [...products] }));
               updateTurn(turnId, { products: [...products] });
@@ -266,7 +266,7 @@ export default function Chat() {
                       {m.products && (
                         <div className="sa-shelf" role="list">
                           {m.products.map((p, idx) => (
-                            <ProductCard key={p.variant_gid || idx} product={p} />
+                            <ProductCard key={p.product_gid || idx} product={p} />
                           ))}
                         </div>
                       )}

@@ -9,11 +9,12 @@ carries on where it left off. Cloud Shell disconnects after about 40 minutes wit
 
 ```bash
 uv sync
+python3 pipelines/abo_select.py select --total 3000
 uv run python -m pipelines.load_store --preview
 ```
 
-Nothing is changed. It prints how many products got each type, color and material, and 25 examples
-to compare with their titles.
+Nothing is changed in the store. The preview prints how many products got each type, color and
+material, and examples to compare with their titles.
 
 ## 2. A small first load
 

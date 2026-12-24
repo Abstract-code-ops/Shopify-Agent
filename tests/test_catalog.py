@@ -29,7 +29,7 @@ async def test_ingest_pages_through_the_store_and_skips_unchanged(store, embedde
 async def test_price_change_updates_without_embedding_again(embedded):
     await catalog.index_products([make_product(1, "Chain", "Gold")])
     await catalog.index_products([make_product(1, "Chain", "Gold", price="99.00")])
-    assert (await stored())["1"]["price"] == "99.00" and len(embedded) == 2
+    assert (await stored())["1"]["variants"][0]["price"] == "99.00" and len(embedded) == 2
     await catalog.index_products([make_product(1, "New chain", "Gold")])
     assert (await stored())["1"]["title"] == "New chain" and len(embedded) == 4
 

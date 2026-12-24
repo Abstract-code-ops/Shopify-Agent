@@ -7,9 +7,10 @@ from cachetools import TTLCache
 from pydantic import BaseModel, Field
 from qdrant_client import models
 
+from backend.catalog import all_options, split_option
 from backend.config import settings
 from backend.shopify import live_prices
-from backend.vectors import COLLECTION, FILTER_FIELDS, embed, match, qdrant
+from backend.vectors import COLLECTION, FILTER_FIELDS, OPTION_FILTERS, embed, match, qdrant
 
 _values_cache: TTLCache = TTLCache(maxsize=1, ttl=600)
 
@@ -22,7 +23,7 @@ class Filters(BaseModel):
     category: str | None = None
     tags: str | None = Field(None, description="One product tag")
     color: str | None = None
-    size: str | None = None
+    size: str | None = Field(None, description='With its system, e.g. "UK 8" or "EU 42"')
     material: str | None = None
 
 
@@ -46,19 +47,19 @@ async def filter_values() -> dict[str, list[str]]:
 async def search(query: str, filters: Filters | None, limit: int) -> tuple[list[dict], str]:
     """Return up to `limit` in-stock products and a note about any filter not applied."""
     available = await filter_values()
-    conditions, unknown = [], []
+    chosen, unknown = {}, []
     for field, wanted in (filters.model_dump(exclude_none=True) if filters else {}).items():
         value = next((v for v in available.get(field, []) if v.lower() == wanted.lower()), None)
         if value:
-            conditions.append(match(field, value))
+            chosen[field] = value
         else:
             unknown.append(f"{field}={wanted}")
 
     [vector] = await embed([query])
-    products = await _find(vector, conditions, limit)
+    products = await _find(vector, chosen, limit)
     note = f"Not in the catalog, so not applied: {', '.join(unknown)}." if unknown else ""
-    if not products and conditions:
-        products = await _find(vector, [], limit)
+    if not products and chosen:
+        products = await _find(vector, {}, limit)
         note = "No in-stock product matches those filters; these are the closest without them."
     if note:
         for product in products:
@@ -66,30 +67,46 @@ async def search(query: str, filters: Filters | None, limit: int) -> tuple[list[
     return products, note
 
 
-async def _find(vector: list[float], conditions: list, limit: int) -> list[dict]:
+async def _find(vector: list[float], filters: dict[str, str], limit: int) -> list[dict]:
     result = await qdrant.query_points(
         COLLECTION,
         query=vector,
         using="text",
-        query_filter=models.Filter(must=conditions) if conditions else None,
+        query_filter=models.Filter(must=[match(f, v) for f, v in filters.items()]),
         limit=limit * 2,  # spare results, because sold-out ones are dropped below
     )
     try:
-        live = await live_prices([p.payload["variant_gid"] for p in result.points])
+        live = await live_prices([v["id"] for p in result.points for v in p.payload["variants"]])
     except Exception:
         logfire.exception("Live price lookup failed; using the last synced prices")
         live = None
 
+    options = {f: v for f, v in filters.items() if f in OPTION_FILTERS}
     products = []
     for point in result.points:
-        product = {**point.payload, "score": round(point.score, 4), "price_is_stale": live is None}
-        if live is not None:
-            if product["variant_gid"] not in live:
-                continue  # deleted in Shopify
-            product |= live[product["variant_gid"]]
-        if product["available_for_sale"]:
-            product["storefront_url"] = (
-                f"https://{settings.shopify_store_url}/products/{product['handle']}"
+        variants = point.payload["variants"]
+        if live is not None:  # variants deleted in Shopify are not in live
+            variants = [v | live[v["id"]] for v in variants if v["id"] in live]
+        in_stock = [v for v in variants if v["available_for_sale"]]
+        wanted = [v for v in in_stock if has_options(v, options)]
+        if wanted:
+            cheapest = min(wanted, key=lambda v: float(v["price"]))
+            products.append(
+                {k: v for k, v in point.payload.items() if k != "variants"}
+                | {
+                    "price": cheapest["price"],
+                    "compare_at_price": cheapest["compare_at_price"],
+                    "inventory_quantity": sum(v["inventory_quantity"] or 0 for v in wanted),
+                    "options": all_options(in_stock),  # what can be bought now
+                    "storefront_url": f"https://{settings.shopify_store_url}/products/{point.payload['handle']}",
+                    "score": round(point.score, 4),
+                    "price_is_stale": live is None,
+                }
             )
-            products.append(product)
     return products[:limit]
+
+
+def has_options(variant: dict, wanted: dict[str, str]) -> bool:
+    """Size 42 in stock, not just made: Qdrant only knows which sizes exist."""
+    options = {name.lower(): split_option(value) for name, value in variant["options"].items()}
+    return all(value in options.get(field, []) for field, value in wanted.items())

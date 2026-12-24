@@ -1,4 +1,4 @@
-"""Shopify product → Qdrant points, one per variant.
+"""Shopify product → one Qdrant point, with its variants (sizes) inside.
 
 Used by the full ingest (pipelines/ingest.py) and by webhooks, so both store
 exactly the same thing.
@@ -12,7 +12,7 @@ from qdrant_client import models
 
 from backend.photos import embed_urls
 from backend.shopify import graphql
-from backend.vectors import COLLECTION, embed, match, qdrant
+from backend.vectors import COLLECTION, OPTION_FILTERS, embed, qdrant
 
 PRODUCT_FIELDS = """
 fragment ProductFields on Product {
@@ -30,12 +30,26 @@ fragment ProductFields on Product {
 PRODUCT_QUERY = "query ($id: ID!) { product(id: $id) { ...ProductFields } }" + PRODUCT_FIELDS
 
 
-def build_payload(product: dict, variant: dict) -> dict:
+def build_payload(product: dict) -> dict:
     image = ((product.get("featuredMedia") or {}).get("preview") or {}).get("image") or {}
-    options = [o for o in variant["selectedOptions"] if o["value"] != "Default Title"]
+    variants = [
+        {
+            "id": v["id"],
+            "options": {
+                o["name"].replace("Colour", "Color"): o["value"]
+                for o in v["selectedOptions"]
+                if o["value"] != "Default Title"
+            },
+            # Price and stock are a snapshot, used only when the live lookup fails.
+            "price": v["price"],
+            "compare_at_price": v["compareAtPrice"],
+            "available_for_sale": v["availableForSale"],
+            "inventory_quantity": v["inventoryQuantity"],
+        }
+        for v in product["variants"]["nodes"]
+    ]
     payload = {
         "product_gid": product["id"],
-        "variant_gid": variant["id"],
         "handle": product["handle"],
         "title": product["title"],
         "description": product["description"],
@@ -44,21 +58,29 @@ def build_payload(product: dict, variant: dict) -> dict:
         "category": (product.get("category") or {}).get("fullName"),
         "tags": product["tags"],
         "image_url": image.get("url"),
-        "selected_options": options,
-        "sku": variant["sku"],
-        # Snapshot, shown only when the live price lookup fails.
-        "price": variant["price"],
-        "compare_at_price": variant["compareAtPrice"],
-        "available_for_sale": variant["availableForSale"],
-        "inventory_quantity": variant["inventoryQuantity"],
+        "variants": variants,
     }
-    for option in options:
-        name = option["name"].lower().replace("colour", "color")
-        if name in ("color", "size", "material"):
-            payload[name] = option["value"]
+    for name, values in all_options(variants).items():
+        if name.lower() in OPTION_FILTERS:
+            payload[name.lower()] = [part for value in values for part in split_option(value)]
     embedded = build_text(payload) + str(payload["image_url"])
     payload["content_hash"] = hashlib.sha256(embedded.encode()).hexdigest()[:16]
     return payload
+
+
+def all_options(variants: list[dict]) -> dict[str, list[str]]:
+    """{"Color": ["Black"], "Size": ["UK 7 / EU 41", "UK 8 / EU 42"]}"""
+    options: dict[str, list[str]] = {}
+    for variant in variants:
+        for name, value in variant["options"].items():
+            if value not in options.setdefault(name, []):
+                options[name].append(value)
+    return options
+
+
+def split_option(value: str) -> list[str]:
+    """ "UK 7 / EU 41" can be found as either size."""
+    return value.split(" / ")
 
 
 def build_text(p: dict) -> str:
@@ -70,9 +92,13 @@ def build_text(p: dict) -> str:
         f"Brand: {p['vendor']}",
         f"Category: {p['category'] or ''}",
         f"Tags: {', '.join(p['tags'])}",
-        *(f"{o['name']}: {o['value']}" for o in p["selected_options"]),
+        *(f"{name}: {', '.join(values)}" for name, values in all_options(p["variants"]).items()),
     ]
     return "\n".join(line for line in lines if line and not line.endswith(": "))
+
+
+def point_id(product_gid: str) -> str:
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, product_gid))
 
 
 async def index_products(products: list[dict]) -> int:
@@ -81,44 +107,34 @@ async def index_products(products: list[dict]) -> int:
     Only products with new or changed text or a new main photo are embedded, so
     running it again is cheap and an interrupted ingest simply carries on.
     """
-    new = {
-        str(uuid.uuid5(uuid.NAMESPACE_URL, v["id"])): build_payload(p, v)
-        for p in products
-        if p["status"] == "ACTIVE"
-        for v in p["variants"]["nodes"]
-    }
-    old = {}
+    new, gone = {}, []
     for product in products:
-        points, _ = await qdrant.scroll(
-            COLLECTION,
-            scroll_filter=models.Filter(must=[match("product_gid", product["id"])]),
-            limit=100,
-        )
-        old |= {str(point.id): point.payload for point in points}
-
-    if gone := [i for i in old if i not in new]:
+        if product["status"] == "ACTIVE" and product["variants"]["nodes"]:
+            new[point_id(product["id"])] = build_payload(product)
+        else:
+            gone.append(point_id(product["id"]))
+    if gone:
         await qdrant.delete(COLLECTION, points_selector=gone)
 
-    to_embed = [
-        i for i, p in new.items() if i not in old or old[i]["content_hash"] != p["content_hash"]
-    ]
+    old = {str(p.id): p.payload for p in await qdrant.retrieve(COLLECTION, ids=list(new))}
+    changed = {
+        i: p for i, p in new.items() if i not in old or old[i]["content_hash"] != p["content_hash"]
+    }
     for i, payload in new.items():
-        if i not in to_embed and payload != old[i]:
+        if i not in changed and payload != old[i]:
             await qdrant.overwrite_payload(COLLECTION, payload=payload, points=[i])
-    if to_embed:
-        urls = list({new[i]["image_url"] for i in to_embed if new[i]["image_url"]})
+    if changed:
+        with_photo = [i for i, p in changed.items() if p["image_url"]]
         texts, photos = await asyncio.gather(
-            embed([build_text(new[i]) for i in to_embed]), embed_urls(urls)
+            embed([build_text(p) for p in changed.values()]),
+            embed_urls([changed[i]["image_url"] for i in with_photo]),
         )
-        photo_of = dict(zip(urls, photos, strict=True))
-        points = []
-        for i, text in zip(to_embed, texts, strict=True):
-            vector = {"text": text}
-            if photo := photo_of.get(new[i]["image_url"]):
-                vector["image"] = photo
-            points.append(models.PointStruct(id=i, vector=vector, payload=new[i]))
+        vectors = {i: {"text": text} for i, text in zip(changed, texts, strict=True)}
+        for i, photo in zip(with_photo, photos, strict=True):
+            vectors[i]["image"] = photo
+        points = [models.PointStruct(id=i, vector=vectors[i], payload=changed[i]) for i in changed]
         await qdrant.upsert(COLLECTION, points=points)
-    return len(to_embed)
+    return len(changed)
 
 
 async def sync_product(product_gid: str) -> None:

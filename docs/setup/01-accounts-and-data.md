@@ -294,10 +294,10 @@ python3 pipelines/abo_select.py select --total 3000 --types FINENECKLACEBRACELET
   `FINENECKLACEBRACELETANKLET` (about 916 usable). The script splits 3,000
   evenly; jewelry runs short, so shoes fill the gap (about 916 jewelry +
   2,084 shoes).
-- Removes duplicates: the same brand + title, or the same main photo. Photos
-  used by more than one listing (gift boxes, size charts, twin listings) are
-  left out of every product's photo list, so photo search can't match on them.
-  The summary shows duplicates skipped per type and shared photos left out.
+- Keeps only products with a readable English description.
+- Combines listings of the same product (same main photo, or same brand, title,
+  color and model code). Shoe sizes are kept and become size choices. Photos used
+  by several products (gift boxes, size charts) are left out.
 - Puts products with extra photos first.
 - Uses a fixed random seed (`--seed 42`), so running it again gives the same 3,000.
 

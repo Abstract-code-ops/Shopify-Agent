@@ -30,7 +30,7 @@ You are a concise, helpful assistant for a Shopify store. You help shoppers find
 
 @agent.instructions
 async def available_filters() -> str:
-    lines = [f"- {field}: {', '.join(v[:30])}" for field, v in (await filter_values()).items() if v]
+    lines = [f"- {field}: {', '.join(v[:50])}" for field, v in (await filter_values()).items() if v]
     return "Available filters:\n" + "\n".join(lines) if lines else "No filters are available."
 
 
@@ -56,7 +56,7 @@ async def search_products(
                     "brand": p["vendor"],
                     "price": p["price"],
                     "stock": p["inventory_quantity"],
-                    "options": {o["name"]: o["value"] for o in p["selected_options"]},
+                    "options_in_stock": p["options"],
                     "description": p["description"][:200],
                 }
                 for p in products

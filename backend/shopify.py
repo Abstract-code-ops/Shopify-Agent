@@ -18,7 +18,7 @@ _token_expires = 0.0
 _token_lock = asyncio.Lock()
 
 # variant id → live fields, so repeated searches don't call Shopify each time
-_live_cache: TTLCache = TTLCache(maxsize=500, ttl=settings.live_cache_ttl)
+_live_cache: TTLCache = TTLCache(maxsize=5000, ttl=settings.live_cache_ttl)
 
 
 class ShopifyError(RuntimeError):
@@ -89,8 +89,9 @@ query ($ids: [ID!]!) {
 async def live_prices(variant_ids: list[str]) -> dict[str, dict]:
     """Current price and stock per variant. Variants deleted in Shopify are left out."""
     found = {i: _live_cache[i] for i in variant_ids if i in _live_cache}
-    if missing := [i for i in variant_ids if i not in found]:
-        for node in (await graphql(LIVE_QUERY, ids=missing))["nodes"]:
+    missing = [i for i in variant_ids if i not in found]
+    for start in range(0, len(missing), 250):  # the most Shopify takes in one call
+        for node in (await graphql(LIVE_QUERY, ids=missing[start : start + 250]))["nodes"]:
             if node:
                 found[node["id"]] = _live_cache[node["id"]] = {
                     "price": node["price"],

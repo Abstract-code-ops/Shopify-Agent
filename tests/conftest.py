@@ -46,6 +46,25 @@ def make_product(n: int, title: str, color: str, price: str = "10.00", **extra) 
     } | extra
 
 
+def with_sizes(product: dict, **stock: int) -> dict:
+    """with_sizes(shoe, UK7=3, UK8=0): one variant per size."""
+    [variant] = product["variants"]["nodes"]
+    product["variants"]["nodes"] = [
+        variant
+        | {
+            "id": f"{variant['id']}-{size}",
+            "availableForSale": quantity > 0,
+            "inventoryQuantity": quantity,
+            "selectedOptions": [
+                *variant["selectedOptions"],
+                {"name": "Size", "value": f"UK {size[2:]} / EU {int(size[2:]) + 34}"},
+            ],
+        }
+        for size, quantity in stock.items()
+    ]
+    return product
+
+
 class FakeShopify:
     """Stands in for the Admin API: tokens, products and live prices."""
 

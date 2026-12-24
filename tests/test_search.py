@@ -1,5 +1,5 @@
 import pytest
-from conftest import make_product
+from conftest import make_product, with_sizes
 
 from backend import catalog
 from backend.search import Filters, search
@@ -48,3 +48,20 @@ async def test_shopify_down_falls_back_to_last_known_price(store):
     store.down = True
     products, _ = await search("gold", None, 8)
     assert products[0]["price"] == "10.00" and products[0]["price_is_stale"] is True
+
+
+async def test_a_shoe_with_many_sizes_is_one_result_with_the_sizes_in_stock(store):
+    shoe = with_sizes(make_product(9, "Loafer", "Black"), UK7=3, UK8=0, UK9=2)
+    await catalog.index_products(store.add(shoe))
+    products, _ = await search("loafer", Filters(color="Black"), 8)
+    assert len(products) == 1 and products[0]["inventory_quantity"] == 5
+    assert products[0]["options"]["Size"] == ["UK 7 / EU 41", "UK 9 / EU 43"]
+
+
+async def test_size_filter_needs_that_size_in_stock(store):
+    shoe = with_sizes(make_product(9, "Loafer", "Black"), UK7=3, UK8=0)
+    await catalog.index_products(store.add(shoe))
+    products, note = await search("loafer", Filters(size="eu 41"), 8)
+    assert titles((products, note)) == ["Loafer"] and products[0]["inventory_quantity"] == 3
+    products, note = await search("loafer", Filters(size="UK 8"), 8)
+    assert "No in-stock product matches" in note

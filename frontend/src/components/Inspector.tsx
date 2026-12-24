@@ -94,7 +94,7 @@ export default function Inspector({
                   </thead>
                   <tbody>
                     {turn.products.map((p, i) => (
-                      <tr key={p.variant_gid || i}>
+                      <tr key={p.product_gid || i}>
                         <td>{p.title}</td>
                         <td className="num">{p.score !== undefined ? p.score.toFixed(3) : '—'}</td>
                         <td className="num">{formatPrice(p.price) ?? '—'}</td>
