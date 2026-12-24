@@ -77,8 +77,8 @@ ABO images (small set) ─┼─► 1. select subset ─► 2. normalise ─► 
                                                                        named vectors: text, image
 ```
 
-1. **Select:** 3–5k products from home categories (chairs, sofas, tables, lamps, rugs, storage) with an English title and a main image. Size is a setting (`ABO_SUBSET_SIZE`).
-2. **Normalise:** map ABO `product_type` and attributes (colour, material, dimensions) to **Shopify's Standard Product Taxonomy** so options and filters use one vocabulary. Fixes the inconsistent-data problem at the source.
+1. **Select:** 3,000 products — necklaces, bracelets, anklets and shoes — with an English title and a main image, duplicates removed (same brand + title, or any shared photo). Size is a setting (`ABO_SUBSET_SIZE`).
+2. **Normalise:** map ABO `product_type` and attributes (colour, material, style) to **Shopify's Standard Product Taxonomy** so options and filters use one vocabulary. Fixes the inconsistent-data problem at the source.
 3. **Load into Shopify:** generate a Shopify product CSV with `Image Src` pointing at the ABO S3 URL (admin import), or `productSet` via the Admin API for automation. Shopify downloads each image and serves it from its CDN — we never host product images.
 4. **Prices:** ABO has no prices. Generate them from category price bands and mark every product with a `synthetic-price` tag and a note in the UI footer.
 5. **Embed offline:** image and text vectors are computed once by the CLI, checkpointed (existing `checkpoint.py`), and upserted. The API server never embeds catalog images.
@@ -188,7 +188,7 @@ Exact versions are pinned by `uv.lock`, not in this file. The server image insta
 | Eval | Gold data | Metric | Target to publish |
 |---|---|---|---|
 | **Other-angle match** | ABO products with 2+ images: query = a non-main image, answer = that product | Recall@1, Recall@5, MRR | e.g. "Recall@5 0.9 on 1,000 held-out photos" |
-| **360° spin frames** (hard) | ABO spin images taken from unusual angles | Recall@5 | Shows robustness |
+| **360° spin frames** (hard, optional) | ABO spin images taken from unusual angles — spins are mostly furniture, so likely skipped for jewelry and shoes | Recall@5 | Shows robustness |
 | **Phone-photo realism** | 50 photos you take of real furniture at home / in shops, labelled by hand | Recall@5 against nearest-category products | The honest "real world" number |
 | **Text → photo** | Product titles as queries against image vectors | Recall@5 | Proves cross-modal search |
 | **Model comparison** | Same evals for CLIP-B/32, SigLIP2-base, Marqo-Ecommerce-B | Recall@5 vs latency vs image size | The chart for LinkedIn |
@@ -228,7 +228,7 @@ Each phase is one pull request.
 
 | Topic | Decision |
 |---|---|
-| Catalog | **3,000 chairs and lamps** (split evenly; the other family fills any gap), selected by `scripts/abo_select.py` — see `docs/setup/01-accounts-and-data.md`. |
+| Catalog | **3,000 necklaces, bracelets, anklets and shoes** (split evenly; others fill any gap; duplicates removed by brand + title and by shared photo), selected by `scripts/abo_select.py` — see `docs/setup/01-accounts-and-data.md`. |
 | Image model | **SigLIP 2 base** (`google/siglip2-base-patch16-224`, FastEmbed, 768-dim) as default; **CLIP ViT-B/32** kept as the eval baseline. Words-to-photo search uses the matching text encoder only if FastEmbed ships it; otherwise words use the existing Gemini text vectors. |
 | Tracing | **Logfire** (free Personal plan) — Pydantic AI instruments itself; no self-hosted Phoenix container. |
 | Text embeddings | Gemini free tier, batched (existing `embed_batch` + token bucket). Estimate for 3,000 products: ~20–30 min, bound by tokens per minute. |

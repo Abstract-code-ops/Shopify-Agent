@@ -2,7 +2,7 @@
 
 **Goal:** by the end you have every account and key the app needs, a Google
 Cloud project ready to run it on Cloud Run, a free Qdrant Cloud database, and
-the chosen 3,000 chairs and lamps from the Amazon Berkeley Objects (ABO)
+the chosen 3,000 necklaces, bracelets, anklets and shoes from the Amazon Berkeley Objects (ABO)
 dataset selected and ready to load.
 
 Time: about 1–2 hours, mostly sign-ups and downloads. Everything runs in your
@@ -39,7 +39,7 @@ into it as you go. You copy them into `.env` in step 6.
 ## Step 1 — Shopify: a new dev store and an app
 
 Use a **new development store** for this catalog so the old mattress test data
-doesn't mix with chairs and lamps. Dev stores are free.
+doesn't mix with the jewelry and shoes. Dev stores are free.
 
 ### 1a. Create the dev store
 
@@ -264,7 +264,7 @@ never baked into the container.
 
 ---
 
-## Step 7 — Get the data (chairs and lamps)
+## Step 7 — Get the data (jewelry and shoes)
 
 The ABO data is public — no AWS account needed. Run these in Cloud Shell, inside
 the repo folder. The script uses only standard Python.
@@ -280,31 +280,34 @@ python3 scripts/abo_select.py stats
 ```
 
 This downloads the listing files and the image index into `data/abo/` (a few
-minutes), then prints the chair and lamp counts:
+minutes), then prints the counts for necklaces, bracelets, anklets and shoes:
 
 - **usable** — has an English title and a main image
 - **2+ images** — also has another photo; these power the photo-search evals
 
-It also writes the full table to `data/abo/stats.csv`. Check that the matched
-types look right — for example, that `CHAIR` didn't pull in something odd. If it
-did, tell me and I'll tighten the matching words.
+It also writes the full table to `data/abo/stats.csv`. The script matches the
+exact type names, so if a count shows 0, look up the right name in `stats.csv`
+(for example `SHOES` vs `BOOT`) and pass it with `--types`.
 
 ### 7b. Select the catalog
 
 ```bash
-python3 scripts/abo_select.py select --total 3000 --types CHAIR,LAMP
+python3 scripts/abo_select.py select --total 3000 --types NECKLACE,BRACELET,ANKLET,SHOES
 ```
 
-- Splits 3,000 evenly between chairs and lamps; if one family is short, the
-  other fills the gap.
-- Removes duplicate listings (the same product sold in several countries).
+- Splits 3,000 evenly across the four types; if one is short (anklets
+  probably are), the others fill the gap.
+- Removes duplicates: the same brand + title, or any photo already used by a
+  chosen product (jewelry is often listed once per metal or size with the same
+  photos). Keeping these out stops a photo search from "finding" a twin listing.
+  The summary shows how many were skipped per type.
 - Puts products with extra photos first.
 - Uses a fixed random seed (`--seed 42`), so running it again gives the same 3,000.
 
 | File | What it is |
 |---|---|
-| `data/abo/selected.jsonl` | The 3,000 products, one per line: title, brand, bullets, colour, material, style, dimensions, image links |
-| `data/abo/selected_summary.txt` | Counts per family, photo coverage, 360° spins, 3D models |
+| `data/abo/selected.jsonl` | The 3,000 products, one per line: title, brand, bullets, colour, material, style, keywords, image links |
+| `data/abo/selected_summary.txt` | Counts per type, photo coverage, duplicates skipped |
 | `data/abo/stats.csv` | All product types with counts |
 
 ### 7c. Check one image link of each kind opens
@@ -359,7 +362,7 @@ secrets in Secret Manager, the Qdrant keep-alive, and a one-command deploy.
 | Cloud Shell says the weekly quota is used | It resets weekly (50 hours). Any terminal with `gcloud` installed works the same way |
 | `No space left on device` in Cloud Shell | Run step 7d; check `du -sh ~/*` |
 | Qdrant cluster shows *Suspended* | Resume it in the Qdrant Cloud console — data is kept for 4 weeks |
-| Fewer than 3,000 products selected | The summary shows a ⚠ line. Lower `--total`, or add a third family, e.g. `--types CHAIR,LAMP,TABLE` |
+| Fewer than 3,000 products selected | The summary shows a ⚠ line. Lower `--total`, or add another type from `stats.csv`, e.g. `--types NECKLACE,BRACELET,ANKLET,SHOES,EARRING` |
 
 **Data licence:** ABO is CC BY-NC 4.0 — non-commercial use with attribution.
 The app shows "Product data and images: Amazon Berkeley Objects (CC BY-NC 4.0).
