@@ -2,10 +2,10 @@
   "name": "Shopify-Agent",
   "image": "mcr.microsoft.com/devcontainers/python:3.12",
   "features": {
-    "ghcr.io/devcontainers/features/node:1": { "version": "20" },
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" },
     "ghcr.io/devcontainers/features/docker-in-docker:2": {}
   },
-  "postCreateCommand": "pip install -r requirements.txt pytest && npm --prefix frontend ci",
+  "postCreateCommand": "pipx install uv && uv sync && npm --prefix frontend ci",
   "forwardPorts": [3000, 8000, 6333],
   "portsAttributes": {
     "3000": { "label": "Chat UI", "onAutoForward": "openBrowser" },
@@ -15,8 +15,8 @@
   "secrets": {
     "GEMINI_API_KEY": { "description": "Google Gemini API key" },
     "SHOPIFY_STORE_URL": { "description": "your-store.myshopify.com" },
-    "SHOPIFY_ACCESS_TOKEN": { "description": "Shopify Admin API access token" },
-    "SHOPIFY_API_SECRET": { "description": "Shopify app secret (webhook HMAC)" }
+    "SHOPIFY_CLIENT_ID": { "description": "Shopify app client ID" },
+    "SHOPIFY_CLIENT_SECRET": { "description": "Shopify app client secret" }
   },
   "customizations": {
     "vscode": {

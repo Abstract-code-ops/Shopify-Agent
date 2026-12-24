@@ -2,49 +2,28 @@ import React from 'react';
 
 export interface Product {
   title: string;
-  handle?: string;
-  description?: string;
+  variant_gid?: string;
+  vendor?: string;
   price?: string;
   compare_at_price?: string;
   inventory_quantity?: number;
-  available_for_sale?: boolean;
-  sku?: string;
   image_url?: string;
   storefront_url?: string;
-  product_type?: string;
-  vendor?: string;
-  tags?: string[];
   score?: number;
-  gid?: string;
-  variant_gid?: string;
-  product_gid?: string;
-  options?: { name: string; values: string[] }[];
   selected_options?: { name: string; value: string }[];
   price_is_stale?: boolean;
-  inventory_is_stale?: boolean;
   filters_dropped?: boolean;
 }
 
-// Optional store currency for display, e.g. NEXT_PUBLIC_CURRENCY=AED.
-const CURRENCY = process.env.NEXT_PUBLIC_CURRENCY || '';
+// The store's currency.
+const PRICE = new Intl.NumberFormat('en', { style: 'currency', currency: 'AED' });
 
-export function formatPrice(value?: string): string | null {
-  if (value === undefined || value === null || value === '') return null;
-  const n = Number(value);
-  if (!Number.isFinite(n)) return value;
-  if (CURRENCY) {
-    try {
-      return new Intl.NumberFormat(undefined, { style: 'currency', currency: CURRENCY }).format(n);
-    } catch {
-      /* unknown currency code — fall through */
-    }
-  }
-  return n.toFixed(2);
+export function formatPrice(value?: string | null): string | null {
+  return value ? PRICE.format(Number(value)) : null;
 }
 
-function stockLabel(p: Product): { text: string; tone: 'ok' | 'low' | 'out' | 'unknown' } {
-  if (p.available_for_sale === false) return { text: 'Sold out', tone: 'out' };
-  if (p.inventory_is_stale) return { text: 'Stock not confirmed', tone: 'unknown' };
+function stockLabel(p: Product): { text: string; tone: 'ok' | 'low' | 'unknown' } {
+  if (p.price_is_stale) return { text: 'Stock not confirmed', tone: 'unknown' };
   const q = p.inventory_quantity;
   // Untracked items report 0 but are still for sale — availability decides.
   if (typeof q === 'number' && q > 0 && q <= 5) return { text: `Only ${q} left`, tone: 'low' };
@@ -55,10 +34,7 @@ export default function ProductCard({ product: p }: { product: Product }) {
   const price = formatPrice(p.price);
   const was = formatPrice(p.compare_at_price);
   const onSale = was !== null && Number(p.compare_at_price) > Number(p.price);
-  const variant = p.selected_options
-    ?.filter((o) => o.value && o.value !== 'Default Title')
-    .map((o) => o.value)
-    .join(' / ');
+  const variant = p.selected_options?.map((o) => o.value).join(' / ');
   const stock = stockLabel(p);
   const Wrapper = p.storefront_url ? 'a' : 'div';
 

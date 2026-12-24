@@ -1,12 +1,11 @@
 import React from 'react';
-import Link from 'next/link';
 import type { Product } from './ProductCard';
 import { formatPrice } from './ProductCard';
 
 export interface Search {
   tool: string;
   query?: string;
-  filters?: Record<string, string>;
+  filters?: Record<string, string | null>;
   limit?: number;
 }
 
@@ -18,7 +17,6 @@ export interface Turn {
   status: 'running' | 'done' | 'stopped' | 'error';
   firstTokenMs?: number;
   totalMs?: number;
-  requestId?: string;
   error?: string;
 }
 
@@ -45,7 +43,6 @@ export default function Inspector({
       </div>
       <p className="sa-insp-session">
         Session <code>{sessionId.slice(0, 8)}</code>
-        <Link href="/dashboard">All traces</Link>
       </p>
 
       {turns.length === 0 && (
@@ -60,7 +57,6 @@ export default function Inspector({
             <dl className="sa-insp-timing">
               <div><dt>First word</dt><dd>{ms(turn.firstTokenMs)}</dd></div>
               <div><dt>Total</dt><dd>{turn.status === 'running' ? 'running' : ms(turn.totalMs)}</dd></div>
-              {turn.requestId && <div><dt>Request</dt><dd><code>{turn.requestId}</code></dd></div>}
             </dl>
 
             {turn.error && <p className="sa-error">{turn.error}</p>}
@@ -76,8 +72,8 @@ export default function Inspector({
                 </p>
                 <p>
                   <span className="sa-insp-k">Filters</span>{' '}
-                  {s.filters && Object.keys(s.filters).length ? (
-                    Object.entries(s.filters).map(([k, v]) => (
+                  {s.filters && Object.values(s.filters).some(Boolean) ? (
+                    Object.entries(s.filters).filter(([, v]) => v).map(([k, v]) => (
                       <code key={k} className="sa-insp-filter">{k} = {v}</code>
                     ))
                   ) : (
@@ -90,7 +86,7 @@ export default function Inspector({
             {turn.products && (
               <>
                 {turn.products.some((p) => p.filters_dropped) && (
-                  <p className="sa-insp-warn">Filters matched nothing — these are unfiltered, similar results.</p>
+                  <p className="sa-insp-warn">Some filters could not be applied — these are the closest results.</p>
                 )}
                 <table className="sa-insp-table">
                   <thead>
@@ -98,7 +94,7 @@ export default function Inspector({
                   </thead>
                   <tbody>
                     {turn.products.map((p, i) => (
-                      <tr key={p.variant_gid || p.gid || i}>
+                      <tr key={p.variant_gid || i}>
                         <td>{p.title}</td>
                         <td className="num">{p.score !== undefined ? p.score.toFixed(3) : '—'}</td>
                         <td className="num">{formatPrice(p.price) ?? '—'}</td>

@@ -77,11 +77,11 @@ ABO images (small set) ─┼─► 1. select subset ─► 2. normalise ─► 
                                                                        named vectors: text, image
 ```
 
-1. **Select:** 3,000 products — necklaces, bracelets, anklets and shoes — with an English title and a main image, duplicates removed (same brand + title, or any shared photo). Size is a setting (`ABO_SUBSET_SIZE`).
+1. **Select:** 3,000 products — necklaces, bracelets, anklets and shoes — with an English title and a main image, duplicates removed (same brand + title, or same main photo). Done: `pipelines/abo_select.py`.
 2. **Normalise:** map ABO `product_type` and attributes (colour, material, style) to **Shopify's Standard Product Taxonomy** so options and filters use one vocabulary. Fixes the inconsistent-data problem at the source.
 3. **Load into Shopify:** generate a Shopify product CSV with `Image Src` pointing at the ABO S3 URL (admin import), or `productSet` via the Admin API for automation. Shopify downloads each image and serves it from its CDN — we never host product images.
 4. **Prices:** ABO has no prices. Generate them from category price bands and mark every product with a `synthetic-price` tag and a note in the UI footer.
-5. **Embed offline:** image and text vectors are computed once by the CLI, checkpointed (existing `checkpoint.py`), and upserted. The API server never embeds catalog images.
+5. **Embed offline:** image and text vectors are computed once by the CLI, skipped on later runs when unchanged, and upserted. The API server never embeds catalog images.
 6. **Webhooks** (already fixed) keep text and prices in sync; an image change re-embeds only that product.
 
 **Licence:** ABO is CC BY-NC 4.0 — portfolio and demo use only. Attribution goes in the README and the UI footer.
@@ -116,70 +116,37 @@ ABO images (small set) ─┼─► 1. select subset ─► 2. normalise ─► 
 
 ---
 
-## 5. Project layout (target)
+## 5. Project layout
 
 ```
-shopify-agent/
-├── pyproject.toml          # deps + dependency groups: dev, ingest, evals
-├── uv.lock
-├── .python-version         # 3.12
-├── .env.example            # every setting, documented
-├── compose.yaml            # qdrant, api, web
-├── Makefile                # make dev | test | evals | ingest | lint
-├── backend/
-│   └── app/
-│       ├── main.py         # FastAPI app, routers, rate limits
-│       ├── config.py       # the only Settings class
-│       ├── api/            # chat.py, search.py (photo + similar), webhooks.py, history.py, health.py
-│       ├── agent/          # agent.py, tools.py, prompts.py, sessions.py
-│       ├── search/         # embeddings.py (text + image), qdrant.py, ranking.py
-│       └── shopify/        # client.py (GraphQL), live_data.py
-├── pipelines/              # abo_select.py, normalise.py, to_shopify.py, ingest.py (Typer CLI)
-├── evals/
-│   ├── datasets/           # YAML/JSON cases checked into git
-│   ├── image_search.py     # photo → product evals
-│   ├── text_search.py      # WANDS-style relevance evals
-│   └── agent.py            # grounding, tool use, multi-turn
-├── tests/
-├── frontend/               # Next.js (unchanged stack)
-└── docs/
+backend/                 # the app: nine short files, no sub-folders
+├── main.py              # FastAPI app, /health, serves the chat page
+├── config.py            # every setting
+├── chat.py              # POST /api/chat, live events, sessions
+├── agent.py             # the agent and its search tool
+├── search.py            # filters, vector search, live price merge
+├── catalog.py           # Shopify product → Qdrant points
+├── vectors.py           # Gemini embeddings and the Qdrant collection
+├── shopify.py           # access token, GraphQL, live prices
+└── webhooks.py          # POST /webhooks/shopify
+pipelines/               # abo_select.py, ingest.py
+evals/                   # Phase 4
+frontend/                # Next.js, built to static files
+scripts/                 # dev.sh, deploy.sh
+tests/
 ```
 
-Also in Phase 0: move `CHAT_MODEL` (hard-coded in `agents.py` today) into settings, upgrade `SHOPIFY_API_VERSION` from `2024-10` to a currently supported version, and stop tracking `frontend/.env.local`.
-
-Remove from the repo root: `problems.md`, `Instructions.md`, `Progress-tracker.md`, `report-introspection.md`, `requirements.txt` (replaced by `pyproject.toml`), `backend/introspect.*`, `backend/tracing.py` (replaced by OpenTelemetry).
+Each phase adds the libraries it needs to `pyproject.toml` (for example
+`fastembed` and `pillow` in Phase 2); nothing is installed ahead of time.
 
 ---
 
-## 6. Packaging with uv
+## 6. Docker
 
-```toml
-[project]
-name = "shopify-agent"
-requires-python = ">=3.12"
-dependencies = [            # what the API server needs — nothing else
-  "fastapi", "uvicorn[standard]", "pydantic-settings", "pydantic-ai-slim[google]",
-  "qdrant-client", "fastembed", "pillow", "httpx", "tenacity", "slowapi",
-  "logfire[fastapi]",
-]
-
-[dependency-groups]
-dev    = ["ruff", "pytest", "pytest-asyncio", "pre-commit"]
-ingest = ["polars", "typer", "tqdm"]
-evals  = ["pydantic-evals", "typer"]
-```
-
-Exact versions are pinned by `uv.lock`, not in this file. The server image installs only the default group, so data and eval libraries never ship to production.
-
----
-
-## 7. Docker
-
-- **One Cloud Run image (linux/amd64):** stage 1 builds the Next.js UI as static files; stage 2 copies `uv` from `ghcr.io/astral-sh/uv` and runs `uv sync --locked --no-dev`; runtime is `python:3.12-slim` with the `.venv`, `backend/` and the static UI, which FastAPI serves. One service, one URL, one cold start. Listens on `$PORT`; non-root user.
-- **Model weights:** downloaded at build time into the image so a cold start never downloads them; Artifact Registry keeps only the latest two images (a few cents a month above the free 0.5 GB).
-- **Deploy:** `gcloud run deploy --source .` from Cloud Shell (Cloud Build free minutes), settings `--cpu 2 --memory 4Gi --min-instances 0 --max-instances 2 --concurrency 8`; secrets from Secret Manager. Max 2 instances caps the bill.
-- **Local dev:** `compose.yaml` still runs Qdrant + API + UI on a laptop.
-- **Secrets:** from `.env` at runtime only; `.dockerignore` excludes `.env*`.
+- **One Cloud Run image:** stage 1 builds the chat page to static files, stage 2 installs from `uv.lock` and runs FastAPI, which serves both.
+- **Model weights** (Phase 2): downloaded at build time so a cold start never downloads them.
+- **Deploy:** `scripts/deploy.sh` from Cloud Shell. One instance at most, 1 CPU and 1 GB until the photo model needs more.
+- **Secrets:** Secret Manager in production, `.env` locally.
 
 ---
 
@@ -213,12 +180,12 @@ Text-search, grounding and multi-turn evals from the earlier plan run in the sam
 
 | Phase | Deliverable | Done when |
 |---|---|---|
-| 0. Foundation | `pyproject.toml` + `uv.lock`, single `Settings`, Shopify token refresh (client credentials), Ruff, pre-commit, Cloud Run Dockerfile (UI served by FastAPI), `scripts/deploy.sh` (Secret Manager + `gcloud run deploy`), Qdrant keep-alive (Cloud Scheduler), local `compose.yaml`, repo clean-up. CI on GitHub Actions only once the quota resets. | `docker compose up` works from a clean clone; CI green |
-| 1. Data | `pipelines/` CLI: select → normalise → Shopify CSV → ingest (text + image vectors) | 3–5k ABO products live in the dev store and Qdrant |
+| 0. Foundation | uv, one settings file, Shopify token refresh, live event streaming, one container, `scripts/deploy.sh`, Qdrant keep-alive, Logfire, clean-up | `scripts/deploy.sh` prints a working address |
+| 1. Data | Load the 3,000 ABO products into Shopify, register the webhooks, ingest text + image vectors, check for near-identical photos | 3,000 products live in the dev store and Qdrant |
 | 2. Photo search API | `POST /search/image`, `GET /search/similar/{id}`, cache, rate limits | p95 < 1 s on a 2-CPU box |
 | 3. UI | Upload/camera, thumbnails, "Find similar", Inspector timings | Works on phone and desktop |
 | 4. Evals | `evals/` suite + CI smoke run + results table in README | Model comparison chart produced |
-| 5. Tracing | Logfire; remove `tracing.py` | One trace per request across agent, Qdrant, Shopify |
+| 5. CI | Lint, tests and a small eval on every pull request, once the GitHub Actions quota resets | Checks run on pull requests |
 
 Each phase is one pull request.
 
@@ -228,7 +195,7 @@ Each phase is one pull request.
 
 | Topic | Decision |
 |---|---|
-| Catalog | **3,000 jewelry and shoes**: ABO type `FINENECKLACEBRACELETANKLET` (all ~916) + `SHOES` (the rest); duplicates removed by brand + title or main photo; photos shared by 2+ listings left out), selected by `scripts/abo_select.py` — see `docs/setup/01-accounts-and-data.md`. |
+| Catalog | **3,000 jewelry and shoes**: ABO type `FINENECKLACEBRACELETANKLET` (all ~916) + `SHOES` (the rest); duplicates removed by brand + title or main photo; photos shared by 2+ listings left out), selected by `pipelines/abo_select.py` — see `docs/setup/01-accounts-and-data.md`. |
 | Image model | **SigLIP 2 base** (`google/siglip2-base-patch16-224`, FastEmbed, 768-dim) as default; **CLIP ViT-B/32** kept as the eval baseline. Words-to-photo search uses the matching text encoder only if FastEmbed ships it; otherwise words use the existing Gemini text vectors. |
 | Tracing | **Logfire** (free Personal plan) — Pydantic AI instruments itself; no self-hosted Phoenix container. |
 | Text embeddings | Gemini free tier, batched (existing `embed_batch` + token bucket). Estimate for 3,000 products: ~20–30 min, bound by tokens per minute. |

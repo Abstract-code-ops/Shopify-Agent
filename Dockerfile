@@ -1,20 +1,20 @@
+# One image: FastAPI serves the API and the chat page.
+FROM node:22-slim AS ui
+WORKDIR /ui
+COPY frontend/package*.json ./
+RUN npm ci
+COPY frontend .
+RUN npm run build
+
 FROM python:3.12-slim
-
-ENV PYTHONUNBUFFERED=1 \
-    PYTHONDONTWRITEBYTECODE=1
-
+COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /bin/uv
 WORKDIR /app
-
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-
-# Application code only. Secrets come from the environment at run time
-# (docker compose env_file / platform secrets) — never baked into the image.
-COPY backend ./backend
-
-RUN useradd --create-home appuser && mkdir -p /app/logs && chown appuser /app/logs
-USER appuser
-
-EXPOSE 8000
-
-CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
+ENV UV_COMPILE_BYTECODE=1 PYTHONUNBUFFERED=1 PORT=8080
+COPY pyproject.toml uv.lock ./
+RUN uv sync --locked --no-dev --no-cache
+COPY backend backend
+COPY --from=ui /ui/out frontend/out
+RUN useradd app
+USER app
+# Settings and keys come from the environment, never from the image.
+CMD ["sh", "-c", "exec .venv/bin/uvicorn backend.main:app --host 0.0.0.0 --port $PORT"]

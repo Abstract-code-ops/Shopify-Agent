@@ -1,60 +1,42 @@
-"""
-main.py — FastAPI application entry point.
+"""The web app: chat API, webhooks, health check and the built chat page."""
 
-Configures CORS from environment variables,
-includes chat, health, and webhook routers.
-"""
+from pathlib import Path
 
-import os
-
+import logfire
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
 
-from backend.routers import health, chat, history
-from backend.ingestion.webhook_handler import router as webhook_router
+from backend import chat, webhooks
+from backend.config import settings
+from backend.vectors import COLLECTION, qdrant
 
+UI = Path("frontend/out")
 
-def create_app() -> FastAPI:
-    app = FastAPI(
-        title="Shopify-Agent",
-        description="Semantic product search + chat for Shopify stores",
-        version="0.2.0",
-    )
+app = FastAPI(title="Shopify Agent")
 
-    # ── CORS ────────────────────────────────────────────────────────────
-    # Read allowed origins from env var, comma-separated.
-    # Defaults to localhost:3000 (Next.js dev server).
-    cors_origins_str = os.getenv(
-        "CORS_ORIGINS",
-        "http://localhost:3000,http://127.0.0.1:3000",
-    )
-    cors_origins = [
-        o.strip() for o in cors_origins_str.split(",") if o.strip()
-    ]
+logfire.configure(
+    token=settings.logfire_token,
+    send_to_logfire="if-token-present",
+    service_name="shopify-agent",
+    environment=settings.app_env,
+)
+logfire.instrument_fastapi(app)
+logfire.instrument_pydantic_ai()
+logfire.instrument_httpx()
 
-    # Auto-detect Codespaces preview URL so you don't need CORS_ORIGINS
-    # every time you spin up a new codespace.
-    codespace_name = os.getenv("CODESPACE_NAME")
-    if codespace_name:
-        codespace_frontend = f"https://{codespace_name}-3000.preview.app.github.dev"
-        if codespace_frontend not in cors_origins:
-            cors_origins.append(codespace_frontend)
-
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=cors_origins,
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
-
-    # ── Routers ─────────────────────────────────────────────────────────
-    app.include_router(health.router, prefix="/health", tags=["health"])
-    app.include_router(chat.router, prefix="/chat", tags=["chat"])
-    app.include_router(history.router, prefix="/history", tags=["history"])
-    app.include_router(webhook_router, prefix="", tags=["webhooks"])
-
-    return app
+app.state.limiter = chat.limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+app.include_router(chat.router)
+app.include_router(webhooks.router)
 
 
-app = create_app()
+@app.get("/health")
+async def health() -> dict:
+    """Also called on a schedule so Qdrant's free cluster isn't suspended for being idle."""
+    return {"status": "ok", "collection_exists": await qdrant.collection_exists(COLLECTION)}
+
+
+if UI.exists():  # built by the Dockerfile; in development Next.js serves it
+    app.mount("/", StaticFiles(directory=UI, html=True))

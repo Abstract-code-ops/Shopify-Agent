@@ -1,25 +1,18 @@
-node_modules/
-frontend/node_modules/
-
+# Secrets
 .env
+.env.*
+!.env.example
 
-# Ingestion checkpoint files (generated at runtime)
-.ingestion_checkpoint.json
-.ingestion_vectors.jsonl
-
-# Runtime artifacts (regenerated on demand)
-qdrant_storage/
+# Installed or built
+.venv/
+node_modules/
 __pycache__/
-*.pyc
-backend/pylib/
+.pytest_cache/
+.ruff_cache/
 frontend/.next/
-*.log
-logs/
-# Scratch file with a live API key — never commit
-s.txt
-
-# Build artefacts
+frontend/out/
 *.tsbuildinfo
 
-# Downloaded datasets (rebuilt by scripts/abo_select.py)
+# Data (rebuilt by pipelines/)
 data/
+qdrant_storage/
