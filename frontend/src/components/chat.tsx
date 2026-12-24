@@ -4,18 +4,13 @@ import ProductCard, { type Product } from './ProductCard';
 import Inspector, { type Turn } from './Inspector';
 import FormattedText from './FormattedText';
 
-// Leave empty to use the Next.js proxy (same origin) — see next.config.ts.
-const API_BASE = process.env.NEXT_PUBLIC_CHAT_API_URL || '';
-
 interface SSEEvent {
   type: string;
   content?: string;
   products?: Product[];
-  count?: number;
   tool?: string;
-  args?: unknown;
-  session_id?: string;
-  request_id?: string;
+  args?: { query?: string; filters?: Record<string, string | null>; limit?: number };
+  message?: string;
 }
 
 type ChatItem =
@@ -25,30 +20,32 @@ type ChatItem =
 const COPY = {
   en: {
     title: 'Product assistant',
-    intro: 'Ask about anything in the store — a style, a size, a budget. Prices and stock come live from Shopify.',
+    intro: 'Ask about anything in the store — a style, a color, a size. Prices and stock come live from Shopify.',
     placeholder: 'What are you looking for?',
     send: 'Send',
     stop: 'Stop',
     newChat: 'New chat',
     inspector: 'Inspector',
     searching: 'Searching',
-    suggestions: ['Queen-size mattresses under 500', 'What do you have in red?', 'Show me your newest arrivals'],
+    suggestions: ['A thin gold necklace', 'Black running shoes', 'A silver bracelet as a gift'],
     stopped: 'Stopped.',
-    unreachable: 'The assistant could not be reached. Check that the backend is running on port 8000, then send again.',
+    unreachable: 'The assistant could not be reached. Please try again in a moment.',
+    tooMany: 'Too many messages. Wait a minute, then send again.',
     lang: 'عربي',
   },
   ar: {
     title: 'مساعد المنتجات',
-    intro: 'اسأل عن أي منتج في المتجر — نمط أو مقاس أو ميزانية. الأسعار والمخزون مباشرة من Shopify.',
+    intro: 'اسأل عن أي منتج في المتجر — نمط أو لون أو مقاس. الأسعار والمخزون مباشرة من Shopify.',
     placeholder: 'عمّ تبحث؟',
     send: 'إرسال',
     stop: 'إيقاف',
     newChat: 'محادثة جديدة',
     inspector: 'الفاحص',
     searching: 'جارٍ البحث',
-    suggestions: ['مراتب مقاس كوين بأقل من 500', 'ماذا لديكم باللون الأحمر؟', 'اعرض أحدث المنتجات'],
+    suggestions: ['عقد ذهبي رفيع', 'حذاء جري أسود', 'سوار فضي كهدية'],
     stopped: 'تم الإيقاف.',
-    unreachable: 'تعذّر الوصول إلى المساعد. تأكد من تشغيل الخادم على المنفذ 8000 ثم أعد الإرسال.',
+    unreachable: 'تعذّر الوصول إلى المساعد. حاول مرة أخرى بعد قليل.',
+    tooMany: 'رسائل كثيرة. انتظر دقيقة ثم أعد الإرسال.',
     lang: 'English',
   },
 } as const;
@@ -56,22 +53,6 @@ const COPY = {
 function newSessionId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-}
-
-function describeArgs(args: unknown): { query?: string; filters?: Record<string, string>; limit?: number } {
-  let parsed: unknown = args;
-  if (typeof args === 'string') {
-    try {
-      parsed = JSON.parse(args);
-    } catch {
-      return { query: args };
-    }
-  }
-  if (parsed && typeof parsed === 'object') {
-    const a = parsed as { query?: string; filters?: Record<string, string>; limit?: number };
-    return { query: a.query, filters: a.filters || undefined, limit: a.limit };
-  }
-  return {};
 }
 
 export default function Chat() {
@@ -133,26 +114,22 @@ export default function Chat() {
     abortRef.current = controller;
 
     try {
-      const res = await fetch(`${API_BASE}/chat/api/chat`, {
+      const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: text, session_id: sessionIdRef.current }),
         signal: controller.signal,
       });
       if (!res.ok || !res.body) {
-        let detail = `HTTP ${res.status}`;
-        try {
-          detail = (await res.json()).error || detail;
-        } catch {
-          /* not JSON */
-        }
-        throw new Error(detail);
+        throw new Error(res.status === 429 ? t.tooMany : `HTTP ${res.status}`);
       }
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
       let firstToken = true;
+      let failure: string | undefined;
+      const products: Product[] = [];
 
       while (true) {
         const { done, value } = await reader.read();
@@ -178,34 +155,38 @@ export default function Chat() {
               updateAssistant(turnId, (m) => ({ text: m.text + (ev.content || ''), searching: undefined }));
               break;
             case 'tool_call': {
-              const a = describeArgs(ev.args);
+              const search = { tool: ev.tool || 'tool', ...ev.args };
               setTurns((prev) =>
-                prev.map((x) => (x.id === turnId ? { ...x, searches: [...x.searches, { tool: ev.tool || 'tool', ...a }] } : x)),
+                prev.map((x) => (x.id === turnId ? { ...x, searches: [...x.searches, search] } : x)),
               );
               break;
             }
             case 'products':
-              if (ev.products?.length) {
-                const products = ev.products;
-                updateAssistant(turnId, () => ({ products }));
-                updateTurn(turnId, { products });
+              // A turn can hold several searches: add to what is already shown.
+              for (const p of ev.products || []) {
+                if (!products.some((x) => x.variant_gid === p.variant_gid)) products.push(p);
               }
+              updateAssistant(turnId, () => ({ products: [...products] }));
+              updateTurn(turnId, { products: [...products] });
+              break;
+            case 'error':
+              failure = ev.message;
+              updateAssistant(turnId, () => ({ error: ev.message }));
               break;
             case 'done':
               updateTurn(turnId, {
-                status: 'done',
+                status: failure ? 'error' : 'done',
+                error: failure,
                 totalMs: Math.round(performance.now() - started),
-                requestId: ev.request_id,
               });
               break;
           }
         }
       }
-      updateTurn(turnId, { status: 'done' });
     } catch (err) {
       const aborted = (err as Error).name === 'AbortError';
       updateAssistant(turnId, (m) => ({
-        error: aborted ? undefined : t.unreachable,
+        error: aborted ? undefined : (err as Error).message === t.tooMany ? t.tooMany : t.unreachable,
         text: aborted && !m.text ? t.stopped : m.text,
       }));
       updateTurn(turnId, {
@@ -285,7 +266,7 @@ export default function Chat() {
                       {m.products && (
                         <div className="sa-shelf" role="list">
                           {m.products.map((p, idx) => (
-                            <ProductCard key={p.variant_gid || p.gid || idx} product={p} />
+                            <ProductCard key={p.variant_gid || idx} product={p} />
                           ))}
                         </div>
                       )}

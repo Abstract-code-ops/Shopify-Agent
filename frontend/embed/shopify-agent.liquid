@@ -6,16 +6,14 @@
   to embed the Shopify-Agent chat widget on your store.
 
   Configuration (edit the "CONFIG" section below):
-    - CHAT_API_URL: The URL where your backend is deployed.
-    - FRONTEND_URL: The URL where your Next.js frontend is deployed.
+    - FRONTEND_URL: The Cloud Run URL of the app.
     - WIDGET_TITLE: The title shown in the chat header.
     - PRIMARY_COLOR: The accent color for buttons/highlights.
     - POSITION: 'right' or 'left' for the floating button.
 ------------------------------------------------------------------------------
 {% endcomment %}
 
-{% assign CHAT_API_URL = "https://your-backend.example.com" %}
-{% assign FRONTEND_URL = "https://your-frontend.vercel.app" %}
+{% assign FRONTEND_URL = "https://your-service.run.app" %}
 {% assign WIDGET_TITLE = "Product Assistant" %}
 {% assign PRIMARY_COLOR = "#2563eb" %}
 {% assign POSITION = "right" %}

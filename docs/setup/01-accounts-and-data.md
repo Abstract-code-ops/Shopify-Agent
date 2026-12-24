@@ -212,7 +212,6 @@ gcloud artifacts repositories set-cleanup-policies shopify-agent \
 cd ~
 git clone https://github.com/Abstract-code-ops/Shopify-Agent.git
 cd Shopify-Agent
-git checkout plan/shop-by-photo     # only until PR #16 is merged
 ```
 
 Install uv (the Python package manager) in your home folder so it survives restarts:
@@ -223,9 +222,8 @@ source ~/.local/bin/env
 uv --version
 ```
 
-Deploying the app itself is Phase 0 — a single `gcloud run deploy --source .`
-from this folder. Cloud Build builds the container, so no GitHub Actions minutes
-are used.
+You deploy the app in step 9, with one script. Cloud Build builds the container,
+so no GitHub Actions minutes are used.
 
 ---
 
@@ -238,8 +236,9 @@ are used.
 4. **API keys → Create** → copy it → `QDRANT_API_KEY`.
 
 > A free cluster is **suspended after 1 week without use** and deleted after 4
-> weeks. Phase 0 adds a tiny weekly keep-alive (a Cloud Scheduler job, within its
-> free allowance). Until then, open the Qdrant dashboard at least once a week.
+> weeks. The deploy script (step 9) adds a Cloud Scheduler job that queries it
+> every 3 days, within the free allowance. Until you deploy, open the Qdrant
+> dashboard at least once a week.
 
 ---
 
@@ -249,18 +248,14 @@ are used.
 cd ~/Shopify-Agent
 cp .env.example .env
 chmod 600 .env
-openssl rand -hex 24          # copy this into ADMIN_TOKEN
 cloudshell edit .env          # opens the file in the browser editor
 ```
 
-Fill at least: `GCP_PROJECT_ID`, `SHOPIFY_STORE_URL`, `SHOPIFY_CLIENT_ID`,
-`SHOPIFY_CLIENT_SECRET`, `SHOPIFY_API_SECRET` (same value as the client
-secret), `GEMINI_API_KEY`, `LOGFIRE_TOKEN`, `QDRANT_URL`, `QDRANT_API_KEY`,
-`ADMIN_TOKEN`.
+Fill in every empty value. The app stops at startup and names any required
+setting that is missing.
 
-This `.env` is for the data pipeline you run in Cloud Shell. The live Cloud Run
-service gets the same values from **Secret Manager** in Phase 0, so secrets are
-never baked into the container.
+The data pipeline and the deploy script both read this file. The deploy script
+copies the keys to **Secret Manager**, so they are never baked into the container.
 
 ---
 
@@ -276,7 +271,7 @@ the repo folder. The script uses only standard Python.
 ### 7a. See what's available
 
 ```bash
-python3 scripts/abo_select.py stats
+python3 pipelines/abo_select.py stats
 ```
 
 This downloads the listing files and the image index into `data/abo/` (a few
@@ -292,7 +287,7 @@ exact type names, so if a count shows 0, look up the right name in `stats.csv`
 ### 7b. Select the catalog
 
 ```bash
-python3 scripts/abo_select.py select --total 3000 --types FINENECKLACEBRACELETANKLET,SHOES
+python3 pipelines/abo_select.py select --total 3000 --types FINENECKLACEBRACELETANKLET,SHOES
 ```
 
 - ABO lists necklaces, bracelets and anklets as one type,
@@ -315,7 +310,7 @@ python3 scripts/abo_select.py select --total 3000 --types FINENECKLACEBRACELETAN
 ### 7c. Check one image link of each kind opens
 
 ```bash
-head -1 data/abo/selected.jsonl | python3 -c "import sys,json; p=json.load(sys.stdin); print(p['main_image']); print(p['main_image_small'])"
+head -1 data/abo/selected.jsonl | python3 -c "import sys,json; p=json.load(sys.stdin); print(p['images'][0]); print(p['images_small'][0])"
 ```
 
 Open both links in your browser. The `small` one is up to 256 px (used for
@@ -345,11 +340,28 @@ rm -f data/abo/abo-listings.tar     # keeps the extracted files and your selecti
 - [ ] Qdrant Cloud free cluster, URL and API key
 - [ ] `.env` filled in Cloud Shell and `chmod 600`
 - [ ] `data/abo/selected.jsonl` has 3,000 lines (`wc -l data/abo/selected.jsonl`)
-- [ ] `selected_summary.txt` shared with me so we can confirm the split
 
-**Next (Phase 0):** uv project, one settings file with automatic Shopify token
-refresh, the Cloud Run container (chat UI served from the same container),
-secrets in Secret Manager, the Qdrant keep-alive, and a one-command deploy.
+---
+
+## Step 9 — Check the connections and deploy
+
+In Cloud Shell, inside the repo:
+
+```bash
+uv sync                                # installs exactly what uv.lock lists
+uv run pytest -q                       # needs no keys
+uv run python -m pipelines.ingest      # tests your keys: Shopify and Qdrant
+./scripts/deploy.sh                    # first run takes about 5 minutes
+```
+
+- **ingest** on the empty store prints `0 products checked, 0 texts embedded`.
+  That proves the Shopify token and Qdrant both work, and creates the collection.
+- **deploy.sh** stores the keys in Secret Manager, builds the image, releases it,
+  sets up the Qdrant keep-alive and prints the app's address. Run it again for
+  every new release.
+
+The chat page opens at that address, but it has nothing to sell until Phase 1
+loads the 3,000 products.
 
 ---
 
@@ -360,6 +372,8 @@ secrets in Secret Manager, the Qdrant keep-alive, and a one-command deploy.
 | `shop_not_permitted` when requesting a token | App and store are in different organizations in the Dev Dashboard — create the store under the same org as the app |
 | `application_cannot_be_found` with your client ID shown | App not installed on this store, or wrong store domain — release the app version and install it (step 1b) |
 | `Invalid API key or access token` | You sent the client ID/secret to the GraphQL API. Exchange them for a token first (step 1c) |
+| `Field required` when the app starts | That setting is empty in `.env` |
+| deploy.sh stops at **Build** with a permission error | New permissions can take a minute or two to apply. Run it again |
 | `gcloud services enable` asks for billing | Link the billing account to the project first (step 4a) |
 | Cloud Shell says the weekly quota is used | It resets weekly (50 hours). Any terminal with `gcloud` installed works the same way |
 | `No space left on device` in Cloud Shell | Run step 7d; check `du -sh ~/*` |
