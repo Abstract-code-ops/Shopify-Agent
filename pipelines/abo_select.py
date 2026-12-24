@@ -251,9 +251,7 @@ def main() -> None:
     s.add_argument("--types", default=DEFAULT_TYPES, help="types to print on screen")
     s.set_defaults(func=cmd_stats)
     sel = sub.add_parser("select", help="write the catalog → selected.jsonl")
-    sel.add_argument(
-        "--types", default=DEFAULT_TYPES, help="names from stats.csv"
-    )
+    sel.add_argument("--types", default=DEFAULT_TYPES, help="names from stats.csv")
     sel.add_argument("--total", type=int, default=3000)
     sel.add_argument("--seed", type=int, default=42)
     sel.set_defaults(func=cmd_select)
