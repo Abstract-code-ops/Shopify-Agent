@@ -292,11 +292,13 @@ exact type names, so if a count shows 0, look up the right name in `stats.csv`
 ### 7b. Select the catalog
 
 ```bash
-python3 scripts/abo_select.py select --total 3000 --types NECKLACE,BRACELET,ANKLET,SHOES
+python3 scripts/abo_select.py select --total 3000 --types FINENECKLACEBRACELETANKLET,SHOES
 ```
 
-- Splits 3,000 evenly across the four types; if one is short (anklets
-  probably are), the others fill the gap.
+- ABO lists necklaces, bracelets and anklets as one type,
+  `FINENECKLACEBRACELETANKLET` (about 916 usable). The script splits 3,000
+  evenly; jewelry runs short, so shoes fill the gap (about 916 jewelry +
+  2,084 shoes).
 - Removes duplicates: the same brand + title, or any photo already used by a
   chosen product (jewelry is often listed once per metal or size with the same
   photos). Keeping these out stops a photo search from "finding" a twin listing.
@@ -362,7 +364,7 @@ secrets in Secret Manager, the Qdrant keep-alive, and a one-command deploy.
 | Cloud Shell says the weekly quota is used | It resets weekly (50 hours). Any terminal with `gcloud` installed works the same way |
 | `No space left on device` in Cloud Shell | Run step 7d; check `du -sh ~/*` |
 | Qdrant cluster shows *Suspended* | Resume it in the Qdrant Cloud console — data is kept for 4 weeks |
-| Fewer than 3,000 products selected | The summary shows a ⚠ line. Lower `--total`, or add another type from `stats.csv`, e.g. `--types NECKLACE,BRACELET,ANKLET,SHOES,EARRING` |
+| Fewer than 3,000 products selected | The summary shows a ⚠ line. Lower `--total`, or add another type from `stats.csv`, e.g. `--types FINENECKLACEBRACELETANKLET,SHOES,EARRING` |
 
 **Data licence:** ABO is CC BY-NC 4.0 — non-commercial use with attribution.
 The app shows "Product data and images: Amazon Berkeley Objects (CC BY-NC 4.0).

@@ -228,7 +228,7 @@ Each phase is one pull request.
 
 | Topic | Decision |
 |---|---|
-| Catalog | **3,000 necklaces, bracelets, anklets and shoes** (split evenly; others fill any gap; duplicates removed by brand + title and by shared photo), selected by `scripts/abo_select.py` — see `docs/setup/01-accounts-and-data.md`. |
+| Catalog | **3,000 jewelry and shoes**: ABO type `FINENECKLACEBRACELETANKLET` (all ~916) + `SHOES` (the rest); duplicates removed by brand + title and by shared photo), selected by `scripts/abo_select.py` — see `docs/setup/01-accounts-and-data.md`. |
 | Image model | **SigLIP 2 base** (`google/siglip2-base-patch16-224`, FastEmbed, 768-dim) as default; **CLIP ViT-B/32** kept as the eval baseline. Words-to-photo search uses the matching text encoder only if FastEmbed ships it; otherwise words use the existing Gemini text vectors. |
 | Tracing | **Logfire** (free Personal plan) — Pydantic AI instruments itself; no self-hosted Phoenix container. |
 | Text embeddings | Gemini free tier, batched (existing `embed_batch` + token bucket). Estimate for 3,000 products: ~20–30 min, bound by tokens per minute. |

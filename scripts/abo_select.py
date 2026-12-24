@@ -8,7 +8,7 @@ Standard library only, so it runs anywhere Python 3.10+ is installed.
   python3 scripts/abo_select.py stats
 
   # 2. Pick the demo catalog
-  python3 scripts/abo_select.py select --total 3000 --types NECKLACE,BRACELET,ANKLET,SHOES
+  python3 scripts/abo_select.py select --total 3000 --types FINENECKLACEBRACELETANKLET,SHOES
 
 Outputs (in ./data/abo):
   stats.csv              every product type: total, usable, usable with 2+ images
@@ -39,7 +39,7 @@ from pathlib import Path
 BASE = "https://amazon-berkeley-objects.s3.amazonaws.com"
 LISTINGS_TAR = f"{BASE}/archives/abo-listings.tar"
 IMAGES_CSV = f"{BASE}/images/metadata/images.csv.gz"
-DEFAULT_TYPES = "NECKLACE,BRACELET,ANKLET,SHOES"
+DEFAULT_TYPES = "FINENECKLACEBRACELETANKLET,SHOES"
 
 
 # ── Data download ─────────────────────────────────────────────────────
