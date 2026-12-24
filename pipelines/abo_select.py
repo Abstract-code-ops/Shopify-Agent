@@ -15,9 +15,8 @@ Outputs (in ./data/abo):
   selected.jsonl         one product per line, cleaned, with image URLs
   selected_summary.txt   counts per type: left out, combined, photos, sizes
 
-What gets in: an English title, a main photo and an English description.
-Japanese listings have machine-spelled titles nobody can read, so those are
-dropped and load_store.py writes a new one from the description.
+What gets in: anything with a title and a main photo. describe.py writes the
+text shoppers see, so the seller's text may be messy or in another language.
 
 Listings of the same product are combined into one: they share the main photo,
 or the brand, title, color and model code once the size is taken out. Shoe sizes
@@ -98,9 +97,15 @@ def english(field) -> list[str]:
     ]
 
 
+def texts(field) -> list[str]:
+    """The English texts, or every language when there is no English."""
+    return english(field) or [
+        str(x["value"]).strip() for x in field or [] if isinstance(x, dict) and x.get("value")
+    ]
+
+
 def first(field) -> str:
-    vals = english(field)
-    return vals[0] if vals else ""
+    return next(iter(texts(field)), "")
 
 
 # "8 UK", "10 B US", "3 Kids US", "UK7", "Size 7"
@@ -111,12 +116,6 @@ SHOE_SIZE = re.compile(
     re.I,
 )
 CHAIN_LENGTH = re.compile(r"\b\d+(\.\d+)?\s?(\"|''|”|-?inch).*", re.I)
-JAPANESE = re.compile(r"[\u3000-\u9fff]")
-COMMON_WORDS = {
-    *("the and with for of is this that from are you your can it in on to by as".split()),
-    *("gold silver platinum diamond pearl necklace pendant bracelet chain leather".split()),
-    *("shoes sole heel upper".split()),
-}
 
 
 def split_size(title: str) -> tuple[str, str]:
@@ -157,19 +156,9 @@ def model_code(title: str) -> str:
 
 
 def description(rec: dict) -> list[str]:
-    """The English description, one entry per point; empty when there is nothing readable."""
-    points = english(rec.get("bullet_point")) + english(rec.get("product_description"))
+    points = texts(rec.get("bullet_point")) + texts(rec.get("product_description"))
     points = [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", p)).strip() for p in points]
-    points = [p for p in dict.fromkeys(points) if p and not JAPANESE.search(p)]
-    words = re.findall(r"[a-z]+", " ".join(points).lower())
-    readable = len(words) >= 3
-    if rec.get("country") == "JP":  # may be Japanese spelled with English letters
-        readable = readable and len(COMMON_WORDS.intersection(words)) >= 3
-    return points if readable else []
-
-
-def garbled(rec: dict) -> bool:
-    return rec.get("country") == "JP" or bool(JAPANESE.search(first(rec.get("item_name"))))
+    return [p for p in dict.fromkeys(points) if p]
 
 
 def product_type(rec: dict) -> str:
@@ -183,9 +172,7 @@ def image_ids(rec: dict, image_paths: dict[str, str]) -> list[str]:
 
 
 def usable(rec: dict, image_paths: dict[str, str]) -> bool:
-    return bool(
-        first(rec.get("item_name")) and rec.get("main_image_id") in image_paths and description(rec)
-    )
+    return bool(first(rec.get("item_name"))) and rec.get("main_image_id") in image_paths
 
 
 def url(path: str, size: str) -> str:
@@ -224,11 +211,12 @@ def group_listings(listings: list[dict]) -> list[list[dict]]:
     group_of: dict[str, list[dict]] = {}
     for rec in listings:
         title = first(rec.get("item_name"))
-        keys = [f"photo {rec['main_image_id']}"]
-        if not garbled(rec):
-            name = [clean(first(rec.get("brand"))), CHAIN_LENGTH.sub("", clean(title))]
-            name += [first(rec.get("color")), model_code(title)]
-            keys.append(re.sub(r"\W+", " ", " ".join(name)).lower().strip())
+        name = [clean(first(rec.get("brand"))), CHAIN_LENGTH.sub("", clean(title))]
+        name += [first(rec.get("color")), model_code(title)]
+        keys = [
+            f"photo {rec['main_image_id']}",
+            re.sub(r"\W+", " ", " ".join(name)).lower().strip(),
+        ]
         hits = {id(group_of[k]): group_of[k] for k in keys if k in group_of}
         group, *others = hits.values() or [[]]
         for other in others:  # this listing connects two groups
@@ -249,12 +237,11 @@ def build_record(pt: str, group: list[dict], photos: list[str], image_paths: dic
             if label:
                 sizes.setdefault(label, (number, rec["item_id"]))
     nodes = [str(v) for n in lead.get("node") or [] for v in n.values() if "/" in str(v)]
-    brand = clean(first(lead.get("brand")))
     return {
         "abo_id": lead["item_id"],
         "product_type": pt,
-        "title": "" if garbled(lead) else clean(first(lead.get("item_name"))),
-        "brand": "" if JAPANESE.search(brand) else brand,
+        "title": clean(first(lead.get("item_name"))),
+        "brand": clean(first(lead.get("brand"))),
         "description": description(lead),
         "category": nodes[0] if nodes else "",
         "color": first(lead.get("color")),
@@ -299,7 +286,7 @@ def cmd_select(args) -> None:
     # Products with extra photos come first: they power the evals.
     for t in types:
         for group in groups[t]:
-            group.sort(key=lambda r: (garbled(r), -len(image_ids(r, image_paths))))
+            group.sort(key=lambda r: -len(image_ids(r, image_paths)))
         rng.shuffle(groups[t])
         groups[t].sort(key=lambda group: len(photos(group)) < 2)
     chosen, left = {}, args.total
@@ -321,11 +308,11 @@ def cmd_select(args) -> None:
         kept = sum(len(g) for g in groups[t])
         lines += [
             f"  {t}: {len(mine):,} chosen of {len(groups[t]):,}",
-            f"    {found[t]:,} listings, {found[t] - kept:,} left out (no readable description, "
-            f"title or photo), {kept - len(groups[t]):,} combined with another listing",
+            f"    {found[t]:,} listings, {found[t] - kept:,} without a title or photo, "
+            f"{kept - len(groups[t]):,} combined with another listing",
             f"    {sum(len(r['images']) > 1 for r in mine):,} with 2+ own photos, "
             f"{sum(len(r['sizes']) > 1 for r in mine):,} with 2+ sizes, "
-            f"{sum(not r['title'] for r in mine):,} need a title from the description",
+            f"{sum(not r['description'] for r in mine):,} without a description",
         ]
     if left:
         lines.append(f"  ⚠ only {len(records):,} found — lower --total or add a type")

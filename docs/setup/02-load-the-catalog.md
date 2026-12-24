@@ -5,16 +5,27 @@
 Run everything in Cloud Shell, inside the repo. Every command can be stopped and run again: it
 carries on where it left off. Cloud Shell disconnects after about 40 minutes without typing.
 
-## 1. Look before loading
+## 1. Write the product texts
+
+Gemini writes each title, description and set of labels from the photos and the seller's text.
 
 ```bash
 uv sync
 python3 pipelines/abo_select.py select --total 3000
-uv run python -m pipelines.load_store --preview
+uv run python -m pipelines.describe --compare
+cloudshell download data/abo/compare.html
 ```
 
-Nothing is changed in the store. The preview prints how many products got each type, color and
-material, and examples to compare with their titles.
+The page shows 20 products, each described by three setups in shuffled order. Pick the best for
+each product and press **Show result**. Then write the texts with the winner:
+
+```bash
+uv run python -m pipelines.describe --limit 30      # add --model gemini-3.8-flash or --photos 1 if that won
+uv run python -m pipelines.load_store --preview     # read them; nothing is changed in the store
+uv run python -m pipelines.describe                 # the rest, with the same options
+```
+
+Answers are saved as they arrive. If it stops at Gemini's daily limit, run it again the next day.
 
 ## 2. A small first load
 

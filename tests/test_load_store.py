@@ -1,79 +1,56 @@
+from typing import get_args
+
 import pytest
 
-from pipelines import abo_select, load_store
+from pipelines import abo_select, describe, load_store
 
 
-def abo(title: str, color="", material="", shoe=True, abo_id="B1", about="Nice", sizes=()):
+def abo(abo_id="B1", shoe=True, sizes=()) -> dict:
     return {
         "abo_id": abo_id,
         "product_type": "SHOES" if shoe else "FINENECKLACEBRACELETANKLET",
-        "title": title,
-        "brand": "",
-        "description": [about],
-        "category": "",
-        "color": color,
-        "material": material,
+        "title": "messy title",
         "sizes": [{"size": s, "abo_id": f"{abo_id}-{i}"} for i, s in enumerate(sizes)],
         "images": [f"https://abo/{i}.jpg" for i in range(6)],
     }
 
 
-def jewel(*args, **kwargs):
-    return abo(*args, shoe=False, **kwargs)
+def text(**changes) -> dict:
+    return {
+        "title": "Black Leather Loafer",
+        "description": "A slip-on <loafer> with a low heel.",
+        "brand": "",
+        "product_type": "Flats",
+        "color": "Black",
+        "material": "Leather",
+        "shopper": "Men",
+    } | changes
 
 
-@pytest.mark.parametrize(
-    "product, expected",
-    [
-        (abo("Women's Block Heel Ankle Boots", "Black (Schwarz)", "Faux Leather"),
-         ["Boots", "Black", "Faux leather", "Women"]),
-        (abo("Men's Running Shoe", "Navy/White"), ["Athletic shoes", "Blue", None, "Men"]),
-        (abo("Girls' Heeled Sandal", "Tan", "leather"), ["Sandals", "Brown", "Leather", "Kids"]),
-        (abo("Women's Embellished Slide Smoking Loafer, Black"), ["Flats", "Black", None, "Women"]),
-        (abo("find. Espadrille Trainers Gold"), ["Sneakers", "Gold", None, None]),
-        # The title says nothing: the description does.
-        (abo("Hurley-1", about="Men's black leather loafers. Heel type: flat"),
-         ["Flats", "Black", "Leather", "Men"]),
-        (abo("Hurley-1", about="Heel type: flat"), ["Flats", None, None, None]),
-        # "Yellow" and "white" in jewelry: the title first, then the description.
-        (jewel("18k Yellow Gold Plated Sterling Silver Tennis Bracelet"),
-         ["Bracelet", "Yellow gold", "Sterling silver", None]),
-        (jewel("Heart Pendant", "Yellow", about="Crafted in 14k gold"),
-         ["Necklace", "Yellow gold", "Gold", None]),
-        (jewel("Heart Pendant", "White", about="10k white gold, set with diamonds"),
-         ["Necklace", "White gold", "Gold", None]),
-        (jewel("Oval Locket Necklace", "White", about="Made of sterling silver"),
-         ["Necklace", "Silver", "Sterling silver", None]),
-        (jewel("Pearl Necklace", "White", about="Freshwater pearls"),
-         ["Necklace", "White", None, None]),
-        (jewel("Platinum Plated Sterling Silver Necklace"),
-         ["Necklace", "Silver", "Sterling silver", None]),
-        (jewel("Diamond Pendant", about="Goes with the matching bracelet"),
-         ["Necklace", None, None, None]),
-    ],
-)  # fmt: skip
-def test_messy_abo_text_becomes_clean_attributes(product, expected):
-    built = load_store.build_product(product, "loc")
-    options = {o["name"]: o["values"][0]["name"] for o in built["productOptions"]}
-    shopper = (built["tags"] or [None])[0]
-    found = [built["productType"], options.get("Color"), options.get("Material"), shopper]
-    assert found == expected
+def test_written_text_becomes_a_shopify_product():
+    built = load_store.build_product(abo(), text(), "loc")
+    assert built["title"] == "Black Leather Loafer" and built["vendor"] == "Unbranded"
+    assert "&lt;loafer&gt;" in built["descriptionHtml"] and built["tags"] == ["Men"]
+    assert built["category"].endswith("/aa-8-9")
+    assert len(built["files"]) == load_store.MAX_PHOTOS
 
 
-def test_unreadable_title_is_written_from_the_description():
-    product = jewel("", about="A platinum necklace with a diamond in a heart. Diamond: 0.1 ct")
-    built = load_store.build_product(product | {"brand": "AJC"}, "loc")
-    assert built["title"] == "AJC Platinum Diamond Heart Necklace"
+def test_what_is_not_known_is_left_out():
+    unknown = text(material="Not stated", shopper="Not stated")
+    built = load_store.build_product(abo(), unknown, "loc")
+    assert [o["name"] for o in built["productOptions"]] == ["Color"] and built["tags"] == []
+
+
+def test_every_type_has_a_shopify_category():
+    types = get_args(describe.Description.model_fields["product_type"].annotation)
+    assert set(types) == set(load_store.CATEGORIES)
 
 
 def test_sizes_become_variants_of_one_product():
-    shoe = abo("Black Loafer", sizes=["UK 7 / EU 41", "UK 8 / EU 42"])
-    built = load_store.build_product(shoe, "loc")
-    assert [o["name"] for o in built["productOptions"]] == ["Color", "Size"]
-    assert [v["optionValues"][1]["name"] for v in built["variants"]] == [
-        "UK 7 / EU 41",
-        "UK 8 / EU 42",
-    ]
+    built = load_store.build_product(abo(sizes=["UK 7 / EU 41", "UK 8 / EU 42"]), text(), "loc")
+    assert [o["name"] for o in built["productOptions"]] == ["Color", "Material", "Size"]
+    sizes = [v["optionValues"][2]["name"] for v in built["variants"]]
+    assert sizes == ["UK 7 / EU 41", "UK 8 / EU 42"]
     assert len({v["price"] for v in built["variants"]}) == 1
 
 
@@ -125,30 +102,22 @@ def test_same_shoe_in_other_sizes_is_one_product():
     assert [s["size"] for s in record["sizes"]] == ["UK 7 / EU 41", "UK 8 / EU 42", "UK 9 / EU 43"]
 
 
-def test_a_readable_description_is_required():
-    def points(*texts, **extra):
-        tagged = [{"language_tag": "en_US", "value": t} for t in texts]
-        return abo_select.description(listing(1, "x", bullet_point=tagged, **extra))
-
-    assert points("Outer material: leather", "Closure: lace-up, <b>round</b> toe")[1] == (
-        "Closure: lace-up, round toe"
-    )
-    assert points() == [] and points("Shoes") == []
-    assert points("daiyamondo puratina ha-to pendanto nekkuresu", country="JP") == []
-    assert points("プラチナ", "A platinum pendant with a diamond", country="JP") == [
-        "A platinum pendant with a diamond"
-    ]
+def test_other_languages_are_kept_when_there_is_no_english():
+    japanese = {"language_tag": "ja_JP", "value": "プラチナ"}
+    assert abo_select.description(listing(1, "x", bullet_point=[japanese])) == ["プラチナ"]
+    english = {"language_tag": "en_US", "value": "<b>Platinum</b>"}
+    assert abo_select.description(listing(1, "x", bullet_point=[japanese, english])) == ["Platinum"]
 
 
 def test_prices_are_the_same_every_time():
-    first, second = (load_store.build_product(abo("Shoe"), "loc") for _ in range(2))
-    assert first == second and len(first["files"]) == load_store.MAX_PHOTOS
+    first, second = (load_store.build_product(abo(), text(), "loc") for _ in range(2))
+    assert first == second
 
 
 async def test_second_run_only_creates_what_is_missing(store, capsys):
-    selected = [abo("Shoe", abo_id="A"), abo("A bad one", abo_id="B"), abo("Boot", abo_id="C")]
-    await load_store.load(selected, limit=1)
+    described = [(abo("A"), text()), (abo("B"), text(title="A bad one")), (abo("C"), text())]
+    await load_store.load(described, limit=1)
     assert [p["handle"] for p in store.created] == ["abo-a"]
-    await load_store.load(selected, limit=None)
+    await load_store.load(described, limit=None)
     assert [p["handle"] for p in store.created] == ["abo-a", "abo-c"]
     assert "abo-b: [{'message': 'bad title'}]" in capsys.readouterr().out

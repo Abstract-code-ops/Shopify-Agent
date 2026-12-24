@@ -77,9 +77,9 @@ ABO images (small set) ─┼─► 1. select subset ─► 2. normalise ─► 
                                                                        named vectors: text, image
 ```
 
-1. **Select:** 3,000 jewelry and shoe products with an English title, a main photo and a readable description. Listings of the same product are combined, and shoe sizes become variants. Done: `pipelines/abo_select.py`.
-2. **Clean up:** type, color, material and "for women/men/kids" are read from ABO's fields and title, then its description, into one fixed vocabulary ("yellow" + "14k gold" → Yellow gold), and each product gets a category from **Shopify's Standard Product Taxonomy**. Done: `pipelines/load_store.py`.
-3. **Load into Shopify:** the same script creates products with `productSet`, passing ABO's image links. Shopify downloads the images and serves them from its CDN — we never host product images.
+1. **Select:** 3,000 jewelry and shoe products with a title and a main photo. Listings of the same product are combined, and shoe sizes become variants. Done: `pipelines/abo_select.py`.
+2. **Describe:** Gemini writes the title, description and labels (type, color, material, who it is for) from the photos and ABO's text, in fixed vocabularies. Material and stones come only from the text. `pipelines/describe.py --compare` picks the model and number of photos by blind vote. Eval questions must not be written from these texts.
+3. **Load into Shopify:** `pipelines/load_store.py` creates products with `productSet`, passing ABO's image links. Shopify downloads the images and serves them from its CDN — we never host product images.
 4. **Prices and stock:** ABO has neither. Both are generated, the same way every time, and the chat page says so.
 5. **Embed:** `pipelines/ingest.py` stores a text vector (Gemini) and a photo vector (SigLIP 2, main photo only) per product. The other photos stay out of the index so the evals can use them as unseen queries.
 6. **Webhooks** (`pipelines/register_webhooks.py`) keep it in sync; a changed text or photo re-embeds only that product.
@@ -130,7 +130,7 @@ backend/                 # the app: ten short files, no sub-folders
 ├── photos.py            # photo embeddings (SigLIP 2)
 ├── shopify.py           # access token, GraphQL, live prices
 └── webhooks.py          # POST /webhooks/shopify
-pipelines/               # abo_select, load_store, ingest, lookalikes, register_webhooks
+pipelines/               # abo_select, describe, load_store, ingest, lookalikes, register_webhooks
 evals/                   # Phase 4
 frontend/                # Next.js, built to static files
 scripts/                 # dev.sh, deploy.sh
@@ -196,7 +196,7 @@ Each phase is one pull request.
 
 | Topic | Decision |
 |---|---|
-| Catalog | **3,000 jewelry and shoes**: ABO type `FINENECKLACEBRACELETANKLET` (all ~916) + `SHOES` (the rest); a description is required; listings of one product are combined, with shoe sizes as variants; photos shared by several products left out), selected by `pipelines/abo_select.py` — see `docs/setup/01-accounts-and-data.md`. |
+| Catalog | **3,000 jewelry and shoes**: ABO type `FINENECKLACEBRACELETANKLET` (all ~916) + `SHOES` (the rest); descriptions written by Gemini; listings of one product are combined, with shoe sizes as variants; photos shared by several products left out), selected by `pipelines/abo_select.py` — see `docs/setup/01-accounts-and-data.md`. |
 | Image model | **SigLIP 2 base** (`google/siglip2-base-patch16-224`, FastEmbed, 768-dim) as default; **CLIP ViT-B/32** kept as the eval baseline. FastEmbed also ships the matching text model, so words can search photos directly. |
 | Tracing | **Logfire** (free Personal plan) — Pydantic AI instruments itself; no self-hosted Phoenix container. |
 | Text embeddings | Gemini free tier, batched (existing `embed_batch` + token bucket). Estimate for 3,000 products: ~20–30 min, bound by tokens per minute. |
