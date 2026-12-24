@@ -1,11 +1,11 @@
-"""Write each product's title, description and labels with Gemini, from its photos and ABO's text.
+"""Write each product's title, description and labels with Gemini, from its photo and ABO's text.
 
-    uv run python -m pipelines.describe --compare   # 20 products, three setups, one page to judge
-    uv run python -m pipelines.describe --limit 30  # the first 30
+    uv run python -m pipelines.describe --limit 30  # a first mixed 30 to read
     uv run python -m pipelines.describe             # the rest
 
-Every answer is saved as it arrives, in data/abo/described.jsonl, so nothing is
-paid for twice and a run that hits the daily limit carries on the next day.
+Every answer is saved as it arrives, in data/abo/described.jsonl, with what it
+cost. Nothing is paid for twice, a stopped run carries on, and all runs together
+stop at BUDGET. To write everything again, delete that file.
 """
 
 import argparse
@@ -13,9 +13,7 @@ import asyncio
 import json
 import random
 import re
-from base64 import b64encode
 from collections import Counter
-from html import escape
 from io import BytesIO
 from pathlib import Path
 from typing import Literal
@@ -37,11 +35,8 @@ SELECTED = DATA / "selected.jsonl"
 DESCRIBED = DATA / "described.jsonl"
 PARALLEL = 4
 
-LITE = settings.chat_model.removeprefix("google:")
-PHOTOS = 1  # three photos did no better than one in two blind votes
-SHOWN = 3  # photos on the comparison page
-# (model, photos per product)
-COMPARE = [(LITE, 1), ("gemini-3.8-flash", 1)]
+MODEL = settings.chat_model.removeprefix("google:")
+BUDGET = 4.0  # US dollars for all texts; leaves $1 of a $5 budget for embeddings and chat
 
 # Each product is written on its own, so nothing stops 3,000 texts from starting alike.
 # Every product therefore starts from a different kind of feature.
@@ -62,7 +57,7 @@ OPENINGS = [
 class Description(BaseModel):
     # The order matters: the model fills these in one after the other, so it looks and
     # thinks before it writes.
-    look: str = Field(description="First, from the photos alone: what is there, in plain words")
+    look: str = Field(description="First, from the photo alone: what is there, in plain words")
     standout: str = Field(description="The feature to build on, and an image that explains it")
     facts: str = Field(description="Then, from the seller's text alone: facts worth telling")
     description: str = Field(description="Now the product text, 45 to 75 words")
@@ -89,11 +84,11 @@ agent = Agent(
     model_settings={"thinking": False, "temperature": 1.0},
     instructions="""\
 You write product texts for an online store. The voice is a professional copywriter's: precise about
-the product, with enough imagination that each feature is a pleasure to read about. You get photos
+the product, with enough imagination that each feature is a pleasure to read about. You get a photo
 of one product, the seller's text (which may be messy, in another language, or Japanese spelled in
 Latin letters) and a feature to start from.
 
-Work in this order. Look at the photos. Choose the feature that stands out and an image that makes
+Work in this order. Look at the photo. Choose the feature that stands out and an image that makes
 it clear. Only then read the seller's text for facts. Then write.
 
 How to write
@@ -131,8 +126,8 @@ Shopper: from the text, or for shoes also from a clearly men's, women's or child
 )
 
 
-def google(model: str) -> GoogleModel:
-    return GoogleModel(model, provider=GoogleProvider(client=gemini))
+def gemini_model() -> Model:
+    return GoogleModel(MODEL, provider=GoogleProvider(client=gemini))
 
 
 def photo_client() -> httpx.AsyncClient:
@@ -160,18 +155,18 @@ class DailyLimitReached(Exception):
     pass
 
 
-async def describe(abo: dict, photos: list[bytes], model: Model) -> tuple[Description, float]:
-    """The description and what it cost in US dollars."""
+async def describe(abo: dict, photo: bytes) -> tuple[Description, float]:
+    """The description and what it costs in US dollars at paid prices."""
     fields = ("title", "brand", "color", "material", "category", "description")
     text = {f: abo[f] for f in fields if abo[f]}
     detail = {"media_resolution": {"level": "MEDIA_RESOLUTION_MEDIUM"}}
-    images = [BinaryContent(p, media_type="image/jpeg", vendor_metadata=detail) for p in photos]
+    image = BinaryContent(photo, media_type="image/jpeg", vendor_metadata=detail)
     opening = random.Random(abo["abo_id"]).choice(OPENINGS)
     seller = f"Seller's text: {json.dumps(text, ensure_ascii=False)}"
-    prompt = ["Photos:", *images, seller, f"Start from: {opening}"]
+    prompt = ["Photo:", image, seller, f"Start from: {opening}"]
     while True:
         try:
-            result = await agent.run(prompt, model=model)
+            result = await agent.run(prompt, model=gemini_model())
             break
         except ModelHTTPError as error:
             if error.status_code != 429:
@@ -181,11 +176,8 @@ async def describe(abo: dict, photos: list[bytes], model: Model) -> tuple[Descri
             wait = error.retry_after or 30
             print(f"Gemini's limit per minute is reached, waiting {wait:.0f} seconds")
             await asyncio.sleep(wait)
-    try:
-        cost = sum(r.cost().total_price for r in result.all_messages() if r.kind == "response")
-    except LookupError:  # a model newer than the price list
-        cost = 0
-    return result.output, float(cost)
+    responses = [m for m in result.all_messages() if m.kind == "response"]
+    return result.output, float(sum(r.cost().total_price for r in responses))
 
 
 def saved() -> dict[str, dict]:
@@ -195,91 +187,42 @@ def saved() -> dict[str, dict]:
     return {row["abo_id"]: row for row in rows}
 
 
-async def run(selected: list[dict], limit: int | None, model: str, photos: int) -> None:
+async def run(selected: list[dict], limit: int | None) -> None:
     done = saved()
-    todo = [abo for abo in selected if abo["abo_id"] not in done][:limit]
+    todo = [abo for abo in selected if abo["abo_id"] not in done]
+    random.Random(1).shuffle(todo)  # so that a first few are a mix of jewelry and shoes
+    todo = todo[:limit]
     print(f"{len(selected)} selected, {len(done)} already described, writing {len(todo)}")
-    slots, spent, count, stop = asyncio.Semaphore(PARALLEL), 0.0, 0, ""
+    slots, count, stop = asyncio.Semaphore(PARALLEL), 0, ""
+    spent = sum(row["cost"] for row in done.values())
 
     async def one(abo: dict) -> None:
         nonlocal spent, count, stop
         async with slots:
+            if spent >= BUDGET:
+                stop = f"Stopped at the ${BUDGET:.2f} budget."
             if stop:
                 return
             try:
-                images = await asyncio.gather(
-                    *(fetch_photo(http, url) for url in abo["images"][:photos])
-                )
-                result, cost = await describe(abo, images, google(model))
+                result, cost = await describe(abo, await fetch_photo(http, abo["images"][0]))
             except DailyLimitReached:
                 stop = "Gemini's daily limit is reached. Run this again tomorrow to carry on."
                 return
             except Exception as error:  # one bad photo must not stop the other 2,999
                 print(f"{abo['abo_id']}: {error!r}")
                 return
+            spent, count = spent + cost, count + 1
         with DESCRIBED.open("a") as f:
-            f.write(json.dumps({"abo_id": abo["abo_id"], **result.model_dump()}) + "\n")
-        spent, count = spent + cost, count + 1
+            row = {"abo_id": abo["abo_id"], "cost": cost, **result.model_dump()}
+            f.write(json.dumps(row) + "\n")
         if count % 50 == 0:
-            print(f"{count} of {len(todo)}, ${spent:.2f} at paid prices")
+            print(f"{count} of {len(todo)}, ${spent:.2f} so far")
 
     async with photo_client() as http:
         await asyncio.gather(*(one(abo) for abo in todo))
-    print(f"{count} written, ${spent:.2f} at paid prices (free tier: $0). {stop}")
-
-
-async def compare(selected: list[dict], number: int, setups: list[tuple[str, int]]) -> str:
-    """A page with every setup's answer for the same products, names hidden until the end."""
-    pick = random.Random(7)
-    shoes = [abo for abo in selected if abo["product_type"] == "SHOES"]
-    jewelry = [abo for abo in selected if abo["product_type"] != "SHOES"]
-    sample = pick.sample(shoes, min(number // 2, len(shoes)))
-    sample += pick.sample(jewelry, min(number - len(sample), len(jewelry)))
-    names = [f"{model}, {n} photo{'s' if n > 1 else ''}" for model, n in setups]
-    slots, costs = asyncio.Semaphore(PARALLEL), [[] for _ in setups]
-    texts: list[list[str]] = [[] for _ in setups]
-
-    async def answer(abo: dict, photos: list[bytes], i: int) -> Description | str:
-        model, n = setups[i]
-        async with slots:
-            try:
-                result, cost = await describe(abo, photos[:n], google(model))
-            except Exception as error:
-                print(f"{names[i]}: {error!r}")
-                return "No answer"
-        costs[i].append(cost)
-        texts[i].append(result.description)
-        print(f"{sum(map(len, costs))} of {len(sample) * len(setups)} answers")
-        return result
-
-    async def product(abo: dict, row: int) -> str:
-        try:
-            photos = await asyncio.gather(*(fetch_photo(http, u) for u in abo["images"][:SHOWN]))
-        except Exception as error:
-            print(f"{abo['abo_id']}: {error!r}")
-            return ""
-        answers = await asyncio.gather(*(answer(abo, photos, i) for i in range(len(setups))))
-        cards = list(enumerate(answers))
-        random.Random(row).shuffle(cards)
-        images = "".join(
-            f"<img src='data:image/jpeg;base64,{b64encode(p).decode()}'>" for p in photos
-        )
-        seller = escape(f"{abo['title']} — {' '.join(abo['description'])}")[:600]
-        return (
-            f"<section><div class=photos>{images}</div><details><summary>Seller's text</summary>"
-            f"{seller}</details><div class=row>"
-            + "".join(card(a, row, i) for i, a in cards)
-            + f"<label class=tie><input type=radio name=p{row} value=-1> No difference</label>"
-            "</div></section>"
-        )
-
-    async with photo_client() as http:
-        sections = await asyncio.gather(*(product(abo, i) for i, abo in enumerate(sample)))
-    for name, paid, written in zip(names, costs, texts, strict=True):
-        each = sum(paid) / max(len(paid), 1)
-        print(f"{name}: {len(paid)} answers, ${each * 3000:.2f} for 3,000 products")
-        print(f"    used in several texts: {', '.join(repeated(written)) or 'nothing'}")
-    return PAGE.replace("SECTIONS", "".join(sections)).replace("NAMES", json.dumps(names))
+    texts = [row["description"] for row in saved().values()]
+    print(f"{count} written. All texts so far: {len(texts)}, ${spent:.2f} at paid prices. {stop}")
+    print(f"Phrases used most: {', '.join(repeated(texts)) or 'none in three texts or more'}")
 
 
 def repeated(texts: list[str]) -> list[str]:
@@ -291,49 +234,9 @@ def repeated(texts: list[str]) -> list[str]:
     return [f'"{phrase}" {n}x' for phrase, n in counts.most_common(8) if n >= 3]
 
 
-def card(answer: Description | str, row: int, setup: int) -> str:
-    if isinstance(answer, str):
-        return f"<label class=card>{escape(answer)}</label>"
-    title, about = escape(answer.title), escape(answer.description)
-    labels = [answer.product_type, answer.color, answer.material, answer.shopper]
-    return (
-        f"<label class=card><input type=radio name=p{row} value={setup}> <b>{title}</b>"
-        f"<p>{about}</p><small>{escape(' / '.join(labels))}</small></label>"
-    )
-
-
-PAGE = """<!doctype html><meta charset=utf-8><title>Which description is best?</title><style>
-body{font:15px/1.5 system-ui;max-width:1200px;margin:auto;padding:1rem}
-section{border-top:1px solid #ccc;padding:1rem 0}.photos img{height:190px;margin-right:8px}
-.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}.tie{flex-basis:100%}
-.card{flex:1;min-width:260px;border:1px solid #ccc;padding:12px;cursor:pointer}
-.card:has(:checked){outline:3px solid #2457c5}small,summary{color:#666}
-button{font:inherit;padding:.6rem 1.2rem}pre{font-size:1rem}</style>
-<h1>Which description is best?</h1>
-<p>Which one makes the features interesting without telling a story, and is everything in it
-true? Pick one per product.
-The order is shuffled, and the names appear when you press the button at the end.</p>
-SECTIONS<button>Show result</button><pre></pre><script>
-const names = NAMES;
-document.querySelector('button').onclick = () => {
-  const picks = [...document.querySelectorAll('input:checked')].map(i => +i.value);
-  const lines = names.map((n, i) => `${n}: ${picks.filter(p => p === i).length}`);
-  lines.push(`No difference: ${picks.filter(p => p === -1).length}`);
-  document.querySelector('pre').textContent = lines.join('\\n');
-};</script>"""
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--compare", nargs="?", type=int, const=20, metavar="PRODUCTS")
     parser.add_argument("--limit", type=int)
-    parser.add_argument("--model", default=LITE)
-    parser.add_argument("--photos", type=int, default=PHOTOS)
     args = parser.parse_args()
     abo_products = [json.loads(line) for line in SELECTED.read_text().splitlines()]
-    if args.compare:
-        page = asyncio.run(compare(abo_products, args.compare, COMPARE))
-        (DATA / "compare.html").write_text(page)
-        print(f"Written: {DATA / 'compare.html'}")
-    else:
-        asyncio.run(run(abo_products, args.limit, args.model, args.photos))
+    asyncio.run(run(abo_products, args.limit))

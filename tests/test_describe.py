@@ -1,5 +1,6 @@
 import json
 from io import BytesIO
+from types import SimpleNamespace
 
 import httpx
 import pytest
@@ -24,10 +25,10 @@ ANSWER = {
 }
 
 
-def abo(abo_id: str, shoe: bool = True) -> dict:
+def abo(abo_id: str) -> dict:
     return {
         "abo_id": abo_id,
-        "product_type": "SHOES" if shoe else "FINENECKLACEBRACELETANKLET",
+        "product_type": "SHOES",
         "title": "messy <title>",
         "brand": "Symbol",
         "color": "",
@@ -40,13 +41,14 @@ def abo(abo_id: str, shoe: bool = True) -> dict:
 
 class FakeGemini:
     def __init__(self):
-        self.photos: list[int] = []
+        self.asked = 0
+        self.cost = 0.001
         self.errors: list[dict] = []
         self.offline = 0
 
     def answer(self, messages, info):
-        content = messages[-1].parts[-1].content
-        self.photos.append(sum(isinstance(c, BinaryContent) for c in content))
+        self.asked += 1
+        assert any(isinstance(c, BinaryContent) for c in messages[-1].parts[-1].content)
         if self.errors:
             raise ModelHTTPError(429, "gemini", self.errors.pop(0))
         return ModelResponse([TextPart(json.dumps(ANSWER))])
@@ -55,7 +57,8 @@ class FakeGemini:
 @pytest.fixture
 def model(monkeypatch, tmp_path):
     fake = FakeGemini()
-    monkeypatch.setattr(describe, "google", lambda name: FunctionModel(fake.answer))
+    monkeypatch.setattr(describe, "gemini_model", lambda: FunctionModel(fake.answer))
+    monkeypatch.setattr(ModelResponse, "cost", lambda self: SimpleNamespace(total_price=fake.cost))
     monkeypatch.setattr(describe, "DESCRIBED", tmp_path / "described.jsonl")
 
     picture = BytesIO()
@@ -75,20 +78,20 @@ def model(monkeypatch, tmp_path):
 
 
 async def test_answers_are_saved_and_not_bought_twice(model):
-    await describe.run([abo("A"), abo("B")], None, "m", 3)
+    await describe.run([abo("A"), abo("B")], None)
     assert describe.saved()["A"]["title"] == "Symbol Black Loafer"
-    await describe.run([abo("A"), abo("B"), abo("C")], None, "m", 3)
-    assert len(describe.saved()) == 3 and model.photos == [3, 3, 3]
+    await describe.run([abo("A"), abo("B"), abo("C")], None)
+    assert len(describe.saved()) == 3 and model.asked == 3
 
 
 async def test_a_lost_connection_is_tried_again(model):
     model.offline = 4
-    await describe.run([abo("A")], None, "m", 1)
+    await describe.run([abo("A")], None)
     assert "A" in describe.saved()
 
 
 async def test_a_broken_photo_does_not_stop_the_rest(model, capsys):
-    await describe.run([abo("broken"), abo("B")], None, "m", 3)
+    await describe.run([abo("broken"), abo("B")], None)
     assert list(describe.saved()) == ["B"] and "broken" in capsys.readouterr().out
 
 
@@ -100,24 +103,24 @@ async def test_waits_out_the_minute_limit_but_stops_at_the_daily_one(model, monk
 
     monkeypatch.setattr(describe.asyncio, "sleep", sleep)
     model.errors = [{"quotaId": "GenerateRequestsPerMinutePerProject"}]
-    await describe.run([abo("A")], None, "m", 1)
+    await describe.run([abo("A")], None)
     assert len(waits) == 1 and "A" in describe.saved()
 
     model.errors = [{"quotaId": "GenerateRequestsPerDayPerProject"}]
-    await describe.run([abo("B")], None, "m", 1)
+    await describe.run([abo("B")], None)
     assert "B" not in describe.saved() and "daily limit" in capsys.readouterr().out
+
+
+async def test_stops_at_the_budget_counting_earlier_runs(model, capsys):
+    model.cost = describe.BUDGET / 2
+    await describe.run([abo("A")], None)
+    await describe.run([abo(x) for x in "ABCDEFGHIJ"], None)
+    # Four are asked at a time, so the ones already on their way still arrive.
+    assert model.asked <= 1 + describe.PARALLEL and "budget" in capsys.readouterr().out
+    await describe.run([abo("K")], None)
+    assert "K" not in describe.saved()
 
 
 def test_repeated_phrases_are_reported():
     texts = ["Made for the long walk home.", "It's for the long run.", "For the long haul."]
     assert describe.repeated(texts) == ['"for the long" 3x']
-
-
-async def test_compare_page_hides_which_setup_wrote_what(model):
-    products = [abo("A"), abo("B"), abo("C", shoe=False), abo("D", shoe=False)]
-    page = await describe.compare(products, 4, [("lite", 1), ("lite", 3)])
-    assert sorted(model.photos) == [1] * 4 + [3] * 4
-    assert page.count("<section>") == 4 and page.count("class=card") == 8
-    assert "messy &lt;title&gt;" in page
-    before_button = page.split("<button>")[0]
-    assert "lite, 3 photos" not in before_button and "lite, 3 photos" in page

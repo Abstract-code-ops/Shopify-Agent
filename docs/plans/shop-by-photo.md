@@ -78,7 +78,7 @@ ABO images (small set) ─┼─► 1. select subset ─► 2. normalise ─► 
 ```
 
 1. **Select:** 3,000 jewelry and shoe products with a title and a main photo. Listings of the same product are combined, and shoe sizes become variants. Done: `pipelines/abo_select.py`.
-2. **Describe:** Gemini writes the title, description and labels (type, color, material, who it is for) from the photos and ABO's text, in fixed vocabularies. Material and stones come only from the text. `pipelines/describe.py --compare` picks the model and number of photos by blind vote. Eval questions must not be written from these texts.
+2. **Describe:** Gemini writes the title, description and labels (type, color, material, who it is for) from the main photo and ABO's text, in fixed vocabularies. Material and stones come only from the text. Gemini 3.1 Flash-Lite with one photo tied with 3.8 Flash in two blind votes, at about a third of the price. Eval questions must not be written from these texts.
 3. **Load into Shopify:** `pipelines/load_store.py` creates products with `productSet`, passing ABO's image links. Shopify downloads the images and serves them from its CDN — we never host product images.
 4. **Prices and stock:** ABO has neither. Both are generated, the same way every time, and the chat page says so.
 5. **Embed:** `pipelines/ingest.py` stores a text vector (Gemini) and a photo vector (SigLIP 2, main photo only) per product. The other photos stay out of the index so the evals can use them as unseen queries.

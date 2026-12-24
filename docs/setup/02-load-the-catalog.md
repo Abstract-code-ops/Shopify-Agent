@@ -7,25 +7,19 @@ carries on where it left off. Cloud Shell disconnects after about 40 minutes wit
 
 ## 1. Write the product texts
 
-Gemini writes each title, description and set of labels from the photos and the seller's text.
+Gemini writes each title, description and set of labels from the photo and the seller's text.
 
 ```bash
 uv sync
 python3 pipelines/abo_select.py select --total 3000
-uv run python -m pipelines.describe --compare
-cloudshell download data/abo/compare.html
-```
-
-The page shows 20 products, each described by two models in shuffled order. The terminal also lists phrases that keep coming back. Pick the best for
-each product and press **Show result**. Then write the texts with the winner:
-
-```bash
-uv run python -m pipelines.describe --limit 30      # add --model gemini-3.8-flash if that won
+uv run python -m pipelines.describe --limit 30      # a mix of jewelry and shoes
 uv run python -m pipelines.load_store --preview     # read them; nothing is changed in the store
-uv run python -m pipelines.describe                 # the rest, with the same options
+uv run python -m pipelines.describe                 # the rest
 ```
 
 Answers are saved as they arrive. If it stops at Gemini's daily limit, run it again the next day.
+It also stops by itself at $4 for all texts together (`BUDGET` in `pipelines/describe.py`). As a
+second guard, set a monthly spend cap for the project in Google AI Studio, on the Spend page.
 
 ## 2. A small first load
 
