@@ -21,17 +21,28 @@ async def test_ingest_pages_through_the_store_and_skips_unchanged(store, embedde
     monkeypatch.setattr(ingest, "PAUSE", 0)
     store.add(*(make_product(n, f"Chain {n}", "Gold") for n in range(23)))
     await ingest.main()
-    assert len(await stored()) == 23 and len(embedded) == 23
+    assert len(await stored()) == 23 and len(embedded) == 46  # a text and a photo each
     await ingest.main()
-    assert len(embedded) == 23
+    assert len(embedded) == 46
 
 
 async def test_price_change_updates_without_embedding_again(embedded):
     await catalog.index_products([make_product(1, "Chain", "Gold")])
     await catalog.index_products([make_product(1, "Chain", "Gold", price="99.00")])
-    assert (await stored())["1"]["price"] == "99.00" and len(embedded) == 1
+    assert (await stored())["1"]["price"] == "99.00" and len(embedded) == 2
     await catalog.index_products([make_product(1, "New chain", "Gold")])
-    assert (await stored())["1"]["title"] == "New chain" and len(embedded) == 2
+    assert (await stored())["1"]["title"] == "New chain" and len(embedded) == 4
+
+
+async def test_photo_that_arrives_later_is_picked_up():
+    async def vectors():
+        points, _ = await qdrant.scroll(COLLECTION, with_vectors=True)
+        return set(points[0].vector)
+
+    await catalog.index_products([make_product(1, "Chain", "Gold", featuredMedia=None)])
+    assert await vectors() == {"text"}
+    await catalog.index_products([make_product(1, "Chain", "Gold")])
+    assert await vectors() == {"text", "image"}
 
 
 async def test_draft_products_and_removed_variants_are_taken_out():

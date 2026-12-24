@@ -51,6 +51,7 @@ class FakeShopify:
 
     def __init__(self):
         self.products: dict[str, dict] = {}
+        self.created: list[dict] = []
         self.tokens_issued = 0
         self.valid_token = ""
         self.fail_next: list[httpx.Response] = []
@@ -73,6 +74,19 @@ class FakeShopify:
             return httpx.Response(401)
         body = json.loads(request.content)
         variables = body["variables"]
+        if "locations(" in body["query"]:
+            return httpx.Response(200, json={"data": {"locations": {"nodes": [{"id": "loc"}]}}})
+        if "productSet(" in body["query"]:
+            errors = [{"message": "bad title"}] if "bad" in variables["input"]["title"] else []
+            if not errors:
+                self.created.append(variables["input"])
+            return httpx.Response(200, json={"data": {"productSet": {"userErrors": errors}}})
+        if "nodes { handle }" in body["query"]:
+            page = {"hasNextPage": False, "endCursor": None}
+            nodes = [{"handle": p["handle"]} for p in self.created]
+            return httpx.Response(
+                200, json={"data": {"products": {"nodes": nodes, "pageInfo": page}}}
+            )
         if "nodes(ids:" in body["query"]:
             variants = {v["id"]: v for p in self.products.values() for v in p["variants"]["nodes"]}
             return httpx.Response(
@@ -124,6 +138,11 @@ def embedded(monkeypatch) -> list[str]:
             for t in batch
         ]
 
+    async def embed_urls(urls):
+        texts.extend(urls)
+        return [[1.0] + [0.0] * 767 for _ in urls]
+
     monkeypatch.setattr(catalog, "embed", embed)
+    monkeypatch.setattr(catalog, "embed_urls", embed_urls)
     monkeypatch.setattr(search, "embed", embed)
     return texts

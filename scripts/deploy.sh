@@ -35,12 +35,12 @@ for name in GEMINI_API_KEY SHOPIFY_CLIENT_SECRET QDRANT_API_KEY LOGFIRE_TOKEN; d
 done
 
 echo "── Build"
-gcloud builds submit --tag "$IMAGE" --quiet
+gcloud builds submit --tag "$IMAGE" --timeout=30m --quiet
 
 echo "── Release"
 # One instance at most: it caps the bill, and chat sessions live in its memory.
 gcloud run deploy "$SERVICE" --image="$IMAGE" --region="$REGION" --quiet \
-  --allow-unauthenticated --min-instances=0 --max-instances=1 --cpu=1 --memory=1Gi \
+  --allow-unauthenticated --min-instances=0 --max-instances=1 --cpu=2 --memory=2Gi \
   --set-secrets="$(IFS=,; echo "${SECRETS[*]}")" \
   --set-env-vars="APP_ENV=production,SHOPIFY_STORE_URL=$SHOPIFY_STORE_URL,SHOPIFY_CLIENT_ID=$SHOPIFY_CLIENT_ID,QDRANT_URL=$QDRANT_URL"
 URL=$(gcloud run services describe "$SERVICE" --region="$REGION" --format='value(status.url)')

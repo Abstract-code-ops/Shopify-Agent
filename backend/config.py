@@ -22,7 +22,6 @@ class Settings(BaseSettings):
 
     qdrant_url: str = "http://localhost:6333"
     qdrant_api_key: str | None = None
-    qdrant_collection: str = "shopify_products"
 
     rate_limit_chat: str = "20/minute"
     session_max: int = 1000

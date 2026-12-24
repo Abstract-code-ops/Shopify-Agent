@@ -309,6 +309,9 @@ export default function Chat() {
               </button>
             )}
           </form>
+          <p className="sa-credit" dir="ltr">
+            Demo store. Product data and images: Amazon Berkeley Objects (CC BY-NC 4.0). Prices and stock are made up.
+          </p>
         </main>
 
         {showInspector && <Inspector turns={turns} sessionId={sessionIdRef.current} onClose={() => setShowInspector(false)} />}

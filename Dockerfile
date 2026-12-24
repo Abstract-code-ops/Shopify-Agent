@@ -13,6 +13,9 @@ ENV UV_COMPILE_BYTECODE=1 PYTHONUNBUFFERED=1 PORT=8080
 COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev --no-cache
 COPY backend backend
+# The photo model (370 MB) goes into the image, so a cold start never downloads it.
+ENV FASTEMBED_CACHE_PATH=/app/models
+RUN .venv/bin/python -c "from backend.photos import image_model; image_model()"
 COPY --from=ui /ui/out frontend/out
 RUN useradd app
 USER app

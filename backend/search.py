@@ -70,6 +70,7 @@ async def _find(vector: list[float], conditions: list, limit: int) -> list[dict]
     result = await qdrant.query_points(
         COLLECTION,
         query=vector,
+        using="text",
         query_filter=models.Filter(must=conditions) if conditions else None,
         limit=limit * 2,  # spare results, because sold-out ones are dropped below
     )

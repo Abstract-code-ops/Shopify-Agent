@@ -30,12 +30,13 @@ query ($cursor: String, $size: Int!) {
 
 async def main() -> None:
     await ensure_collection()
-    cursor, seen, embedded = None, 0, 0
+    cursor, seen, embedded, no_photo = None, 0, 0, 0
     while True:
         page = (await graphql(PRODUCTS_QUERY, cursor=cursor, size=PAGE_SIZE))["products"]
         count = await index_products(page["nodes"])
         seen, embedded = seen + len(page["nodes"]), embedded + count
-        print(f"{seen} products checked, {embedded} texts embedded")
+        no_photo += sum(p["featuredMedia"] is None for p in page["nodes"])
+        print(f"{seen} products checked, {embedded} embedded, {no_photo} without a photo")
         if not page["pageInfo"]["hasNextPage"]:
             return
         cursor = page["pageInfo"]["endCursor"]
