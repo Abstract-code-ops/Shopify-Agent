@@ -16,9 +16,10 @@ Outputs (in ./data/abo):
   selected_summary.txt   counts per type and duplicates removed
 
 Duplicates: ABO often lists the same item several times (other countries,
-other sizes or metals) with the same photos. A product is skipped when its
-brand + title was already taken, or when any of its photos is already used by
-a chosen product — the second rule matters most for the photo-search evals.
+sizes or metals). A product is skipped when its brand + title or its main photo
+is already taken. Photos used by more than one listing (gift boxes, size
+charts, twin listings) are dropped from every product's photo list, so a photo
+search can't "win" by matching a shared picture.
 
 Licence: ABO is CC BY-NC 4.0 — non-commercial use, attribution required.
 """
@@ -150,15 +151,22 @@ def cmd_select(args) -> None:
         pt = product_type(rec)
         if pt in pools and usable(rec, image_paths):
             pools[pt].append(rec)
+    uses = Counter(i for t in types for rec in pools[t] for i in set(image_ids(rec, image_paths)))
+    shared = {i for i, n in uses.items() if n > 1}
+
+    def own_images(rec: dict) -> list[str]:
+        main, *rest = image_ids(rec, image_paths)
+        return [main] + [i for i in rest if i not in shared]
+
     for t in types:
         rng.shuffle(pools[t])
-        pools[t].sort(key=lambda r: len(image_ids(r, image_paths)) < 2)
+        pools[t].sort(key=lambda r: len(own_images(r)) < 2)
 
     # Even split; a type that runs short leaves its quota to the others.
     quota = {t: args.total // len(types) for t in types}
     quota[types[0]] += args.total - sum(quota.values())
     chosen = {t: [] for t in types}
-    seen_titles, seen_images, taken, dupes = set(), set(), set(), Counter()
+    seen_titles, seen_mains, taken, dupes = set(), set(), set(), {t: set() for t in types}
 
     def take(t: str, want: int) -> None:
         for rec in pools[t]:
@@ -167,12 +175,12 @@ def cmd_select(args) -> None:
             if id(rec) in taken:
                 continue
             key = re.sub(r"\W+", " ", f"{first(rec.get('brand'))} {first(rec.get('item_name'))}").lower().strip()
-            imgs = image_ids(rec, image_paths)
-            if key in seen_titles or seen_images.intersection(imgs):
-                dupes[t] += 1
+            main = rec["main_image_id"]
+            if key in seen_titles or main in seen_mains:
+                dupes[t].add(id(rec))
                 continue
             seen_titles.add(key)
-            seen_images.update(imgs)
+            seen_mains.add(main)
             taken.add(id(rec))
             chosen[t].append(rec)
 
@@ -187,7 +195,7 @@ def cmd_select(args) -> None:
     with open(out, "w", encoding="utf-8") as f:
         for t in types:
             for rec in chosen[t]:
-                imgs = [image_paths[i] for i in image_ids(rec, image_paths)]
+                imgs = [image_paths[i] for i in own_images(rec)]
                 f.write(json.dumps({
                     "abo_id": rec.get("item_id"),
                     "product_type": t,
@@ -205,9 +213,10 @@ def cmd_select(args) -> None:
     total = sum(len(v) for v in chosen.values())
     lines = [f"Selected {total:,} products (seed {args.seed})"]
     for t in types:
-        multi = sum(len(image_ids(r, image_paths)) > 1 for r in chosen[t])
+        multi = sum(len(own_images(r)) > 1 for r in chosen[t])
         lines.append(f"  {t:<12} {len(chosen[t]):>5,} chosen of {len(pools[t]):,} usable "
-                     f"— {multi:,} with 2+ images, {dupes[t]:,} duplicates skipped")
+                     f"— {multi:,} with 2+ own photos, {len(dupes[t]):,} duplicates skipped")
+    lines.append(f"  {len(shared):,} photos shared by 2+ listings were left out")
     if total < args.total:
         lines.append(f"  ⚠ only {total:,} found — lower --total or add a type")
     summary = "\n".join(lines)
