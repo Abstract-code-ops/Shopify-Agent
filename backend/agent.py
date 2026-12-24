@@ -57,7 +57,7 @@ async def search_products(
                     "price": p["price"],
                     "stock": p["inventory_quantity"],
                     "options_in_stock": p["options"],
-                    "description": p["description"][:200],
+                    "description": p["description"],
                 }
                 for p in products
             ],

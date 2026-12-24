@@ -12,7 +12,9 @@ import argparse
 import asyncio
 import json
 import random
+import re
 from base64 import b64encode
+from collections import Counter
 from html import escape
 from io import BytesIO
 from pathlib import Path
@@ -38,12 +40,32 @@ PARALLEL = 4
 LITE = settings.chat_model.removeprefix("google:")
 PHOTOS = 3
 # (model, photos per product)
-COMPARE = [(LITE, 1), (LITE, 3), ("gemini-3.8-flash", 3)]
+COMPARE = [(LITE, 1), ("gemini-3.8-flash", 1), ("gemini-3.8-flash", 3)]
+
+# Each product is written on its own, so nothing stops 3,000 texts from starting alike.
+# Every product therefore gets one of these ways in.
+OPENINGS = [
+    "Open on one small detail someone would only notice up close, then step back.",
+    "Open in the middle of a moment when it is being worn. Be specific about place and hour.",
+    "Open with its outline or shape, and what that shape reminds you of.",
+    "Open with color and light: how it catches, holds or swallows it.",
+    "Open with the person who would pick this one over the others, without saying 'for those who'.",
+    "Open with a contrast you can see in it: heavy and light, plain and loud, old and new.",
+    "Open with how it would feel or move when worn: weight, swing, step, sound.",
+    "Open with a very short sentence of two to five words. Let the next one explain it.",
+    "Open with what the rest of the outfit is, and what this changes about it.",
+    "Open with the mood of the photo, as if describing the first frame of a film.",
+]
 
 
 class Description(BaseModel):
-    title: str = Field(description="5 to 10 words: brand, what it is, what sets it apart")
-    description: str = Field(description="2 to 4 sentences, 40 to 80 words")
+    # The order matters: the model fills these in one after the other, so it looks and
+    # thinks before it writes.
+    look: str = Field(description="First, from the photos alone: what is there, in plain words")
+    conveys: str = Field(description="The feeling or character it gives, and which detail does it")
+    facts: str = Field(description="Then, from the seller's text alone: facts worth telling")
+    description: str = Field(description="Now the product text, 50 to 90 words")
+    title: str = Field(description="5 to 10 plain words: brand, what it is, what sets it apart")
     brand: str = Field(description="In Latin letters; empty if not given")
     product_type: Literal[
         "Necklace", "Bracelet", "Anklet",
@@ -63,21 +85,33 @@ class Description(BaseModel):
 
 agent = Agent(
     output_type=NativeOutput(Description),
-    model_settings={"thinking": False, "temperature": 0.2},
+    model_settings={"thinking": False, "temperature": 1.0},
     instructions="""\
-You write product pages for an online store, in plain English. You get photos of one product and
-the seller's text, which may be messy, in another language, or Japanese spelled in Latin letters.
+You write product texts for an online store: short pieces someone enjoys reading, each with its own
+voice. You get photos of one product, the seller's text (which may be messy, in another language,
+or Japanese spelled in Latin letters) and a way to open.
 
-Take from the photos what can be seen: shape, color, pattern, closure, heel, sole, motif, and how
-it would be worn. When there are several photos they show the same product: use what the extra
-angles add.
+Work in this order. Look at the photos. Decide what the product conveys and which visible detail
+does it. Only then read the seller's text for facts. Then write, building everything around that
+one idea rather than listing features.
 
-Take only from the seller's text what a photo cannot prove: material, gold purity, plating,
-gemstones, size and waterproofing. If the text doesn't say, leave it out and answer "Not stated".
-When text and photo disagree on color, trust the photo.
+How to write
+- Follow the given opening. Never open with the brand, the product's name, "This" or "These".
+- Prefer one exact image to three adjectives. Vary sentence length. Leave the reader with a
+  picture, not a summary.
+- Somewhere in the text, say plainly what it is and its color, so it can be found by search.
+- Weave facts into sentences. No lists, and no closing line that sells.
+- These words are worn out, don't use them: elevate, effortless, timeless, versatile, sleek,
+  stunning, perfect, must-have, statement, sophisticated, elegant, "adds a touch of",
+  "whether you're", "from day to night", "any outfit", "every step".
 
-Write what helps someone choose or search. No sizes, model codes, prices, care advice, or praise
-such as "stunning" or "must-have".
+What must stay true
+- You may imagine a scene around the product. You may not invent anything about the product
+  itself: no history, maker's story, handwork, comfort or quality claims.
+- Material, gold purity, plating, gemstones and waterproofing come only from the seller's text. If
+  it doesn't say, leave them out and answer "Not stated".
+- When text and photo disagree on color, trust the photo.
+- No sizes, model codes, prices or care advice.
 
 Color of jewelry: "Yellow gold", "White gold" and "Rose gold" only when the text says gold or gold
 plated. Otherwise use Silver or Gold for how it looks.
@@ -120,7 +154,9 @@ async def describe(abo: dict, photos: list[bytes], model: Model) -> tuple[Descri
     text = {f: abo[f] for f in fields if abo[f]}
     detail = {"media_resolution": {"level": "MEDIA_RESOLUTION_MEDIUM"}}
     images = [BinaryContent(p, media_type="image/jpeg", vendor_metadata=detail) for p in photos]
-    prompt = [json.dumps(text, ensure_ascii=False), *images]
+    opening = random.Random(abo["abo_id"]).choice(OPENINGS)
+    seller = f"Seller's text: {json.dumps(text, ensure_ascii=False)}"
+    prompt = ["Photos:", *images, seller, f"Way to open: {opening}"]
     while True:
         try:
             result = await agent.run(prompt, model=model)
@@ -190,6 +226,7 @@ async def compare(selected: list[dict], number: int, setups: list[tuple[str, int
     sample += pick.sample(jewelry, min(number - len(sample), len(jewelry)))
     names = [f"{model}, {n} photo{'s' if n > 1 else ''}" for model, n in setups]
     slots, costs = asyncio.Semaphore(PARALLEL), [[] for _ in setups]
+    texts: list[list[str]] = [[] for _ in setups]
 
     async def answer(abo: dict, photos: list[bytes], i: int) -> Description | str:
         model, n = setups[i]
@@ -200,6 +237,7 @@ async def compare(selected: list[dict], number: int, setups: list[tuple[str, int
                 print(f"{names[i]}: {error!r}")
                 return "No answer"
         costs[i].append(cost)
+        texts[i].append(result.description)
         print(f"{sum(map(len, costs))} of {len(sample) * len(setups)} answers")
         return result
 
@@ -226,10 +264,20 @@ async def compare(selected: list[dict], number: int, setups: list[tuple[str, int
 
     async with photo_client() as http:
         sections = await asyncio.gather(*(product(abo, i) for i, abo in enumerate(sample)))
-    for name, paid in zip(names, costs, strict=True):
+    for name, paid, written in zip(names, costs, texts, strict=True):
         each = sum(paid) / max(len(paid), 1)
         print(f"{name}: {len(paid)} answers, ${each * 3000:.2f} for 3,000 products")
+        print(f"    used in several texts: {', '.join(repeated(written)) or 'nothing'}")
     return PAGE.replace("SECTIONS", "".join(sections)).replace("NAMES", json.dumps(names))
+
+
+def repeated(texts: list[str]) -> list[str]:
+    """Three-word phrases found in three texts or more: a sign that they sound alike."""
+    counts = Counter()
+    for text in texts:
+        words = re.findall(r"[a-z']+", text.lower())
+        counts.update({" ".join(words[i : i + 3]) for i in range(len(words) - 2)})
+    return [f'"{phrase}" {n}x' for phrase, n in counts.most_common(8) if n >= 3]
 
 
 def card(answer: Description | str, row: int, setup: int) -> str:
@@ -251,7 +299,7 @@ section{border-top:1px solid #ccc;padding:1rem 0}.photos img{height:190px;margin
 .card:has(:checked){outline:3px solid #2457c5}small,summary{color:#666}
 button{font:inherit;padding:.6rem 1.2rem}pre{font-size:1rem}</style>
 <h1>Which description is best?</h1>
-<p>Check it against the photos: is it correct, and would it help you choose? Pick one per product.
+<p>Which one would you enjoy reading, and is everything in it true? Pick one per product.
 The order is shuffled, and the names appear when you press the button at the end.</p>
 SECTIONS<button>Show result</button><pre></pre><script>
 const names = NAMES;

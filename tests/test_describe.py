@@ -11,6 +11,9 @@ from pydantic_ai.models.function import FunctionModel
 from pipelines import describe
 
 ANSWER = {
+    "look": "A black loafer.",
+    "conveys": "Calm.",
+    "facts": "None.",
     "title": "Symbol Black Loafer",
     "description": "A slip-on loafer.",
     "brand": "Symbol",
@@ -103,6 +106,11 @@ async def test_waits_out_the_minute_limit_but_stops_at_the_daily_one(model, monk
     model.errors = [{"quotaId": "GenerateRequestsPerDayPerProject"}]
     await describe.run([abo("B")], None, "m", 1)
     assert "B" not in describe.saved() and "daily limit" in capsys.readouterr().out
+
+
+def test_repeated_phrases_are_reported():
+    texts = ["Made for the long walk home.", "It's for the long run.", "For the long haul."]
+    assert describe.repeated(texts) == ['"for the long" 3x']
 
 
 async def test_compare_page_hides_which_setup_wrote_what(model):

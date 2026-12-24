@@ -16,7 +16,7 @@ uv run python -m pipelines.describe --compare
 cloudshell download data/abo/compare.html
 ```
 
-The page shows 20 products, each described by three setups in shuffled order. Pick the best for
+The page shows 20 products, each described by three setups in shuffled order. The terminal also lists phrases that keep coming back. Pick the best for
 each product and press **Show result**. Then write the texts with the winner:
 
 ```bash
