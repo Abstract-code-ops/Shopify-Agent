@@ -38,23 +38,24 @@ DESCRIBED = DATA / "described.jsonl"
 PARALLEL = 4
 
 LITE = settings.chat_model.removeprefix("google:")
-PHOTOS = 3
+PHOTOS = 1  # three photos did no better than one in two blind votes
+SHOWN = 3  # photos on the comparison page
 # (model, photos per product)
-COMPARE = [(LITE, 1), ("gemini-3.8-flash", 1), ("gemini-3.8-flash", 3)]
+COMPARE = [(LITE, 1), ("gemini-3.8-flash", 1)]
 
 # Each product is written on its own, so nothing stops 3,000 texts from starting alike.
-# Every product therefore gets one of these ways in.
+# Every product therefore starts from a different kind of feature.
 OPENINGS = [
-    "Open on one small detail someone would only notice up close, then step back.",
-    "Open in the middle of a moment when it is being worn. Be specific about place and hour.",
-    "Open with its outline or shape, and what that shape reminds you of.",
-    "Open with color and light: how it catches, holds or swallows it.",
-    "Open with the person who would pick this one over the others, without saying 'for those who'.",
-    "Open with a contrast you can see in it: heavy and light, plain and loud, old and new.",
-    "Open with how it would feel or move when worn: weight, swing, step, sound.",
-    "Open with a very short sentence of two to five words. Let the next one explain it.",
-    "Open with what the rest of the outfit is, and what this changes about it.",
-    "Open with the mood of the photo, as if describing the first frame of a film.",
+    "the smallest detail worth noticing, such as a stitch, clasp, eyelet or edge",
+    "its outline, and what that shape resembles",
+    "two parts that contrast, and how they meet",
+    "the surface: its texture, grain, weave or finish",
+    "how it is put together: the closure, straps, links or panels, and what they do",
+    "what sits lowest: the sole and heel, or the pendant and charm",
+    "the color, named exactly, and where it changes or stops",
+    "the feature that sets it apart, in a sentence of at most six words",
+    "its proportions: what is wide, narrow, thick, fine, high or low",
+    "the pattern or motif, and how it is arranged",
 ]
 
 
@@ -62,9 +63,9 @@ class Description(BaseModel):
     # The order matters: the model fills these in one after the other, so it looks and
     # thinks before it writes.
     look: str = Field(description="First, from the photos alone: what is there, in plain words")
-    conveys: str = Field(description="The feeling or character it gives, and which detail does it")
+    standout: str = Field(description="The feature to build on, and an image that explains it")
     facts: str = Field(description="Then, from the seller's text alone: facts worth telling")
-    description: str = Field(description="Now the product text, 50 to 90 words")
+    description: str = Field(description="Now the product text, 45 to 75 words")
     title: str = Field(description="5 to 10 plain words: brand, what it is, what sets it apart")
     brand: str = Field(description="In Latin letters; empty if not given")
     product_type: Literal[
@@ -87,27 +88,38 @@ agent = Agent(
     output_type=NativeOutput(Description),
     model_settings={"thinking": False, "temperature": 1.0},
     instructions="""\
-You write product texts for an online store: short pieces someone enjoys reading, each with its own
-voice. You get photos of one product, the seller's text (which may be messy, in another language,
-or Japanese spelled in Latin letters) and a way to open.
+You write product texts for an online store. The voice is a professional copywriter's: precise about
+the product, with enough imagination that each feature is a pleasure to read about. You get photos
+of one product, the seller's text (which may be messy, in another language, or Japanese spelled in
+Latin letters) and a feature to start from.
 
-Work in this order. Look at the photos. Decide what the product conveys and which visible detail
-does it. Only then read the seller's text for facts. Then write, building everything around that
-one idea rather than listing features.
+Work in this order. Look at the photos. Choose the feature that stands out and an image that makes
+it clear. Only then read the seller's text for facts. Then write.
 
 How to write
-- Follow the given opening. Never open with the brand, the product's name, "This" or "These".
-- Prefer one exact image to three adjectives. Vary sentence length. Leave the reader with a
-  picture, not a summary.
-- Somewhere in the text, say plainly what it is and its color, so it can be found by search.
-- Weave facts into sentences. No lists, and no closing line that sells.
-- These words are worn out, don't use them: elevate, effortless, timeless, versatile, sleek,
-  stunning, perfect, must-have, statement, sophisticated, elegant, "adds a touch of",
-  "whether you're", "from day to night", "any outfit", "every step".
+- Imagination explains features. Compare a part to something, or say what it does to the look of
+  the whole. The product or one of its parts is the subject of nearly every sentence.
+- No scenes. No weather, season, time of day, street, room, journey or imagined person, and no
+  "you" doing something. Start with the given feature, not with a mood.
+- One or two images in the whole text. Say the rest exactly and simply.
+- By the second sentence it is clear what the product is and what color it has.
+- Don't open with the brand, the product's name, "This" or "These". Weave facts into sentences.
+  End on a feature, not on a wish, an outfit or a promise.
+- Worn out, don't use: elevate, effortless, timeless, versatile, sleek, stunning, perfect,
+  must-have, statement, sophisticated, elegant, silhouette, stride, denim, echo, "catches the
+  light", "adds a touch of", "whether you're", "from day to night".
+
+The right amount, for a satchel
+- Too dry: "Brown leather satchel with two brass buckles and a front pocket."
+- Too much story: "Rain taps the window of the last tram as you reach for your satchel."
+- Right: "Two brass buckles hold the flap down like a pair of paperweights. It drops almost to the
+  base of this brown leather satchel, so the front reads as one unbroken sheet, and the pocket
+  underneath shows only as a faint ridge."
+Match that balance, not its words.
 
 What must stay true
-- You may imagine a scene around the product. You may not invent anything about the product
-  itself: no history, maker's story, handwork, comfort or quality claims.
+- An image may compare, never claim. Don't invent history, handwork, comfort, sturdiness or
+  quality.
 - Material, gold purity, plating, gemstones and waterproofing come only from the seller's text. If
   it doesn't say, leave them out and answer "Not stated".
 - When text and photo disagree on color, trust the photo.
@@ -156,7 +168,7 @@ async def describe(abo: dict, photos: list[bytes], model: Model) -> tuple[Descri
     images = [BinaryContent(p, media_type="image/jpeg", vendor_metadata=detail) for p in photos]
     opening = random.Random(abo["abo_id"]).choice(OPENINGS)
     seller = f"Seller's text: {json.dumps(text, ensure_ascii=False)}"
-    prompt = ["Photos:", *images, seller, f"Way to open: {opening}"]
+    prompt = ["Photos:", *images, seller, f"Start from: {opening}"]
     while True:
         try:
             result = await agent.run(prompt, model=model)
@@ -219,9 +231,8 @@ async def run(selected: list[dict], limit: int | None, model: str, photos: int) 
 async def compare(selected: list[dict], number: int, setups: list[tuple[str, int]]) -> str:
     """A page with every setup's answer for the same products, names hidden until the end."""
     pick = random.Random(7)
-    several = [abo for abo in selected if len(abo["images"]) > 1]
-    shoes = [abo for abo in several if abo["product_type"] == "SHOES"]
-    jewelry = [abo for abo in several if abo["product_type"] != "SHOES"]
+    shoes = [abo for abo in selected if abo["product_type"] == "SHOES"]
+    jewelry = [abo for abo in selected if abo["product_type"] != "SHOES"]
     sample = pick.sample(shoes, min(number // 2, len(shoes)))
     sample += pick.sample(jewelry, min(number - len(sample), len(jewelry)))
     names = [f"{model}, {n} photo{'s' if n > 1 else ''}" for model, n in setups]
@@ -243,7 +254,7 @@ async def compare(selected: list[dict], number: int, setups: list[tuple[str, int
 
     async def product(abo: dict, row: int) -> str:
         try:
-            photos = await asyncio.gather(*(fetch_photo(http, u) for u in abo["images"][:PHOTOS]))
+            photos = await asyncio.gather(*(fetch_photo(http, u) for u in abo["images"][:SHOWN]))
         except Exception as error:
             print(f"{abo['abo_id']}: {error!r}")
             return ""
@@ -299,7 +310,8 @@ section{border-top:1px solid #ccc;padding:1rem 0}.photos img{height:190px;margin
 .card:has(:checked){outline:3px solid #2457c5}small,summary{color:#666}
 button{font:inherit;padding:.6rem 1.2rem}pre{font-size:1rem}</style>
 <h1>Which description is best?</h1>
-<p>Which one would you enjoy reading, and is everything in it true? Pick one per product.
+<p>Which one makes the features interesting without telling a story, and is everything in it
+true? Pick one per product.
 The order is shuffled, and the names appear when you press the button at the end.</p>
 SECTIONS<button>Show result</button><pre></pre><script>
 const names = NAMES;

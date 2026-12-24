@@ -12,7 +12,7 @@ from pipelines import describe
 
 ANSWER = {
     "look": "A black loafer.",
-    "conveys": "Calm.",
+    "standout": "The strap.",
     "facts": "None.",
     "title": "Symbol Black Loafer",
     "description": "A slip-on loafer.",
