@@ -263,7 +263,9 @@ async def run(selected: list[dict], limit: int | None) -> None:
     async with photo_client() as http:
         await asyncio.gather(*(one(abo) for abo in todo))
     texts = [row["description"] for row in saved().values()]
-    print(f"{count} written. All texts so far: {len(texts)}, ${spent:.2f} at paid prices. {stop}")
+    total = spent / max(len(texts), 1) * len(selected)
+    print(f"{count} written, {len(texts)} in total. {stop}")
+    print(f"Cost so far ${spent:.3f}, at this rate ${total:.2f} for all {len(selected)}")
     print(f"Still with a worn-out word or opening: {sum(bool(faults(t)) for t in texts)}")
     print(f"Phrases used most: {', '.join(repeated(texts)) or 'none in three texts or more'}")
 
