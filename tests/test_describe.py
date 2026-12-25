@@ -86,6 +86,13 @@ async def test_answers_are_saved_and_not_bought_twice(model):
     assert len(describe.saved()) == 3 and model.asked == 3
 
 
+def test_a_product_listed_twice_counts_once(monkeypatch, tmp_path):
+    file = tmp_path / "selected.jsonl"
+    file.write_text("".join(json.dumps(abo(x)) + "\n" for x in "ABA"))
+    monkeypatch.setattr(describe, "SELECTED", file)
+    assert [p["abo_id"] for p in describe.selected()] == ["A", "B"]
+
+
 async def test_a_lost_connection_is_tried_again(model):
     model.offline = 4
     await describe.run([abo("A")], None)

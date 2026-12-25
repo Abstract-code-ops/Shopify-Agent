@@ -224,11 +224,18 @@ async def describe(abo: dict, photo: bytes) -> tuple[Description, float]:
     return result, cost
 
 
+def rows(path: Path) -> dict[str, dict]:
+    """A file's lines by product. Amazon lists some products in several countries under one id."""
+    lines = path.read_text().splitlines() if path.exists() else []
+    return {row["abo_id"]: row for row in map(json.loads, lines)}
+
+
+def selected() -> list[dict]:
+    return list(rows(SELECTED).values())
+
+
 def saved() -> dict[str, dict]:
-    if not DESCRIBED.exists():
-        return {}
-    rows = [json.loads(line) for line in DESCRIBED.read_text().splitlines()]
-    return {row["abo_id"]: row for row in rows}
+    return rows(DESCRIBED)
 
 
 async def run(selected: list[dict], limit: int | None) -> None:
@@ -285,5 +292,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int)
     args = parser.parse_args()
-    abo_products = [json.loads(line) for line in SELECTED.read_text().splitlines()]
-    asyncio.run(run(abo_products, args.limit))
+    asyncio.run(run(selected(), args.limit))

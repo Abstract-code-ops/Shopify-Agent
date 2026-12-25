@@ -10,13 +10,12 @@ ABO has no prices or stock: both are made up here, the same way every time.
 
 import argparse
 import asyncio
-import json
 import random
 from collections import Counter
 from html import escape
 
 from backend.shopify import ShopifyError, graphql
-from pipelines.describe import SELECTED, saved
+from pipelines.describe import saved, selected
 
 MAX_PHOTOS = 4
 PARALLEL = 4
@@ -119,8 +118,10 @@ async def load(described: list[tuple[dict, dict]], limit: int | None) -> None:
     location_id = locations["locations"]["nodes"][0]["id"]
     done = await existing_handles()
     products = [build_product(abo, text, location_id) for abo, text in described]
-    todo = [p for p in products if p["handle"] not in done][:limit]
-    print(f"{len(products)} described, creating {len(todo)}")
+    missing = [p for p in products if p["handle"] not in done]
+    todo = missing[:limit]
+    loaded = len(products) - len(missing)
+    print(f"{len(products)} described, {loaded} already in the store, creating {len(todo)}")
 
     slots = asyncio.Semaphore(PARALLEL)
     results = Counter()
@@ -172,8 +173,7 @@ if __name__ == "__main__":
     parser.add_argument("--limit", type=int)
     args = parser.parse_args()
     texts = saved()
-    abo_products = [json.loads(line) for line in SELECTED.read_text().splitlines()]
-    pairs = [(abo, texts[abo["abo_id"]]) for abo in abo_products if abo["abo_id"] in texts]
+    pairs = [(abo, texts[abo["abo_id"]]) for abo in selected() if abo["abo_id"] in texts]
     if args.preview:
         preview(pairs)
     else:
