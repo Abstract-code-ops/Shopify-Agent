@@ -34,6 +34,8 @@ CATEGORIES = {  # Shopify's own, github.com/Shopify/product-taxonomy
     "Sneakers": "aa-8-8",
     "Flats": "aa-8-9",
     "Heels": "aa-8-10",
+    "Loafers": "aa-8",  # Shopify has no category of their own for these two
+    "Dress shoes": "aa-8",
 }
 
 

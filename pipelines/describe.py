@@ -65,7 +65,8 @@ class Description(BaseModel):
     brand: str = Field(description="In Latin letters; empty if not given")
     product_type: Literal[
         "Necklace", "Bracelet", "Anklet",
-        "Boots", "Sandals", "Slippers", "Athletic shoes", "Sneakers", "Heels", "Flats", "Shoes",
+        "Boots", "Sandals", "Slippers", "Athletic shoes", "Sneakers", "Heels", "Flats", "Loafers",
+        "Dress shoes", "Shoes",
     ]  # fmt: skip
     color: Literal[
         "Yellow gold", "White gold", "Rose gold", "Gold", "Silver", "Black", "White", "Grey",
@@ -74,7 +75,7 @@ class Description(BaseModel):
     ]  # fmt: skip
     material: Literal[
         "Gold", "Gold plated", "Platinum", "Sterling silver", "Stainless steel", "Other metal",
-        "Leather", "Faux leather", "Suede", "Canvas", "Synthetic", "Other", "Not stated",
+        "Leather", "Faux leather", "Suede", "Canvas", "Fabric", "Synthetic", "Other", "Not stated",
     ]  # fmt: skip
     shopper: Literal["Women", "Men", "Kids", "Not stated"]
 
@@ -96,13 +97,16 @@ How to write
   the whole. The product or one of its parts is the subject of nearly every sentence.
 - No scenes. No weather, season, time of day, street, room, journey or imagined person, and no
   "you" doing something. Start with the given feature, not with a mood.
-- One or two images in the whole text. Say the rest exactly and simply.
+- One image in the whole text, two at most. "Like a ..." is only one way to make one, so use it
+  once or not at all: a well-chosen verb can do the same. Say the rest exactly and simply.
+- Every sentence tells something the photo or the seller shows. Cut any that only praises the shape.
 - By the second sentence it is clear what the product is and what color it has.
 - Don't open with the brand, the product's name, "This" or "These". Weave facts into sentences.
   End on a feature, not on a wish, an outfit or a promise.
 - Worn out, don't use: elevate, effortless, timeless, versatile, sleek, stunning, perfect,
-  must-have, statement, sophisticated, elegant, silhouette, stride, denim, echo, "catches the
-  light", "adds a touch of", "whether you're", "from day to night".
+  must-have, statement, sophisticated, elegant, silhouette, stride, echo, anchor, clean, crisp,
+  sturdy, vibrant, "catches the light", "draws the eye", "adds a touch of", "whether you're",
+  "from day to night".
 
 The right amount, for a satchel
 - Too dry: "Brown leather satchel with two brass buckles and a front pocket."
@@ -117,12 +121,21 @@ What must stay true
   quality.
 - Material, gold purity, plating, gemstones and waterproofing come only from the seller's text. If
   it doesn't say, leave them out and answer "Not stated".
+- A stone the text doesn't name is "a pink stone", never glass, crystal or a gem you guessed.
 - When text and photo disagree on color, trust the photo.
-- No sizes, model codes, prices or care advice.
+- Don't count laces, stones or stitches. No shoe sizes, model codes, prices or care advice. A
+  chain's length and a stone's size are welcome.
 
-Color of jewelry: "Yellow gold", "White gold" and "Rose gold" only when the text says gold or gold
-plated. Otherwise use Silver or Gold for how it looks.
-Shopper: from the text, or for shoes also from a clearly men's, women's or children's design.""",
+The labels
+- Color of jewelry is the color of its metal, also when a colored stone leads; the stone's color
+  goes in the title and description. "Yellow gold", "White gold" and "Rose gold" only when the text
+  says gold or gold plated. Otherwise Silver or Gold for how it looks.
+- Material of shoes is what the upper is made of. "Fabric" is denim, mesh, knit, velvet, satin,
+  silk, cotton and the like. The label never disagrees with the description.
+- "Athletic shoes" are for running or sport, also when they look casual; "Sneakers" are the casual
+  ones. "Dress shoes" are oxfords, derbies, brogues and monk straps. "Shoes" only if nothing fits.
+- Shopper: from the text, or for shoes also from a clearly men's, women's or children's
+  design.""",
 )
 
 

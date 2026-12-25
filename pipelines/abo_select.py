@@ -245,7 +245,7 @@ def build_record(pt: str, group: list[dict], photos: list[str], image_paths: dic
         "description": description(lead),
         "category": nodes[0] if nodes else "",
         "color": first(lead.get("color")),
-        "material": first(lead.get("material")),
+        "material": first(lead.get("material")) or first(lead.get("fabric_type")),
         "sizes": [
             {"size": label, "abo_id": abo_id}
             for label, (_, abo_id) in sorted(sizes.items(), key=lambda s: s[1][0])

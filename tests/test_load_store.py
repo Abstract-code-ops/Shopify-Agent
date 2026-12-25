@@ -109,6 +109,12 @@ def test_other_languages_are_kept_when_there_is_no_english():
     assert abo_select.description(listing(1, "x", bullet_point=[japanese, english])) == ["Platinum"]
 
 
+def test_material_is_also_read_from_the_fabric_field():
+    velvet = listing(1, "The Fix Loafer", fabric_type=[{"language_tag": "en_US", "value": "Velvet"}])
+    record = abo_select.build_record("SHOES", [velvet], ["photo1"], {"photo1": "a.jpg"})
+    assert record["material"] == "Velvet"
+
+
 def test_prices_are_the_same_every_time():
     first, second = (load_store.build_product(abo(), text(), "loc") for _ in range(2))
     assert first == second
