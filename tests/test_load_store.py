@@ -41,6 +41,21 @@ def test_what_is_not_known_is_left_out():
     assert [o["name"] for o in built["productOptions"]] == ["Color"] and built["tags"] == []
 
 
+@pytest.mark.parametrize(
+    "title, shoe, wrong",
+    [
+        ("Gold Plated Hoop Earrings", False, True),
+        ("Sterling Silver Band Ring", False, True),
+        ("Silver Necklace and Earrings Set", False, False),
+        ("Open Ring Pendant", False, False),
+        ("Sterling Silver Earthy Bead Strand", False, False),
+        ("Flavia Toe Ring Sandals", True, False),
+    ],
+)
+def test_earrings_and_rings_are_left_out(title, shoe, wrong):
+    assert load_store.misfiled(abo(shoe=shoe), text(title=title)) == wrong
+
+
 def test_every_type_has_a_shopify_category():
     types = get_args(describe.Description.model_fields["product_type"].annotation)
     assert set(types) == set(load_store.CATEGORIES)
@@ -121,9 +136,9 @@ def test_prices_are_the_same_every_time():
 
 
 async def test_second_run_only_creates_what_is_missing(store, capsys):
-    described = [(abo("A"), text()), (abo("B"), text(title="A bad one")), (abo("C"), text())]
-    await load_store.load(described, limit=1)
-    assert [p["handle"] for p in store.created] == ["abo-a"]
-    await load_store.load(described, limit=None)
-    assert [p["handle"] for p in store.created] == ["abo-a", "abo-c"]
+    good, bad = [(abo("A"), text()), (abo("C"), text())], (abo("B"), text(title="A bad one"))
+    await load_store.load(good, limit=1)
+    assert len(store.created) == 1
+    await load_store.load([*good, bad], limit=None)
+    assert sorted(p["handle"] for p in store.created) == ["abo-a", "abo-c"]
     assert "abo-b: [{'message': 'bad title'}]" in capsys.readouterr().out

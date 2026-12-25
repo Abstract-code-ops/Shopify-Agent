@@ -11,6 +11,7 @@ ABO has no prices or stock: both are made up here, the same way every time.
 import argparse
 import asyncio
 import random
+import re
 from collections import Counter
 from html import escape
 
@@ -37,11 +38,22 @@ CATEGORIES = {  # Shopify's own, github.com/Shopify/product-taxonomy
     "Dress shoes": "aa-8",
 }
 
+# ABO files some earrings and rings under necklaces and bracelets.
+RIGHT = re.compile(r"\b(necklace|pendant|chain|choker|bracelet|bangle|anklet)s?\b", re.IGNORECASE)
+WRONG = re.compile(r"\b(earring|ring|stud|brooch|cufflink)s?\b", re.IGNORECASE)
+
+
+def misfiled(abo: dict, text: dict) -> bool:
+    title = text["title"]
+    return abo["product_type"] != "SHOES" and bool(WRONG.search(title)) and not RIGHT.search(title)
+
 
 def build_product(abo: dict, text: dict, location_id: str) -> dict:
     """`abo` is a line of selected.jsonl, `text` what describe.py wrote for it."""
     title, sizes = text["title"][:255], abo["sizes"]
     options = {k: text[k.lower()] for k in ("Color", "Material") if text[k.lower()] not in UNKNOWN}
+    if options.get("Material") == "Faux leather":  # the same shoes are "Synthetic" elsewhere
+        options["Material"] = "Synthetic"
 
     made_up = random.Random(abo["abo_id"])
     precious = text["material"] in ("Gold", "Platinum") or "diamond" in title.lower()
@@ -119,6 +131,7 @@ async def load(described: list[tuple[dict, dict]], limit: int | None) -> None:
     done = await existing_handles()
     products = [build_product(abo, text, location_id) for abo, text in described]
     missing = [p for p in products if p["handle"] not in done]
+    random.Random(1).shuffle(missing)  # so that a first few are a mix of jewelry and shoes
     todo = missing[:limit]
     loaded = len(products) - len(missing)
     print(f"{len(products)} described, {loaded} already in the store, creating {len(todo)}")
@@ -174,7 +187,11 @@ if __name__ == "__main__":
     args = parser.parse_args()
     texts = saved()
     pairs = [(abo, texts[abo["abo_id"]]) for abo in selected() if abo["abo_id"] in texts]
+    left_out = [text["title"] for abo, text in pairs if misfiled(abo, text)]
+    pairs = [(abo, text) for abo, text in pairs if not misfiled(abo, text)]
+    print(f"{len(left_out)} left out, not a necklace, bracelet or anklet")
     if args.preview:
+        print("".join(f"    {title}\n" for title in left_out))
         preview(pairs)
     else:
         asyncio.run(load(pairs, args.limit))
