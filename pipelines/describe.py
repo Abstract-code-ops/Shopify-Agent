@@ -53,6 +53,11 @@ OPENINGS = [
     "the pattern or motif, and how it is arranged",
 ]
 
+# Gemini slips these in even when told not to, so the editor below takes out the rest.
+WORN_OUT = """elevate effortless timeless versatile sleek stunning perfect must-have statement
+sophisticated elegant silhouette stride echo anchor clean crisp sturdy vibrant everyday daily catch
+skin""".split()
+
 
 class Description(BaseModel):
     # The order matters: the model fills these in one after the other, so it looks and
@@ -83,7 +88,7 @@ class Description(BaseModel):
 agent = Agent(
     output_type=NativeOutput(Description),
     model_settings={"thinking": False, "temperature": 1.0},
-    instructions="""\
+    instructions=f"""\
 You write product texts for an online store. The voice is a professional copywriter's: precise about
 the product, with enough imagination that each feature is a pleasure to read about. You get a photo
 of one product, the seller's text (which may be messy, in another language, or Japanese spelled in
@@ -97,16 +102,12 @@ How to write
   the whole. The product or one of its parts is the subject of nearly every sentence.
 - No scenes. No weather, season, time of day, street, room, journey or imagined person, and no
   "you" doing something. Start with the given feature, not with a mood.
-- One image in the whole text, two at most. "Like a ..." is only one way to make one, so use it
-  once or not at all: a well-chosen verb can do the same. Say the rest exactly and simply.
-- Every sentence tells something the photo or the seller shows. Cut any that only praises the shape.
+- Every text has one image, two at most. "Like a ..." is only one way to make one: a well-chosen
+  verb does the same. Say the rest exactly and simply, and cut what only praises the shape.
 - By the second sentence it is clear what the product is and what color it has.
 - Don't open with the brand, the product's name, "This" or "These". Weave facts into sentences.
   End on a feature, not on a wish, an outfit or a promise.
-- Worn out, don't use: elevate, effortless, timeless, versatile, sleek, stunning, perfect,
-  must-have, statement, sophisticated, elegant, silhouette, stride, echo, anchor, clean, crisp,
-  sturdy, vibrant, "catches the light", "draws the eye", "adds a touch of", "whether you're",
-  "from day to night".
+- Worn out, don't use: {", ".join(WORN_OUT)}.
 
 The right amount, for a satchel
 - Too dry: "Brown leather satchel with two brass buckles and a front pocket."
@@ -117,11 +118,12 @@ The right amount, for a satchel
 Match that balance, not its words.
 
 What must stay true
-- An image may compare, never claim. Don't invent history, handwork, comfort, sturdiness or
-  quality.
+- An image may compare, never claim. Don't invent history, handwork, fit, comfort, sturdiness,
+  quality or occasions to wear it.
 - Material, gold purity, plating, gemstones and waterproofing come only from the seller's text. If
   it doesn't say, leave them out and answer "Not stated".
-- A stone the text doesn't name is "a pink stone", never glass, crystal or a gem you guessed.
+- What the text doesn't name is described by its look: "a pink stone", never glass or a gem you
+  guessed; a "wood-colored" heel, never a wooden one.
 - When text and photo disagree on color, trust the photo.
 - Don't count laces, stones or stitches. No shoe sizes, model codes, prices or care advice. A
   chain's length and a stone's size are welcome.
@@ -131,11 +133,23 @@ The labels
   goes in the title and description. "Yellow gold", "White gold" and "Rose gold" only when the text
   says gold or gold plated. Otherwise Silver or Gold for how it looks.
 - Material of shoes is what the upper is made of. "Fabric" is denim, mesh, knit, velvet, satin,
-  silk, cotton and the like. The label never disagrees with the description.
+  silk, cotton and the like. "Suede-look" and "leather-look" are Synthetic. The label never
+  disagrees with the description.
 - "Athletic shoes" are for running or sport, also when they look casual; "Sneakers" are the casual
   ones. "Dress shoes" are oxfords, derbies, brogues and monk straps. "Shoes" only if nothing fits.
 - Shopper: from the text, or for shoes also from a clearly men's, women's or children's
   design.""",
+)
+
+# Fixing a text without the photo costs far less than writing it again.
+editor = Agent(
+    output_type=str,
+    model_settings={"thinking": False},
+    instructions="""\
+You edit product texts. Rephrase each sentence that has a word you are asked to take out, so that it
+reads naturally without it or a near synonym. To take out "This" or "These", start with a part of
+the product instead. Leave every other sentence as it is. Add no facts and lose none. Answer with
+the text only.""",
 )
 
 
@@ -168,15 +182,8 @@ class DailyLimitReached(Exception):
     pass
 
 
-async def describe(abo: dict, photo: bytes) -> tuple[Description, float]:
-    """The description and what it costs in US dollars at paid prices."""
-    fields = ("title", "brand", "color", "material", "category", "description")
-    text = {f: abo[f] for f in fields if abo[f]}
-    detail = {"media_resolution": {"level": "MEDIA_RESOLUTION_MEDIUM"}}
-    image = BinaryContent(photo, media_type="image/jpeg", vendor_metadata=detail)
-    opening = random.Random(abo["abo_id"]).choice(OPENINGS)
-    seller = f"Seller's text: {json.dumps(text, ensure_ascii=False)}"
-    prompt = ["Photo:", image, seller, f"Start from: {opening}"]
+async def ask(agent: Agent, prompt: str | list) -> tuple:
+    """The answer and what it costs in US dollars at paid prices."""
     while True:
         try:
             result = await agent.run(prompt, model=gemini_model())
@@ -191,6 +198,28 @@ async def describe(abo: dict, photo: bytes) -> tuple[Description, float]:
             await asyncio.sleep(wait)
     responses = [m for m in result.all_messages() if m.kind == "response"]
     return result.output, float(sum(r.cost().total_price for r in responses))
+
+
+def faults(text: str) -> list[str]:
+    """Worn-out words in the text, and "This" or "These" as its first word."""
+    words = "|".join(word.removesuffix("e") for word in WORN_OUT)
+    found = re.findall(rf"\b(?:{words})\w*", text, re.IGNORECASE)
+    return found + re.findall(r"^(?:This|These)\b", text)
+
+
+async def describe(abo: dict, photo: bytes) -> tuple[Description, float]:
+    fields = ("title", "brand", "model", "color", "material", "category", "description")
+    text = {f: abo[f] for f in fields if abo.get(f)}
+    detail = {"media_resolution": {"level": "MEDIA_RESOLUTION_MEDIUM"}}
+    image = BinaryContent(photo, media_type="image/jpeg", vendor_metadata=detail)
+    opening = random.Random(abo["abo_id"]).choice(OPENINGS)
+    seller = f"Seller's text: {json.dumps(text, ensure_ascii=False)}"
+    result, cost = await ask(agent, ["Photo:", image, seller, f"Start from: {opening}"])
+    if found := faults(result.description):
+        task = f"Take out: {', '.join(found)}\n\n{result.description}"
+        result.description, extra = await ask(editor, task)
+        cost += extra
+    return result, cost
 
 
 def saved() -> dict[str, dict]:
@@ -235,6 +264,7 @@ async def run(selected: list[dict], limit: int | None) -> None:
         await asyncio.gather(*(one(abo) for abo in todo))
     texts = [row["description"] for row in saved().values()]
     print(f"{count} written. All texts so far: {len(texts)}, ${spent:.2f} at paid prices. {stop}")
+    print(f"Still with a worn-out word or opening: {sum(bool(faults(t)) for t in texts)}")
     print(f"Phrases used most: {', '.join(repeated(texts)) or 'none in three texts or more'}")
 
 

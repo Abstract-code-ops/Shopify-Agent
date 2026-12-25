@@ -45,13 +45,15 @@ class FakeGemini:
         self.cost = 0.001
         self.errors: list[dict] = []
         self.offline = 0
+        self.description = ANSWER["description"]
 
     def answer(self, messages, info):
         self.asked += 1
-        assert any(isinstance(c, BinaryContent) for c in messages[-1].parts[-1].content)
         if self.errors:
             raise ModelHTTPError(429, "gemini", self.errors.pop(0))
-        return ModelResponse([TextPart(json.dumps(ANSWER))])
+        has_photo = any(isinstance(c, BinaryContent) for c in messages[-1].parts[-1].content)
+        written = json.dumps(ANSWER | {"description": self.description})
+        return ModelResponse([TextPart(written if has_photo else "A plain sole.")])
 
 
 @pytest.fixture
@@ -119,6 +121,19 @@ async def test_stops_at_the_budget_counting_earlier_runs(model, capsys):
     assert model.asked <= 1 + describe.PARALLEL and "budget" in capsys.readouterr().out
     await describe.run([abo("K")], None)
     assert "K" not in describe.saved()
+
+
+async def test_worn_out_words_are_edited_out_once(model):
+    model.description = "These loafers have a clean sole."
+    await describe.run([abo("A")], None)
+    row = describe.saved()["A"]
+    assert row["description"] == "A plain sole." and row["cost"] == 0.002 and model.asked == 2
+
+
+def test_faults():
+    assert describe.faults("A sole that anchors the shoe.") == ["anchors"]
+    assert describe.faults("These boots, cleanly cut.") == ["cleanly", "These"]
+    assert describe.faults("Brown suede meets this pale sole at the eyelets.") == []
 
 
 def test_repeated_phrases_are_reported():

@@ -242,6 +242,7 @@ def build_record(pt: str, group: list[dict], photos: list[str], image_paths: dic
         "product_type": pt,
         "title": clean(first(lead.get("item_name"))),
         "brand": clean(first(lead.get("brand"))),
+        "model": first(lead.get("model_name")),  # often says more: "Suede-Look"
         "description": description(lead),
         "category": nodes[0] if nodes else "",
         "color": first(lead.get("color")),
