@@ -122,6 +122,8 @@ What must stay true
   quality or occasions to wear it.
 - Material, gold purity, plating, gemstones and waterproofing come only from the seller's text. If
   it doesn't say, leave them out and answer "Not stated".
+- Keep the words that say a thing is not the natural or solid one: created, lab-grown, simulated,
+  artificial, faux, plated, filled, tone. A "created sapphire" is never just a sapphire.
 - What the text doesn't name is described by its look: "a pink stone", never glass or a gem you
   guessed; a "wood-colored" heel, never a wooden one.
 - When text and photo disagree on color, trust the photo.
