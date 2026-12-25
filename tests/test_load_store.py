@@ -110,7 +110,7 @@ def test_other_languages_are_kept_when_there_is_no_english():
 
 
 def test_material_is_also_read_from_the_fabric_field():
-    velvet = listing(1, "The Fix Loafer", fabric_type=[{"language_tag": "en_US", "value": "Velvet"}])
+    velvet = listing(1, "A Loafer", fabric_type=[{"language_tag": "en_US", "value": "Velvet"}])
     record = abo_select.build_record("SHOES", [velvet], ["photo1"], {"photo1": "a.jpg"})
     assert record["material"] == "Velvet"
 
