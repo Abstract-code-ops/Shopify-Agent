@@ -18,15 +18,14 @@ from io import BytesIO
 from pathlib import Path
 from typing import Literal
 
-import httpx
 from PIL import Image
 from pydantic import BaseModel, Field
 from pydantic_ai import Agent, BinaryContent, ModelHTTPError, NativeOutput
 from pydantic_ai.models import Model
 from pydantic_ai.models.google import GoogleModel
 from pydantic_ai.providers.google import GoogleProvider
-from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
 
+from backend import photos
 from backend.config import settings
 from backend.vectors import gemini
 
@@ -159,21 +158,8 @@ def gemini_model() -> Model:
     return GoogleModel(MODEL, provider=GoogleProvider(client=gemini))
 
 
-def photo_client() -> httpx.AsyncClient:
-    # A few connections at a time: Cloud Shell's name lookup fails when flooded.
-    return httpx.AsyncClient(timeout=60, limits=httpx.Limits(max_connections=6))
-
-
-@retry(
-    retry=retry_if_exception_type(httpx.TransportError),
-    wait=wait_exponential(max=20),
-    stop=stop_after_attempt(5),
-    reraise=True,
-)
-async def fetch_photo(http: httpx.AsyncClient, url: str) -> bytes:
-    response = await http.get(url)
-    response.raise_for_status()
-    image = Image.open(BytesIO(response.content)).convert("RGB")
+async def small_photo(url: str) -> bytes:
+    image = Image.open(BytesIO(await photos.fetch(url))).convert("RGB")
     image.thumbnail((768, 768))
     small = BytesIO()
     image.save(small, "JPEG", quality=85)
@@ -255,7 +241,7 @@ async def run(selected: list[dict], limit: int | None) -> None:
             if stop:
                 return
             try:
-                result, cost = await describe(abo, await fetch_photo(http, abo["images"][0]))
+                result, cost = await describe(abo, await small_photo(abo["images"][0]))
             except DailyLimitReached:
                 stop = "Gemini's daily limit is reached. Run this again tomorrow to carry on."
                 return
@@ -269,8 +255,7 @@ async def run(selected: list[dict], limit: int | None) -> None:
         if count % 50 == 0:
             print(f"{count} of {len(todo)}, ${spent:.2f} so far")
 
-    async with photo_client() as http:
-        await asyncio.gather(*(one(abo) for abo in todo))
+    await asyncio.gather(*(one(abo) for abo in todo))
     texts = [row["description"] for row in saved().values()]
     total = spent / max(len(texts), 1) * len(selected)
     print(f"{count} written, {len(texts)} in total. {stop}")

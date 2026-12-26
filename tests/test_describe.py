@@ -9,6 +9,7 @@ from pydantic_ai import BinaryContent, ModelHTTPError
 from pydantic_ai.messages import ModelResponse, TextPart
 from pydantic_ai.models.function import FunctionModel
 
+from backend import photos
 from pipelines import describe
 
 ANSWER = {
@@ -70,12 +71,12 @@ def model(monkeypatch, tmp_path):
         if fake.offline:
             fake.offline -= 1
             raise httpx.ConnectError("Temporary failure in name resolution")
-        status = 404 if "broken" in url else 200
+        status = 404 if "broken" in str(url) else 200
         request = httpx.Request("GET", url)
         return httpx.Response(status, content=picture.getvalue(), request=request)
 
     monkeypatch.setattr(httpx.AsyncClient, "get", get)
-    monkeypatch.setattr(describe.fetch_photo.retry, "wait", lambda _: 0)
+    monkeypatch.setattr(photos.fetch.retry, "wait", lambda _: 0)
     return fake
 
 

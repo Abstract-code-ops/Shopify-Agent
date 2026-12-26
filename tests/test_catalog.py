@@ -4,7 +4,7 @@ import hmac
 import json
 
 from conftest import make_product
-from httpx import ASGITransport, AsyncClient
+from httpx import ASGITransport, AsyncClient, ConnectError
 
 from backend import catalog
 from backend.main import app
@@ -77,3 +77,18 @@ async def test_webhook_with_wrong_signature_is_refused(store):
     store.add(make_product(1, "Chain", "Gold"))
     assert (await post_webhook(1, secret="wrong")).status_code == 401
     assert await stored() == {}
+
+
+async def test_ingest_survives_a_lost_connection(store, monkeypatch):
+    working, failures = catalog.embed, [ConnectError("Temporary failure in name resolution")]
+
+    async def flaky(texts):
+        if failures:
+            raise failures.pop()
+        return await working(texts)
+
+    monkeypatch.setattr(catalog, "embed", flaky)
+    monkeypatch.setattr(ingest.index_page.retry, "wait", lambda _: 0)
+    store.add(make_product(1, "Chain", "Gold"))
+    await ingest.main()
+    assert len(await stored()) == 1

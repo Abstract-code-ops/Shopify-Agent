@@ -8,6 +8,10 @@ already stored and unchanged are skipped.
 
 import asyncio
 
+from httpx import TransportError
+from qdrant_client.http.exceptions import ResponseHandlingException
+from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
+
 from backend.catalog import PRODUCT_FIELDS, index_products
 from backend.shopify import graphql
 from backend.vectors import ensure_collection
@@ -27,12 +31,21 @@ query ($cursor: String, $size: Int!) {
 )
 
 
+# Repeating a page is safe: what is already stored is skipped.
+index_page = retry(
+    retry=retry_if_exception_type((TransportError, ResponseHandlingException)),
+    wait=wait_exponential(max=30),
+    stop=stop_after_attempt(6),
+    reraise=True,
+)(index_products)
+
+
 async def main() -> None:
     await ensure_collection()
     cursor, seen, embedded, no_photo = None, 0, 0, 0
     while True:
         page = (await graphql(PRODUCTS_QUERY, cursor=cursor, size=PAGE_SIZE))["products"]
-        count = await index_products(page["nodes"])
+        count = await index_page(page["nodes"])
         seen, embedded = seen + len(page["nodes"]), embedded + count
         no_photo += sum(p["featuredMedia"] is None for p in page["nodes"])
         print(f"{seen} products checked, {embedded} embedded, {no_photo} without a photo")
