@@ -15,6 +15,8 @@ import re
 from collections import Counter
 from html import escape
 
+import httpx
+
 from backend.shopify import ShopifyError, graphql
 from pipelines.describe import saved, selected
 
@@ -144,8 +146,8 @@ async def load(described: list[tuple[dict, dict]], limit: int | None) -> None:
             try:
                 result = await graphql(CREATE, handle=product["handle"], input=product)
                 errors = result["productSet"]["userErrors"]
-            except ShopifyError as error:
-                errors = error
+            except (ShopifyError, httpx.TransportError) as error:  # one must not stop the rest
+                errors = repr(error)
         results["failed" if errors else "created"] += 1
         if errors:
             print(f"{product['handle']}: {errors}")

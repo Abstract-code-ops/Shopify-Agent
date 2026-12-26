@@ -49,8 +49,8 @@ uv run python -m pipelines.ingest
 ```
 
 - Products `without a photo`: Shopify was still fetching them. Run it again later.
-- Stopped by `429 RESOURCE_EXHAUSTED`: Gemini's free daily limit is used up. Run it again the next
-  day.
+- Stopped by `429 RESOURCE_EXHAUSTED`: Gemini's limit is reached. Run it again in a minute, or the
+  next day if it is the daily one.
 
 ## 4. Release and switch on updates
 

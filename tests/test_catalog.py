@@ -17,8 +17,7 @@ async def stored() -> dict:
     return {p.payload["product_gid"].split("/")[-1]: p.payload for p in points}
 
 
-async def test_ingest_pages_through_the_store_and_skips_unchanged(store, embedded, monkeypatch):
-    monkeypatch.setattr(ingest, "PAUSE", 0)
+async def test_ingest_pages_through_the_store_and_skips_unchanged(store, embedded):
     store.add(*(make_product(n, f"Chain {n}", "Gold") for n in range(23)))
     await ingest.main()
     assert len(await stored()) == 23 and len(embedded) == 46  # a text and a photo each

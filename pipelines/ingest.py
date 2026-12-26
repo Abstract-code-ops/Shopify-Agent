@@ -13,7 +13,6 @@ from backend.shopify import graphql
 from backend.vectors import ensure_collection
 
 PAGE_SIZE = 10
-PAUSE = 5  # seconds after each embedding call: stays under Gemini's free 30k tokens a minute
 
 PRODUCTS_QUERY = (
     """
@@ -40,8 +39,6 @@ async def main() -> None:
         if not page["pageInfo"]["hasNextPage"]:
             return
         cursor = page["pageInfo"]["endCursor"]
-        if count:
-            await asyncio.sleep(PAUSE)
 
 
 if __name__ == "__main__":
