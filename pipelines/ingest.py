@@ -8,7 +8,8 @@ already stored and unchanged are skipped.
 
 import asyncio
 
-from httpx import TransportError
+import httpx
+import httpx2  # what Gemini's client uses
 from qdrant_client.http.exceptions import ResponseHandlingException
 from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
 
@@ -33,7 +34,9 @@ query ($cursor: String, $size: Int!) {
 
 # Repeating a page is safe: what is already stored is skipped.
 index_page = retry(
-    retry=retry_if_exception_type((TransportError, ResponseHandlingException)),
+    retry=retry_if_exception_type(
+        (httpx.TransportError, httpx2.TransportError, ResponseHandlingException)
+    ),
     wait=wait_exponential(max=30),
     stop=stop_after_attempt(6),
     reraise=True,
