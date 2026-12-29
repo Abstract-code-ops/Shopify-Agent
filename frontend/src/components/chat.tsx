@@ -54,6 +54,7 @@ const COPY = {
     stopped: 'Stopped.',
     unreachable: 'The assistant could not be reached. Please try again in a moment.',
     tooMany: 'Too many messages. Wait a minute, then send again.',
+    theme: 'Switch between light and dark',
     lang: 'عربي',
   },
   ar: {
@@ -82,6 +83,7 @@ const COPY = {
     stopped: 'تم الإيقاف.',
     unreachable: 'تعذّر الوصول إلى المساعد. حاول مرة أخرى بعد قليل.',
     tooMany: 'رسائل كثيرة. انتظر دقيقة ثم أعد الإرسال.',
+    theme: 'التبديل بين الفاتح والداكن',
     lang: 'English',
   },
 } as const;
@@ -89,6 +91,16 @@ const COPY = {
 function newSessionId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+/** Light or dark. _document.tsx applies the saved choice before the page is drawn. */
+function switchTheme() {
+  const { dataset } = document.documentElement;
+  const now = dataset.theme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  dataset.theme = now === 'dark' ? 'light' : 'dark';
+  try {
+    localStorage.setItem('theme', dataset.theme);
+  } catch {} // storage is off: the choice lasts until the page is closed
 }
 
 function Camera({ size }: { size: number }) {
@@ -330,6 +342,12 @@ export default function Chat() {
           {t.title}
         </h1>
         <div className="sa-actions">
+          <button type="button" className="sa-btn-quiet" aria-label={t.theme} title={t.theme} onClick={switchTheme}>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <circle cx="12" cy="12" r="8.5" />
+              <path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" />
+            </svg>
+          </button>
           <button type="button" className="sa-btn-quiet" onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}>
             {t.lang}
           </button>
@@ -492,7 +510,7 @@ export default function Chat() {
             )}
           </form>
           <p className="sa-credit" dir="ltr">
-            Demo store. Product data and images: Amazon Berkeley Objects (CC BY-NC 4.0). Prices and stock are made up.{' '}
+            Demo store. Product data and images: Amazon Berkeley Objects (CC BY 4.0). Prices and stock are made up.{' '}
             <a href="https://github.com/Abstract-code-ops/Shopify-Agent#photo-credits">Example photo credits</a>
           </p>
         </main>
