@@ -68,7 +68,8 @@ export default function Inspector({
             {turn.searches.map((s, i) => (
               <div key={i} className="sa-insp-search">
                 <p>
-                  <span className="sa-insp-k">Query</span> {s.query ? `“${s.query}”` : '—'}
+                  <span className="sa-insp-k">Query</span>{' '}
+                  {s.tool === 'search_by_photo' ? 'the photo' : s.query ? `“${s.query}”` : '—'}
                 </p>
                 <p>
                   <span className="sa-insp-k">Filters</span>{' '}
@@ -87,6 +88,11 @@ export default function Inspector({
               <>
                 {turn.products.some((p) => p.filters_dropped) && (
                   <p className="sa-insp-warn">Some filters could not be applied — these are the closest results.</p>
+                )}
+                {turn.products.some((p) => p.repeat) && (
+                  <p className="sa-insp-note">
+                    {turn.products.filter((p) => p.repeat).length} of {turn.products.length} already explained in this chat, so not sent to Gemini in full again.
+                  </p>
                 )}
                 <table className="sa-insp-table">
                   <thead>

@@ -13,6 +13,7 @@ export interface Product {
   options?: Record<string, string[]>;
   price_is_stale?: boolean;
   filters_dropped?: boolean;
+  repeat?: boolean;
 }
 
 // The store's currency.

@@ -6,7 +6,7 @@ from io import BytesIO
 
 import httpx
 from fastembed import ImageEmbedding
-from PIL import Image
+from PIL import Image, ImageOps
 from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
 
 MODEL = "google/siglip2-base-patch16-224"
@@ -33,6 +33,15 @@ async def fetch(url: str, **params) -> bytes:
     response = await http.get(httpx.URL(url).copy_merge_params(params))
     response.raise_for_status()
     return response.content
+
+
+def shrink(photo: bytes) -> bytes:
+    """A small, upright JPEG without the original's metadata, such as where it was taken."""
+    image = ImageOps.exif_transpose(Image.open(BytesIO(photo))).convert("RGB")
+    image.thumbnail((768, 768))
+    small = BytesIO()
+    image.save(small, "JPEG", quality=85)
+    return small.getvalue()
 
 
 @cache

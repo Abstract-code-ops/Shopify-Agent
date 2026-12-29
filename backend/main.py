@@ -22,8 +22,9 @@ logfire.configure(
     service_name="shopify-agent",
     environment=settings.app_env,
 )
-logfire.instrument_fastapi(app)
-logfire.instrument_pydantic_ai()
+# Shoppers' photos stay out of the traces: Logfire records both of these by default.
+logfire.instrument_fastapi(app, request_attributes_mapper=lambda request, attributes: None)
+logfire.instrument_pydantic_ai(include_binary_content=False)
 logfire.instrument_httpx()
 
 app.state.limiter = chat.limiter

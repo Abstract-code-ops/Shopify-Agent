@@ -1,13 +1,15 @@
 """POST /api/chat: runs the agent and streams what happens, as it happens."""
 
+import asyncio
 import json
 
 import logfire
 from cachetools import TTLCache
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, Field
-from pydantic_ai import AgentRunResultEvent
+from PIL import Image
+from pydantic import Base64Bytes, BaseModel, Field
+from pydantic_ai import AgentRunResultEvent, BinaryContent
 from pydantic_ai.messages import (
     FunctionToolCallEvent,
     FunctionToolResultEvent,
@@ -21,7 +23,8 @@ from pydantic_ai.messages import (
 )
 from slowapi import Limiter
 
-from backend.agent import agent
+from backend import photos
+from backend.agent import Session, agent
 from backend.config import settings
 
 
@@ -34,26 +37,40 @@ def client_ip(request: Request) -> str:
 router = APIRouter()
 limiter = Limiter(key_func=client_ip)
 
-# session id → past messages. In memory: a restart or a second instance starts fresh.
+# By session id. In memory: a restart or a second instance starts fresh.
 sessions: TTLCache = TTLCache(maxsize=settings.session_max, ttl=settings.session_ttl)
 
 
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=2000)
     session_id: str = Field(min_length=1, max_length=100)
+    photo: Base64Bytes | None = Field(None, max_length=settings.photo_max_bytes)
 
 
 @router.post("/api/chat")
 @limiter.limit(settings.rate_limit_chat)
 async def chat(request: Request, body: ChatRequest) -> StreamingResponse:
-    return StreamingResponse(stream(body), media_type="text/event-stream")
+    past = sessions.get(body.session_id, Session())
+    session, prompt = Session(past.messages, past.photo), [body.message]
+    if body.photo:
+        try:
+            photo = await asyncio.to_thread(photos.shrink, body.photo)
+        except (OSError, Image.DecompressionBombError) as error:
+            raise HTTPException(422, "Not a photo") from error
+        [session.photo] = await photos.embed_photos([photo])
+        detail = {"media_resolution": {"level": "MEDIA_RESOLUTION_MEDIUM"}}
+        prompt.append(BinaryContent(photo, media_type="image/jpeg", vendor_metadata=detail))
+    return StreamingResponse(
+        stream(body.session_id, session, prompt), media_type="text/event-stream"
+    )
 
 
-async def stream(body: ChatRequest):
+async def stream(session_id: str, session: Session, prompt: list):
     """Events: text, tool_call, products, error, done."""
-    history = sessions.get(body.session_id)
     try:
-        async with agent.run_stream_events(body.message, message_history=history) as events:
+        async with agent.run_stream_events(
+            prompt, message_history=session.messages, deps=session
+        ) as events:
             async for event in events:
                 match event:
                     case PartStartEvent(part=TextPart(content=text)) if text:
@@ -67,7 +84,8 @@ async def stream(body: ChatRequest):
                     ):
                         yield sse("products", products=products)
                     case AgentRunResultEvent(result=result):
-                        sessions[body.session_id] = trim(result.all_messages())
+                        session.messages = trim(result.all_messages())
+                        sessions[session_id] = session
     except Exception:
         logfire.exception("Chat failed")
         yield sse("error", message="Something went wrong. Please try again.")
