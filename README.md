@@ -52,6 +52,7 @@ uv run python -m pipelines.ingest    # Shopify → Qdrant (loading the demo cata
 | Command | What it does |
 |---|---|
 | `uv run pytest` | Tests; no keys or network needed |
+| `uv run python -m evals.run` | Scores the photo search and compares three photo models ([guide](docs/setup/03-evals.md)) |
 | `uv run pre-commit install` | Lint, format and secret scan before each commit |
 | `docker compose up` | The app as in production, on http://localhost:8080 |
 | `./scripts/deploy.sh` | Release to Cloud Run (from Cloud Shell) |
@@ -64,4 +65,5 @@ To show the chat on a Shopify storefront, paste `frontend/embed/shopify-agent.li
 - Read-only: it can't add to cart or take orders.
 - Chat memory lives in the server's memory, so the app runs as one instance.
 
-Demo data and images: Amazon Berkeley Objects (CC BY-NC 4.0). Prices and stock are made up.
+Demo data and images: Amazon Berkeley Objects (CC BY-NC 4.0). Prices and stock are made up. Real test
+photos: Open Images, by the Flickr photographers named in `evals/real_photos.csv` (CC BY 2.0).

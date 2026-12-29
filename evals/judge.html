@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Judge the photo search</title>
+<style>
+  :root { --ink: #17213a; --line: #d9dbe2; --good: #14794b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); background: #f6f6f3; font: 16px/1.5 system-ui, sans-serif; }
+  body.drop { outline: 4px dashed var(--good); outline-offset: -8px; }
+  header, main { max-width: 1100px; margin: auto; padding: 16px 20px; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  h1 { margin: 0 auto 0 0; font-size: 20px; }
+  button, label.button { min-height: 44px; padding: 9px 16px; border: 1px solid var(--line);
+    border-radius: 6px; background: #fff; color: inherit; font: inherit; cursor: pointer; }
+  button.main { border-color: var(--ink); background: var(--ink); color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  :focus-visible, label:focus-within { outline: 3px solid #2456c8; outline-offset: 2px; }
+  input[type=file] { position: absolute; width: 1px; opacity: 0; }
+  #message { min-height: 24px; margin: 0; }
+  #strip { display: flex; gap: 8px; padding: 8px 4px; overflow-x: auto; }
+  #strip button { flex: none; width: 60px; height: 60px; min-height: 0; padding: 0; overflow: hidden;
+    position: relative; }
+  #strip img { width: 100%; height: 100%; object-fit: cover; }
+  #strip [aria-current=true] { outline: 3px solid var(--ink); }
+  #strip .done::after, .product[aria-pressed=true]::after { content: "✓"; position: absolute; top: 4px;
+    right: 4px; width: 22px; border-radius: 50%; background: var(--good); color: #fff;
+    font: 700 14px/22px system-ui; text-align: center; }
+  #work { display: grid; grid-template-columns: minmax(220px, 320px) 1fr; gap: 24px; margin-top: 12px; }
+  #work > div:first-child { position: sticky; top: 16px; align-self: start; }
+  #work > div:first-child > img { width: 100%; border-radius: 6px; }
+  #products { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .product { position: relative; padding: 0 0 8px; overflow: hidden; text-align: start; font-size: 14px;
+    line-height: 1.35; }
+  .product img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; }
+  .product span { display: block; padding: 6px 10px 0; }
+  .product[aria-pressed=true] { border-color: var(--good); box-shadow: 0 0 0 2px var(--good); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+  @media (max-width: 700px) {
+    #work { grid-template-columns: 1fr; }
+    #work > div:first-child > img { max-height: 40vh; object-fit: contain; }
+    #products { grid-template-columns: 1fr 1fr; }
+    #work > div:first-child { position: static; }
+    main { padding-bottom: 90px; }
+    .actions { position: fixed; z-index: 1; inset: auto 0 0; margin: 0; padding: 12px 20px; background: #f6f6f3;
+      border-top: 1px solid var(--line); flex-wrap: nowrap; font-size: 14px; }
+  }
+</style>
+<header>
+  <h1>Judge the photo search</h1>
+  <span id="count"></span>
+  <label class="button">Add photos or a zip
+    <input id="files" type="file" multiple accept="image/*,.heic,.heif,.zip" />
+  </label>
+</header>
+<main>
+  <p id="message" role="status">Loading…</p>
+  <div id="strip"></div>
+  <div id="work"></div>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  let photos = [], current = 0, busy = false;
+
+  function element(tag, props = {}, ...children) {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children);
+    return node;
+  }
+
+  async function call(path, options) {
+    const response = await fetch(path, options);
+    if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+    return response.json();
+  }
+
+  const failed = (error) => ($("message").textContent = `That didn't work: ${error.message}`);
+  const firstOpen = () => Math.max(0, photos.findIndex((p) => !p.judged));
+
+  function show() {
+    const done = photos.filter((p) => p.judged).length;
+    $("count").textContent = photos.length ? `${done} of ${photos.length} judged` : "";
+    $("strip").replaceChildren(...photos.map((p, i) => {
+      const button = element("button", { className: p.judged ? "done" : "", onclick: () => go(i) },
+        element("img", { src: `photos/${p.name}`, alt: `Photo ${i + 1}${p.judged ? ", judged" : ""}` }));
+      button.setAttribute("aria-current", i === current);
+      return button;
+    }));
+    const photo = photos[current];
+    if (!photo) return $("work").replaceChildren(
+      element("p", {}, "No photos yet. Add some with the button above, or drop them on this page."));
+
+    const next = element("button", { className: "main", onclick: save });
+    const label = () => {
+      const good = photo.products.filter((p) => p.good).length;
+      next.textContent = good ? `Save ${good} good, next photo` : "None is a good match, next photo";
+    };
+    label();
+    $("work").replaceChildren(
+      element("div", {},
+        element("img", { src: `photos/${photo.name}`, alt: "The photo" }),
+        element("div", { className: "actions" }, next,
+          ...(photo.mine ? [element("button", { onclick: remove }, "Remove this photo")] : []))),
+      element("div", {},
+        element("p", { style: "margin-top:0" }, "Click every good match: the same kind of item, close " +
+          "in shape and color, so a shopper who sent this photo would be glad to see it."),
+        element("div", { id: "products" }, ...photo.products.map((product) => {
+          const button = element("button", { className: "product" },
+            element("img", { src: `${product.image_url}${product.image_url.includes("?") ? "&" : "?"}width=300`, alt: "" }),
+            element("span", {}, product.title));
+          const mark = () => button.setAttribute("aria-pressed", product.good);
+          button.onclick = () => { product.good = !product.good; mark(); label(); };
+          mark();
+          return button;
+        }))));
+  }
+
+  function go(i) {
+    current = i;
+    show();
+    $("strip").children[i]?.scrollIntoView({ inline: "center", block: "nearest" });
+  }
+
+  async function save() {
+    const photo = photos[current];
+    try {
+      await call(`photos/${photo.name}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          seen: photo.products.map((p) => p.handle),
+          good: photo.products.filter((p) => p.good).map((p) => p.handle),
+        }),
+      });
+    } catch (error) { return failed(error); }
+    photo.judged = true;
+    const left = photos.some((p) => !p.judged);
+    $("message").textContent = left ? "" : "All photos are judged. Now run: uv run python -m evals.run";
+    go(left ? firstOpen() : current);
+    scrollTo({ top: 0 });
+  }
+
+  async function remove() {
+    if (!confirm("Remove this photo and what you said about it?")) return;
+    try { await call(`photos/${photos[current].name}`, { method: "DELETE" }); }
+    catch (error) { return failed(error); }
+    photos.splice(current, 1);
+    go(Math.min(current, Math.max(0, photos.length - 1)));
+  }
+
+  async function load() {
+    photos = await call("photos");
+    go(firstOpen());
+  }
+
+  async function add(files) {
+    if (busy || !files.length) return;
+    busy = $("files").disabled = true;
+    let added = 0;
+    const problems = [];
+    for (const [i, file] of [...files].entries()) {
+      $("message").textContent = `Adding ${i + 1} of ${files.length}: ${file.name}`;
+      try {
+        const result = await call(`photos?name=${encodeURIComponent(file.name)}`, {
+          method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: file,
+        });
+        added += result.new;
+        problems.push(...result.unreadable);
+      } catch (error) { problems.push(`${file.name} (${error.message})`); }
+    }
+    $("message").textContent = "Searching with the new photos…";
+    try {
+      await load();
+      $("message").textContent = `${added} new ${added === 1 ? "photo" : "photos"} added.` +
+        (problems.length ? ` Not added: ${problems.join(", ")}` : "");
+    } catch (error) { failed(error); }
+    busy = $("files").disabled = false;
+    $("files").value = "";
+  }
+
+  $("files").onchange = (event) => add(event.target.files);
+  ondragover = (event) => { event.preventDefault(); document.body.classList.add("drop"); };
+  ondragleave = () => document.body.classList.remove("drop");
+  ondrop = (event) => {
+    event.preventDefault();
+    document.body.classList.remove("drop");
+    add(event.dataTransfer.files);
+  };
+  load().then(() => ($("message").textContent = ""), failed);
+</script>
+</html>

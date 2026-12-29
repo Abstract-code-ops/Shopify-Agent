@@ -32,7 +32,7 @@ worth publishing.
 | Package and Python management | **uv** (`pyproject.toml` + `uv.lock`) | One tool replaces pip, venv and pip-tools; lockfile gives identical installs in CI, Docker and laptops |
 | Config and secrets | **pydantic-settings** (already a dependency) | One `Settings` class replaces the three hand-written `.env` parsers in the code today |
 | Image embeddings | **FastEmbed** (Qdrant) with `google/siglip2-base-patch16-224` | ONNX on CPU — no PyTorch, model loaded once; CLIP ViT-B/32 kept as the eval baseline |
-| Stronger image model (eval candidate) | **Marqo-Ecommerce-B** (Apache 2.0, OpenCLIP) and `google/siglip2-base-patch16-224` (in FastEmbed) | Compared in the evals; we switch only if the gain is worth the extra weight |
+| Stronger image model (eval candidate) | **Marqo Fashion SigLIP** (Apache 2.0, runs in FastEmbed without PyTorch) | Compared in the evals; we switch only if the gain is worth it |
 | Vector search | **Qdrant** (already used) — named vectors `text` + `image` on the same point, Query API with prefetch + RRF fusion | Hybrid text+image ranking and "recommend from this product" are built in; no custom ranking code |
 | Image handling | **Pillow** | Validate, strip EXIF, resize server-side as a safety net |
 | Data prep (offline only) | **Polars** | Fast reading of ABO's gzipped JSON listings; kept out of the server image |
@@ -129,9 +129,9 @@ backend/                 # the app: ten short files, no sub-folders
 ├── shopify.py           # access token, GraphQL, live prices
 └── webhooks.py          # POST /webhooks/shopify
 pipelines/               # abo_select, describe, load_store, ingest, lookalikes, register_webhooks
-evals/                   # Phase 4
+evals/                   # run (score table), judge (page to judge by hand), gemini (judges the rest), data
 frontend/                # Next.js, built to static files
-scripts/                 # dev.sh, deploy.sh
+scripts/                 # dev.sh, deploy.sh, real_photos.sh
 tests/
 ```
 
@@ -155,9 +155,10 @@ Each phase adds the libraries it needs to `pyproject.toml` (for example
 |---|---|---|---|
 | **Other-angle match** | ABO products with 2+ images: query = a non-main image, answer = that product | Recall@1, Recall@5, MRR | e.g. "Recall@5 0.9 on 1,000 held-out photos" |
 | **360° spin frames** (hard, optional) | ABO spin images taken from unusual angles — spins are mostly furniture, so likely skipped for jewelry and shoes | Recall@5 | Shows robustness |
-| **Phone-photo realism** | 50 photos you take of real furniture at home / in shops, labelled by hand | Recall@5 against nearest-category products | The honest "real world" number |
+| **Real photos** | 1,000 Flickr photos from Open Images (CC BY 2.0), kept in a private bucket. Gemini judges the mixed top 5 of every model, after its verdicts on 50 photos are compared with ours | A good match first, a good match in the top 5; agreement with us (kappa) | The honest "real world" number |
+| **Your own photos** | Your phone photos, above all bracelets and anklets, judged by hand (`evals/judge.py`) | The same | A second real-world number |
 | **Text → photo** | Product titles as queries against image vectors | Recall@5 | Proves cross-modal search |
-| **Model comparison** | Same evals for CLIP-B/32, SigLIP2-base, Marqo-Ecommerce-B | Recall@5 vs latency vs image size | The chart for LinkedIn |
+| **Model comparison** | Same evals for CLIP-B/32, SigLIP2-base, Marqo Fashion SigLIP | Recall@5 vs latency vs image size | The chart for LinkedIn |
 | **Latency and cost** | All of the above | p50 / p95 ms, LLM calls per search | Time until the cards appear |
 
 Text-search, grounding and multi-turn evals from the earlier plan run in the same `evals/` suite. CI runs a 100-case smoke set on each PR; the full set runs nightly or by hand.

@@ -1,0 +1,1001 @@
+id,split,kind,left,top,right,bottom,author,page,licence
+cb7952d01b2e35e8,test,Shoes,0.486,0.051,0.844,0.993,Andrew Warren,https://www.flickr.com/photos/27273053@N05/3571986142,https://creativecommons.org/licenses/by/2.0/
+fa4f623588c7b888,train,Shoes,0.263,0.371,0.833,0.626,Ævar Arnfjörð Bjarmason,https://www.flickr.com/photos/avarab/4016002912,https://creativecommons.org/licenses/by/2.0/
+e24b4a09ddf4338d,validation,Shoes,0,0,1,0.905,Health Gauge,https://www.flickr.com/photos/healthgauge/14305798115,https://creativecommons.org/licenses/by/2.0/
+03b9183e25a03ce0,train,Necklace,0.294,0.318,0.733,1,victoria,https://www.flickr.com/photos/anthrovik/593770481,https://creativecommons.org/licenses/by/2.0/
+7b90cd234c329f79,train,Shoes,0.068,0.485,0.607,0.832,Edd Turtle,https://www.flickr.com/photos/eddturtle/3349674054,https://creativecommons.org/licenses/by/2.0/
+059943eb48ed4a0c,train,Shoes,0,0.149,0.952,0.739,jim212jim,https://www.flickr.com/photos/syobosyobo/305401637,https://creativecommons.org/licenses/by/2.0/
+8b3e2eed20d26a16,train,Sandals,0.014,0.18,0.943,0.779,4x4king10,https://www.flickr.com/photos/rockincast/19558226951,https://creativecommons.org/licenses/by/2.0/
+2f06301d1a01ec18,train,Shoes,0,0,0.876,1,Juanjo Zanabria Masaveu,https://www.flickr.com/photos/34268121@N07/6008483027,https://creativecommons.org/licenses/by/2.0/
+07025b3cb67fa0ae,train,Necklace,0.025,0,0.998,0.957,Espaço São José Liberto,https://www.flickr.com/photos/saojoseliberto/14705833924,https://creativecommons.org/licenses/by/2.0/
+870538d75b989800,train,Necklace,0.012,0.015,0.958,1,Kay Adams,https://www.flickr.com/photos/kayadams/16390623923,https://creativecommons.org/licenses/by/2.0/
+40098c8667717376,train,Shoes,0.416,0.099,0.867,0.616,RichardBH,https://www.flickr.com/photos/rbh/13437454335,https://creativecommons.org/licenses/by/2.0/
+7106c88ef1edbc42,train,Shoes,0.129,0,0.52,1,Magnus D,https://www.flickr.com/photos/magnus_d/4649858686,https://creativecommons.org/licenses/by/2.0/
+f3fc5cb1301da349,train,Necklace,0.022,0.01,0.984,0.937,PRECIOSA ORNELA,https://www.flickr.com/photos/preciosa-ornela/9933037853,https://creativecommons.org/licenses/by/2.0/
+11ff71e6adb466e2,test,High heels,0.058,0.072,0.926,0.916,Haydn Curtis,https://www.flickr.com/photos/fotosbyflick/2809556123,https://creativecommons.org/licenses/by/2.0/
+ce6d8c129fc7623d,train,Necklace,0.132,0.012,0.886,0.932,Cliff,https://www.flickr.com/photos/nostri-imago/3259764428,https://creativecommons.org/licenses/by/2.0/
+0b8a351a260bc898,validation,High heels,0.138,0.587,0.758,0.935,BitchBuzz,https://www.flickr.com/photos/bitchbuzz/3987622729,https://creativecommons.org/licenses/by/2.0/
+2fc4ef55f813075a,train,Shoes,0.368,0.164,0.659,0.74,Jinx!,https://www.flickr.com/photos/span112/4355126051,https://creativecommons.org/licenses/by/2.0/
+f9f1ec8d7f107e7a,test,Shoes,0.049,0,0.837,0.852,Mike Haller,https://www.flickr.com/photos/mhaller1979/4636057589,https://creativecommons.org/licenses/by/2.0/
+54e442d8cfa5c93d,train,Shoes,0,0.397,0.452,0.773,Dean Johnson,https://www.flickr.com/photos/deanj/326395351/,https://creativecommons.org/licenses/by/2.0/
+50a733aff0f208fd,train,High heels,0.203,0,0.89,1,Katsu Nojiri,https://www.flickr.com/photos/79992579@N07/8378680236,https://creativecommons.org/licenses/by/2.0/
+504cd3a3a3f033de,train,Necklace,0.104,0,1,1,Wayne Noffsinger,https://www.flickr.com/photos/knottyboywayne/3094549050,https://creativecommons.org/licenses/by/2.0/
+a822370baa37fd14,test,Shoes,0.008,0.084,0.479,0.7,muriloyamanaka,https://www.flickr.com/photos/muriloyamanaka/5783008866/,https://creativecommons.org/licenses/by/2.0/
+18df1c068fff2181,test,Shoes,0.506,0,0.871,0.937,francesca frakokot,https://www.flickr.com/photos/frakkola/5861022080,https://creativecommons.org/licenses/by/2.0/
+0711c5d1b375019a,train,Shoes,0.37,0,0.802,1,Ben Sutherland,https://www.flickr.com/photos/bensutherland/6711363293,https://creativecommons.org/licenses/by/2.0/
+c23e71bd468b550d,test,Sandals,0.45,0.116,0.825,1,James Thompson,https://www.flickr.com/photos/jwthompson2/434257172,https://creativecommons.org/licenses/by/2.0/
+f6c46f0ef7c661e1,train,Necklace,0.225,0.58,0.795,0.989,Joye~,https://www.flickr.com/photos/25692668@N06/2596483914,https://creativecommons.org/licenses/by/2.0/
+3fc4852fa2bf19a9,train,Sandals,0.018,0.256,0.82,0.949,"SPERA.de Designerschuhe, Taschen und Accessoires",https://www.flickr.com/photos/spera-designerschuhe/16781833306,https://creativecommons.org/licenses/by/2.0/
+d68f97ace45d6d55,train,Shoes,0.153,0.121,0.471,1,Dennis Yang,https://www.flickr.com/photos/dennis/6905685506,https://creativecommons.org/licenses/by/2.0/
+e6ff26feaa6e7662,train,Shoes,0.691,0.448,1,0.899,Kim MyoungSung,https://www.flickr.com/photos/funcrush/4503812263,https://creativecommons.org/licenses/by/2.0/
+041a28a56ec73f41,test,Boots,0.473,0,1,1,Lou Shoe,https://www.flickr.com/photos/lousshoes/6688959927,https://creativecommons.org/licenses/by/2.0/
+aedfaea5f0b28984,train,Boots,0.277,0.34,0.53,0.962,zeesenboot,https://www.flickr.com/photos/zeesenboot/15546334171,https://creativecommons.org/licenses/by/2.0/
+4b5a38e415623bfa,train,High heels,0.138,0.507,0.586,0.934,kristin klein,https://www.flickr.com/photos/kkleinrn/10237238405,https://creativecommons.org/licenses/by/2.0/
+abcd38b3a72f0416,train,Shoes,0.12,0.348,0.615,0.732,jon jordan,https://www.flickr.com/photos/jontintinjordan/5560428009,https://creativecommons.org/licenses/by/2.0/
+a63eb67566791ded,train,Necklace,0.261,0.644,0.69,0.998,Jhong Dizon,https://www.flickr.com/photos/japokskee/7480162100,https://creativecommons.org/licenses/by/2.0/
+297051e8260b5d5b,validation,Sandals,0.02,0.199,0.957,0.901,K P,https://www.flickr.com/photos/sflovestory/3304232920,https://creativecommons.org/licenses/by/2.0/
+98e9dddabafd08f2,train,Shoes,0.266,0.091,0.919,0.701,J B,https://www.flickr.com/photos/lobsterstew/189142692,https://creativecommons.org/licenses/by/2.0/
+66b32d1758deecd9,test,Boots,0.039,0.053,0.922,0.888,Cowgirlonline,https://www.flickr.com/photos/cowgirlonline/5641978589,https://creativecommons.org/licenses/by/2.0/
+2ee81efd589aeaca,train,Necklace,0,0.005,0.992,1,topzhang,https://www.flickr.com/photos/95943652@N04/10029138175/,https://creativecommons.org/licenses/by/2.0/
+00a49d9b39777a70,train,Shoes,0.4,0.456,0.923,0.872,Clarkston SCAMP,https://www.flickr.com/photos/clarkstonscamp/4878620965,https://creativecommons.org/licenses/by/2.0/
+a050e281f115dc0f,train,Boots,0.084,0,0.835,0.983,"SPERA.de Designerschuhe, Taschen und Accessoires",https://www.flickr.com/photos/spera-designerschuhe/20775340508,https://creativecommons.org/licenses/by/2.0/
+ae857aa26cadefac,test,Shoes,0,0.323,0.782,0.867,Robert  Sheie,https://www.flickr.com/photos/85546319@N04/20605249761,https://creativecommons.org/licenses/by/2.0/
+07c1fd76857cd79a,train,High heels,0.251,0.305,0.856,0.854,Chris Breeze,https://www.flickr.com/photos/92833011@N00/270157423,https://creativecommons.org/licenses/by/2.0/
+3d889fa4a799dcac,train,Necklace,0.256,0.441,0.555,0.982,Jorge Mejía peralta,https://www.flickr.com/photos/mejiaperalta/1487992866,https://creativecommons.org/licenses/by/2.0/
+b6c0f421e773c1d1,validation,Shoes,0.542,0.07,0.864,0.832,Travis Isaacs,https://www.flickr.com/photos/tbisaacs/7182437820,https://creativecommons.org/licenses/by/2.0/
+7bb26c055fc299ae,train,Sandals,0.015,0.495,0.35,1,Nick F,https://www.flickr.com/photos/adventuresof/45670705,https://creativecommons.org/licenses/by/2.0/
+0cc703d8e535709d,train,Necklace,0,0,1,1,earthlydelights,https://www.flickr.com/photos/earthlydelights/4423642599,https://creativecommons.org/licenses/by/2.0/
+07685144bcd25f7b,train,Necklace,0.229,0,0.788,1,&quot;T&quot;eresa,https://www.flickr.com/photos/teresa-stanton/8641082761,https://creativecommons.org/licenses/by/2.0/
+b8d1702e0d31e464,validation,Necklace,0.007,0.034,0.971,0.989,Hopkins Center,https://www.flickr.com/photos/hopkinscenter/16656654252,https://creativecommons.org/licenses/by/2.0/
+2999c5ce8d8d0bbc,train,Boots,0.174,0,0.838,0.78,eheçåtzin ::  ::.,https://www.flickr.com/photos/ehecatzin/73626934,https://creativecommons.org/licenses/by/2.0/
+571474b9a7a3de9e,test,Shoes,0,0,1,1,Frankie Canepa,https://www.flickr.com/photos/fcanepa919/7181812397,https://creativecommons.org/licenses/by/2.0/
+d9cf5bdb9d730dfd,train,Necklace,0.021,0,0.894,0.971,Lesley Chandler,https://www.flickr.com/photos/funkyartqueen/6196474712,https://creativecommons.org/licenses/by/2.0/
+16e704444637e395,train,Necklace,0.369,0,0.648,0.531,Maegan Tintari,https://www.flickr.com/photos/lovemaegan/5668889694,https://creativecommons.org/licenses/by/2.0/
+e0ad3d810864803e,train,Sandals,0.153,0,0.87,0.978,Emilian Robert Vicol,https://www.flickr.com/photos/free-stock/4899711409,https://creativecommons.org/licenses/by/2.0/
+a8741d53a5a551c4,test,Shoes,0,0.049,1,1,Beau Maes,https://www.flickr.com/photos/beau/347829817,https://creativecommons.org/licenses/by/2.0/
+408ac113580d25bc,train,Shoes,0.022,0.368,0.997,0.642,Wicker Paradise,https://www.flickr.com/photos/wicker-furniture/8556850303,https://creativecommons.org/licenses/by/2.0/
+cc0014e7788e38ce,test,Shoes,0,0.291,0.781,0.85,Robert  Sheie,https://www.flickr.com/photos/85546319@N04/14879059932,https://creativecommons.org/licenses/by/2.0/
+c606093a6bc6e1cd,train,Shoes,0.272,0.261,0.935,0.94,Timothy Tolle,https://www.flickr.com/photos/angstdei/574100907,https://creativecommons.org/licenses/by/2.0/
+9e0b36ba67bed822,train,Shoes,0.05,0.633,0.992,0.882,Patricia Oliveira,https://www.flickr.com/photos/maionese_paty/5279483819,https://creativecommons.org/licenses/by/2.0/
+0ca8c2ebf3fd468e,train,Boots,0.044,0,0.451,1,Alan Levine,https://www.flickr.com/photos/cogdog/15243675334,https://creativecommons.org/licenses/by/2.0/
+76a2ca8c0c22c93c,train,Shoes,0.205,0.222,0.73,0.685,Sarah,https://www.flickr.com/photos/dichohecho/4473903127,https://creativecommons.org/licenses/by/2.0/
+8fc7d1c47e765b37,train,Necklace,0.108,0,0.921,0.669,DanaK~WaterPenny,https://www.flickr.com/photos/dana-k/18521559000,https://creativecommons.org/licenses/by/2.0/
+75bba5b201f602ce,train,Shoes,0.307,0.297,0.709,0.721,Tom Maiorana,https://www.flickr.com/photos/8170698@N06/2981669436,https://creativecommons.org/licenses/by/2.0/
+715eb934624e5f1e,validation,Shoes,0.23,0.043,1,1,Kevin Wu,https://www.flickr.com/photos/buyeasyshop/5612125181,https://creativecommons.org/licenses/by/2.0/
+95ab2cce3c7576ba,train,Shoes,0.291,0.252,0.57,1,cell105,https://www.flickr.com/photos/cell105/2606829680,https://creativecommons.org/licenses/by/2.0/
+70d614ea382cce14,train,Shoes,0.006,0.665,0.722,0.962,BrunoBrunan,https://www.flickr.com/photos/brunodobrasil/9193072239,https://creativecommons.org/licenses/by/2.0/
+cfd0aa88cfa83b9b,test,Boots,0,0.069,0.874,1,James Lee,https://www.flickr.com/photos/jronaldlee/4082093835,https://creativecommons.org/licenses/by/2.0/
+8b8e86f641632688,test,High heels,0.077,0,0.898,0.981,foeoc kannilc,https://www.flickr.com/photos/foeock/7892083920,https://creativecommons.org/licenses/by/2.0/
+576ccff3745d8b35,train,Boots,0.365,0,0.996,1,Heikki Rauhala,https://www.flickr.com/photos/hvrauhal/8723837612,https://creativecommons.org/licenses/by/2.0/
+53d33b00668669e2,test,Shoes,0.095,0,1,0.941,jencu,https://www.flickr.com/photos/jennycu/4841240349,https://creativecommons.org/licenses/by/2.0/
+5d1d957115c0db2e,train,Boots,0.492,0,0.764,1,Carter Brown,https://www.flickr.com/photos/paintballphotos/15499879513,https://creativecommons.org/licenses/by/2.0/
+19f677dee7796958,train,High heels,0.028,0.014,1,0.7,Maegan Tintari,https://www.flickr.com/photos/lovemaegan/5264241969,https://creativecommons.org/licenses/by/2.0/
+5897396eaf55315e,train,Shoes,0.111,0,0.99,1,storebukkebruse,https://www.flickr.com/photos/tusnelda/5869566942/,https://creativecommons.org/licenses/by/2.0/
+92825b45a9270e22,train,Shoes,0.599,0.078,0.93,0.953,Pablo Matamoros,https://www.flickr.com/photos/pmatamoros/3962523765,https://creativecommons.org/licenses/by/2.0/
+09028d4b2ba9bfba,train,High heels,0.345,0.301,0.917,0.862,Jay,https://www.flickr.com/photos/jryde/14429312568,https://creativecommons.org/licenses/by/2.0/
+ed0efdceada1bec9,train,Shoes,0.448,0.566,0.955,0.897,Brian Solis,https://www.flickr.com/photos/briansolis/3008399793,https://creativecommons.org/licenses/by/2.0/
+57f5d55427023be8,test,Shoes,0,0.008,1,0.892,sling@flickr,https://www.flickr.com/photos/sling_flickr/258366227,https://creativecommons.org/licenses/by/2.0/
+b3a8f4127f9bdc09,test,Shoes,0.488,0,0.956,0.966,FG Shoes,https://www.flickr.com/photos/fglook/7412839030,https://creativecommons.org/licenses/by/2.0/
+185d8546df3625f0,train,Necklace,0,0,0.987,1,Shylah Erskin,https://www.flickr.com/photos/shylah/4548379798/,https://creativecommons.org/licenses/by/2.0/
+6f27b98732bde980,train,Boots,0.223,0.29,0.544,0.806,Christian Córdova,https://www.flickr.com/photos/ccordova/4149414382,https://creativecommons.org/licenses/by/2.0/
+28a9c704b3ff5ef8,test,Shoes,0,0.045,0.992,0.703,Jhong Dizon,https://www.flickr.com/photos/japokskee/4393860599,https://creativecommons.org/licenses/by/2.0/
+7c034314f92602a3,test,Shoes,0,0.188,0.777,0.833,Adrian Wallace,https://www.flickr.com/photos/clovenhoof/3999532722,https://creativecommons.org/licenses/by/2.0/
+89a9cb044e3cd334,train,Shoes,0.178,0,0.531,1,Naoharu,https://www.flickr.com/photos/s_naoharu/13031530543,https://creativecommons.org/licenses/by/2.0/
+7bc3cdddcbb3b714,train,Necklace,0,0,1,0.487,PRECIOSA ORNELA,https://www.flickr.com/photos/preciosa-ornela/14369713148,https://creativecommons.org/licenses/by/2.0/
+bf248bbdcbc78b15,test,Shoes,0.022,0.066,0.9,1,Danny Sullivan,https://www.flickr.com/photos/dannysullivan/304984157,https://creativecommons.org/licenses/by/2.0/
+f96d4e39a2ca913e,train,High heels,0,0,0.343,0.701,jazzlah,https://www.flickr.com/photos/jazzler/154522115,https://creativecommons.org/licenses/by/2.0/
+1437b01da5353920,train,Necklace,0,0,1,0.96,Feliciano Guimarães,https://www.flickr.com/photos/jsome1/5509901513,https://creativecommons.org/licenses/by/2.0/
+ea80982814fb7480,train,Boots,0.102,0,0.503,1,Michael Galpert,https://www.flickr.com/photos/michaelsgalpert/4201096619,https://creativecommons.org/licenses/by/2.0/
+0cbce2f00816541c,train,Shoes,0.434,0.143,0.821,0.981,Fiona Bradley,https://www.flickr.com/photos/blisspix/6719679,https://creativecommons.org/licenses/by/2.0/
+0d4df1fe3d05f9d5,train,Boots,0.305,0.418,1,0.669,leatherlady 1,https://www.flickr.com/photos/66457415@N04/12494224225,https://creativecommons.org/licenses/by/2.0/
+0e28715638d66fde,train,High heels,0,0,0.986,1,Virginia Postrel,https://www.flickr.com/photos/vpostrel/4641731350,https://creativecommons.org/licenses/by/2.0/
+ead79636b25ef1ee,train,Shoes,0.101,0,0.936,1,Michael Button,https://www.flickr.com/photos/michaeljohnbutton/14682422315,https://creativecommons.org/licenses/by/2.0/
+6836ce6067c9376d,train,Shoes,0.235,0.013,1,0.905,Sam Verhaert,https://www.flickr.com/photos/hamster_rave/5089718783,https://creativecommons.org/licenses/by/2.0/
+3df28a99bb1ef93f,train,Shoes,0.341,0.23,0.908,0.945,MIKI Yoshihito,https://www.flickr.com/photos/mujitra/8623650427,https://creativecommons.org/licenses/by/2.0/
+a7f32caab41f9b86,test,Shoes,0.37,0.007,1,1,Christopher Brown,https://www.flickr.com/photos/xopherbrown/5621711242,https://creativecommons.org/licenses/by/2.0/
+97ae263626043d8b,train,Boots,0.392,0.097,0.803,0.933,Post Memes,https://www.flickr.com/photos/postmemes/18113680224,https://creativecommons.org/licenses/by/2.0/
+a696688a5fa7d107,train,Sandals,0.346,0.245,0.693,0.67,OliBac,https://www.flickr.com/photos/olibac/3825920944,https://creativecommons.org/licenses/by/2.0/
+1c6892cb9fad33a7,train,Shoes,0.073,0,0.827,0.741,Takahiro Yamagiwa,https://www.flickr.com/photos/yama2k/16527680417,https://creativecommons.org/licenses/by/2.0/
+3274357777295bec,train,Necklace,0.198,0.556,0.728,0.837,Doug Coldwell,https://www.flickr.com/photos/22738816@N07/16356117226,https://creativecommons.org/licenses/by/2.0/
+e64419e2c751c1fc,train,Shoes,0.481,0.612,0.964,0.948,Garry Knight,https://www.flickr.com/photos/garryknight/3698395377,https://creativecommons.org/licenses/by/2.0/
+002d1d905de46999,train,Necklace,0.012,0,1,0.989,Continuum Designs,https://www.flickr.com/photos/continuumdesigns/7979953383,https://creativecommons.org/licenses/by/2.0/
+f896814d040fe707,train,Shoes,0.043,0.255,0.946,0.893,Newtown grafitti,https://www.flickr.com/photos/newtown_grafitti/8487269478,https://creativecommons.org/licenses/by/2.0/
+0a61ae7fb9411865,train,Boots,0.156,0.54,0.667,0.98,Shelley Langedijk,https://www.flickr.com/photos/101651396@N02/9872272576,https://creativecommons.org/licenses/by/2.0/
+9f23e578df0dddc9,test,Shoes,0.107,0,0.327,1,Ashley Van Haeften,https://www.flickr.com/photos/wikimediacommons/16395101296,https://creativecommons.org/licenses/by/2.0/
+7b37de6334f027e1,test,Boots,0.331,0.082,1,0.806,Sammy Zimmermanns,https://www.flickr.com/photos/baynado/15705559831,https://creativecommons.org/licenses/by/2.0/
+23b68631b9791804,train,Shoes,0.411,0.624,0.913,0.975,Betsy Weber,https://www.flickr.com/photos/betsyweber/9683183440,https://creativecommons.org/licenses/by/2.0/
+6c17a6d68008d15d,test,High heels,0.011,0,0.982,1,Prat PR,https://www.flickr.com/photos/pratpr/10166752816,https://creativecommons.org/licenses/by/2.0/
+f8410080cf3d92f0,test,Sandals,0.163,0.674,1,1,K. Kendall,https://www.flickr.com/photos/kkendall/3593198819,https://creativecommons.org/licenses/by/2.0/
+c415ccbc4adb25e0,train,Necklace,0,0.49,0.743,1,Aistė Kančauskaitė,https://www.flickr.com/photos/100492049@N08/15893602072,https://creativecommons.org/licenses/by/2.0/
+0d1fc034ab1d3982,train,Boots,0.032,0,0.505,0.947,Naval History &amp; Heritage Command,https://www.flickr.com/photos/navalhistory/4690443853,https://creativecommons.org/licenses/by/2.0/
+04b27366c180abec,train,Shoes,0.282,0.199,0.704,0.771,ashish joy,https://www.flickr.com/photos/myguitarzz/155124514,https://creativecommons.org/licenses/by/2.0/
+c903a485ea61cebb,test,Boots,0,0.355,0.804,1,Beverley Goodwin,https://www.flickr.com/photos/bevgoodwin/10202151023,https://creativecommons.org/licenses/by/2.0/
+fe13ec09f933c27b,test,Shoes,0.388,0,1,0.996,Ruth Hartnup,https://www.flickr.com/photos/ruthanddave/5949127258,https://creativecommons.org/licenses/by/2.0/
+4e58e56f0b3d3bb2,test,Shoes,0.007,0,1.0,1,Prat PR,https://www.flickr.com/photos/pratpr/9547057568,https://creativecommons.org/licenses/by/2.0/
+2b6156d645a845f8,train,Boots,0.525,0.056,0.856,0.78,Martin F,https://www.flickr.com/photos/marts-pics/50588877,https://creativecommons.org/licenses/by/2.0/
+05c9951641cff83a,train,Necklace,0.01,0.208,0.982,1,Christina Clendenin Tate,https://www.flickr.com/photos/shinycatcreationsjewelry/14584432932,https://creativecommons.org/licenses/by/2.0/
+c5beac40451071b5,train,Boots,0.007,0.379,0.971,0.912,Cyron,https://www.flickr.com/photos/cyron/2049957886,https://creativecommons.org/licenses/by/2.0/
+c9eb2704f5be54c2,test,Shoes,0,0.159,1,0.841,Haydn Curtis,https://www.flickr.com/photos/fotosbyflick/2810575272,https://creativecommons.org/licenses/by/2.0/
+34048518eb30da68,train,Shoes,0.072,0.041,0.846,0.793,jon jordan,https://www.flickr.com/photos/jontintinjordan/8155231274,https://creativecommons.org/licenses/by/2.0/
+4a572d8c41885c2f,train,Necklace,0.135,0.087,0.954,0.802,Jessica Kay Murray,https://www.flickr.com/photos/reverierevel/15469932522,https://creativecommons.org/licenses/by/2.0/
+c2a9a0abef267896,train,Shoes,0,0.121,0.739,0.788,evan p. cordes,https://www.flickr.com/photos/pheezy/6226817020,https://creativecommons.org/licenses/by/2.0/
+4d11b4a159c317e5,train,Necklace,0.303,0.433,0.764,0.756,Jarrett Campbell,https://www.flickr.com/photos/wjarrettc/3482027774,https://creativecommons.org/licenses/by/2.0/
+ee2db69435100846,train,Boots,0.471,0.085,0.75,0.794,zeesenboot,https://www.flickr.com/photos/zeesenboot/5293471812,https://creativecommons.org/licenses/by/2.0/
+2cc074b3c2421b3f,train,Shoes,0,0.187,0.883,0.869,jonsson,https://www.flickr.com/photos/karljonsson/2520854876,https://creativecommons.org/licenses/by/2.0/
+351a244bad5ece5f,train,Boots,0.393,0.255,1,0.994,Roger Ward,https://www.flickr.com/photos/acradenia/5882869683,https://creativecommons.org/licenses/by/2.0/
+28b33b8db6fa0183,validation,Boots,0,0,1,0.928,Lou Shoe,https://www.flickr.com/photos/lousshoes/6688960085,https://creativecommons.org/licenses/by/2.0/
+77bf5223c26cbcee,test,High heels,0.252,0.623,1,1,SUPERADRIANME,https://www.flickr.com/photos/superadrianme/8640939486,https://creativecommons.org/licenses/by/2.0/
+a1652f2e8b142d75,train,Shoes,0,0,1,0.553,Kevin Doohan,https://www.flickr.com/photos/kdoohan/4844639788,https://creativecommons.org/licenses/by/2.0/
+e86088e2dde0e6c0,validation,Shoes,0.45,0,1,1,The Wu&#x27;s Photo Land,https://www.flickr.com/photos/photowu/16274441391,https://creativecommons.org/licenses/by/2.0/
+54a6c6812959d8e1,train,Shoes,0.609,0.29,0.843,0.913,Joe Packman,https://www.flickr.com/photos/132708070@N03/19966940903,https://creativecommons.org/licenses/by/2.0/
+b6b452b6b7835a73,train,Sandals,0.295,0.31,0.693,0.854,lii.su,https://www.flickr.com/photos/liisui/16727539705,https://creativecommons.org/licenses/by/2.0/
+7075b1a66f3da248,train,Shoes,0.288,0.325,1,0.759,thierry ehrmann,https://www.flickr.com/photos/home_of_chaos/6123578378,https://creativecommons.org/licenses/by/2.0/
+88c630a5b8da3688,train,Necklace,0,0.002,0.994,0.83,Geneva Vanderzeil apairandasparediy.com,https://www.flickr.com/photos/66755335@N05/11397406585,https://creativecommons.org/licenses/by/2.0/
+fbf61fc2c7b649c9,test,Shoes,0.46,0.56,0.949,0.964,Nick Lee,https://www.flickr.com/photos/gamutless/16324934321,https://creativecommons.org/licenses/by/2.0/
+d4c42abbe1512548,validation,Boots,0.086,0,0.867,0.942,Program Executive Office Soldier,https://www.flickr.com/photos/peosoldier/5558487945,https://creativecommons.org/licenses/by/2.0/
+9abee97e903a6145,validation,Sandals,0.541,0.108,1,0.918,Colleen Pence,https://www.flickr.com/photos/delaneydiaries/8430672320,https://creativecommons.org/licenses/by/2.0/
+c849a84d39b11799,train,Necklace,0.23,0.137,0.83,0.744,Alexander Cason,https://www.flickr.com/photos/86103678@N05/16391324305,https://creativecommons.org/licenses/by/2.0/
+0da021059927e742,test,Boots,0,0,0.993,1,inger maaike,https://www.flickr.com/photos/ingermaaike2/8499885773,https://creativecommons.org/licenses/by/2.0/
+01ec70c1b7465d3d,train,Boots,0.022,0.1,1,1,inger maaike,https://www.flickr.com/photos/ingermaaike2/8904588357,https://creativecommons.org/licenses/by/2.0/
+db313da27679f64e,train,Shoes,0.074,0.102,0.969,0.825,Christopher Robert Alba,https://www.flickr.com/photos/killahchris/4572169793,https://creativecommons.org/licenses/by/2.0/
+0075adb505108ee0,train,Necklace,0.238,0.331,0.863,0.747,B71 Photos - MASKS OF THE GODDESS,https://www.flickr.com/photos/b71photos/16655652301,https://creativecommons.org/licenses/by/2.0/
+d66e09d0cb208361,train,Necklace,0,0.293,1,0.98,Markus Spiske,https://www.flickr.com/photos/markusspiske/15244610014,https://creativecommons.org/licenses/by/2.0/
+174ac1b4b431350c,train,Shoes,0.114,0.239,0.656,0.787,Lenore Edman,https://www.flickr.com/photos/lenore-m/480993912,https://creativecommons.org/licenses/by/2.0/
+3118ecc68f7dcf23,train,Necklace,0.511,0.384,0.736,1,Cummings Properties,https://www.flickr.com/photos/cummingsproperties/16427072902,https://creativecommons.org/licenses/by/2.0/
+5911bfb35f112f7b,train,Shoes,0.216,0.168,0.959,1,saya-design,https://www.flickr.com/photos/saya-photographia/4281916250,https://creativecommons.org/licenses/by/2.0/
+96c61b56a3eee7db,train,Shoes,0.525,0.093,1,0.737,knuton,https://www.flickr.com/photos/7184189@N04/4195127549,https://creativecommons.org/licenses/by/2.0/
+f737e8a5d39f29a5,train,Shoes,0.357,0.297,0.723,0.871,License to Boot,https://www.flickr.com/photos/68697844@N08/9682377617,https://creativecommons.org/licenses/by/2.0/
+e1c99ee34943e788,train,Shoes,0.007,0.131,0.379,0.748,Jeena Paradies,https://www.flickr.com/photos/jeena/3849058879,https://creativecommons.org/licenses/by/2.0/
+7484492dbd50fa5d,test,Shoes,0,0.023,1,0.949,slgckgc,https://www.flickr.com/photos/slgc/9109212943,https://creativecommons.org/licenses/by/2.0/
+b35de15bbb9fe63e,train,Shoes,0.208,0.193,0.627,0.704,Pittaya Sroilong,https://www.flickr.com/photos/pittaya/251410205,https://creativecommons.org/licenses/by/2.0/
+15184fa9dcd2fc2f,train,Shoes,0.143,0.027,0.672,1,Robert Nelson,https://www.flickr.com/photos/robertnelson/420147787,https://creativecommons.org/licenses/by/2.0/
+1d0dc1fda15899c9,train,Necklace,0,0,1,1,Bojangle Beads,https://www.flickr.com/photos/67698555@N02/6162928776,https://creativecommons.org/licenses/by/2.0/
+0487d0d005c29788,train,Necklace,0,0,1,1,Vera Kleist Thom,https://www.flickr.com/photos/beadingvera/8800134540,https://creativecommons.org/licenses/by/2.0/
+cb70c2f24baf19c8,train,Shoes,0.715,0.432,0.959,1,Anztowa,https://www.flickr.com/photos/anztowa/8021723359,https://creativecommons.org/licenses/by/2.0/
+ccc712803b0a1a97,train,Necklace,0.209,0.503,0.69,0.86,COD Newsroom,https://www.flickr.com/photos/codnewsroom/6302885260,https://creativecommons.org/licenses/by/2.0/
+c98bf80bf5b3774a,train,Sandals,0.214,0.275,0.977,0.876,Tess Watson,https://www.flickr.com/photos/tessawatson/6222079401,https://creativecommons.org/licenses/by/2.0/
+01de14aca2eb9020,train,High heels,0,0,0.419,1,Sky Summerwind,https://www.flickr.com/photos/skysummerwind/15323939061,https://creativecommons.org/licenses/by/2.0/
+60b988118534d2e9,train,Sandals,0.26,0.053,0.781,0.981,sunshinecity,https://www.flickr.com/photos/sunshinecity/2817944465,https://creativecommons.org/licenses/by/2.0/
+a66922c54940d56f,train,Shoes,0.428,0.521,0.892,0.966,Bruno Barretto Campos,https://www.flickr.com/photos/brunobarretto/4565646998,https://creativecommons.org/licenses/by/2.0/
+e61af13142b7d49b,train,Necklace,0.038,0,1,0.992,Benny Ang,https://www.flickr.com/photos/evobenny/15597338366,https://creativecommons.org/licenses/by/2.0/
+32030b238127d959,train,Shoes,0.088,0.045,0.983,0.939,fourway333,https://www.flickr.com/photos/81421369@N04/15062252943,https://creativecommons.org/licenses/by/2.0/
+2760267dac5d629d,train,Shoes,0.007,0.064,1,0.735,Sammy Zimmermanns,https://www.flickr.com/photos/baynado/8928335328,https://creativecommons.org/licenses/by/2.0/
+1050b3c3f36090a3,validation,High heels,0.446,0.43,0.887,0.893,leatherlady 1,https://www.flickr.com/photos/66457415@N04/8057673513,https://creativecommons.org/licenses/by/2.0/
+10bf90270fd43974,train,Necklace,0,0,1,1,Naomi King,https://www.flickr.com/photos/naomi_king/3007535360,https://creativecommons.org/licenses/by/2.0/
+8a5d0a26f2ba9cc8,train,Necklace,0.376,0.334,0.625,1,Alby Headrick,https://www.flickr.com/photos/southernpixel/199938329,https://creativecommons.org/licenses/by/2.0/
+0aea40f6b14104f8,train,Shoes,0.146,0,0.772,1,RubyGoes,https://www.flickr.com/photos/rubygoes/4801577556,https://creativecommons.org/licenses/by/2.0/
+7e400473c610d2ee,test,Shoes,0.293,0,0.702,1,michalkajzerek,https://www.flickr.com/photos/22990796@N07/15213746570,https://creativecommons.org/licenses/by/2.0/
+01bf7895cc3bb3e7,train,Necklace,0,0.052,1,1,Naomi King,https://www.flickr.com/photos/naomi_king/3565648382,https://creativecommons.org/licenses/by/2.0/
+227b41d4cf32d9f9,validation,Shoes,0,0.037,0.999,0.907,Josef Seibel,https://www.flickr.com/photos/josefseibel/5327342906,https://creativecommons.org/licenses/by/2.0/
+d04107d6529f753d,test,Boots,0.418,0.03,0.956,1,AdmlCrunch,https://www.flickr.com/photos/admlcrunch/2246863515,https://creativecommons.org/licenses/by/2.0/
+bc6fb31c9b2e4627,train,Shoes,0.233,0.327,0.663,0.747,John Dill,https://www.flickr.com/photos/gobikey/4569024541,https://creativecommons.org/licenses/by/2.0/
+24d79926987a8d37,train,Shoes,0.401,0.22,0.872,0.71,Elvert Barnes,https://www.flickr.com/photos/perspective/149073667,https://creativecommons.org/licenses/by/2.0/
+b9f16db4ccf965b4,train,Shoes,0.013,0.158,0.871,1,debra*t,https://www.flickr.com/photos/shadesofpurple/7396519242,https://creativecommons.org/licenses/by/2.0/
+092daa3fec3416f4,test,Shoes,0.105,0.104,1,0.852,Lorena Cupcake,https://www.flickr.com/photos/julietbanana/3308342081,https://creativecommons.org/licenses/by/2.0/
+ccc6f6f65ca3e161,train,Shoes,0.43,0.21,0.811,0.664,Rodrigo Della Fávera,https://www.flickr.com/photos/rodrigofavera/2453100501,https://creativecommons.org/licenses/by/2.0/
+9c62be0a2eeb8ec2,test,Shoes,0.036,0,1,0.874,ucinz,https://www.flickr.com/photos/ucinz/6841598815,https://creativecommons.org/licenses/by/2.0/
+475f641afedbe2f7,train,Boots,0,0,0.63,1,liz west,https://www.flickr.com/photos/calliope/3173893651,https://creativecommons.org/licenses/by/2.0/
+81d5ad623da28514,train,Necklace,0,0,0.99,1,David,https://www.flickr.com/photos/bootbearwdc/106284674/,https://creativecommons.org/licenses/by/2.0/
+4e60acb92786de80,train,Boots,0.32,0,0.826,1,Ray Sawhill,https://www.flickr.com/photos/raysawhill/8306082250,https://creativecommons.org/licenses/by/2.0/
+c54b170239b393e7,test,Necklace,0,0,0.972,0.956,contropa.com,https://www.flickr.com/photos/foxumon/5123235013,https://creativecommons.org/licenses/by/2.0/
+24b80b85c3b63797,train,Shoes,0.227,0.132,0.579,0.802,littledropofpoison,https://www.flickr.com/photos/blackbird_pie/3751878157,https://creativecommons.org/licenses/by/2.0/
+92867d15c8e00717,train,Shoes,0.416,0.077,0.925,0.598,Mayselgrove,https://www.flickr.com/photos/mayselgrove/3805123113,https://creativecommons.org/licenses/by/2.0/
+08d4dba1b7ee6e30,train,Necklace,0.063,0.14,0.998,0.771,Cameron Norman,https://www.flickr.com/photos/censemaking/18757419184,https://creativecommons.org/licenses/by/2.0/
+597d876ab0fa3ccd,validation,Sandals,0.168,0,0.54,1,Twilight  Taggers,https://www.flickr.com/photos/twilight_taggers/8559303314,https://creativecommons.org/licenses/by/2.0/
+bc757c88794dff14,test,Sandals,0,0.135,1,0.921,Kristin,https://www.flickr.com/photos/kerotab/6532972907,https://creativecommons.org/licenses/by/2.0/
+0b61e2eb3a1e35b0,train,Necklace,0,0,0.977,1,Meaghan O&#x27;Malley,https://www.flickr.com/photos/ohmeaghan/3395335293,https://creativecommons.org/licenses/by/2.0/
+d8c4e78a4b06a00a,validation,Necklace,0.399,0.555,0.879,0.895,torbakhopper,https://www.flickr.com/photos/gazeronly/6453530813,https://creativecommons.org/licenses/by/2.0/
+134fbe92051a967d,train,High heels,0.019,0.155,0.754,0.763,Fashionby He,https://www.flickr.com/photos/fashionbyhe/8530329059,https://creativecommons.org/licenses/by/2.0/
+bc1a43070665db4d,train,Shoes,0.083,0.076,1,0.801,Debra Roby,https://www.flickr.com/photos/darinhercules/2080044688,https://creativecommons.org/licenses/by/2.0/
+f00e0c3cac6b9319,train,Sandals,0.415,0.35,0.828,0.941,Melinda &amp; Cristiano,https://www.flickr.com/photos/melinda_and_cristiano/19306239465,https://creativecommons.org/licenses/by/2.0/
+c09a26c765881928,test,High heels,0.482,0.305,0.929,0.745,Jon Rawlinson,https://www.flickr.com/photos/london/52104570,https://creativecommons.org/licenses/by/2.0/
+e463764069816e0b,train,Shoes,0.331,0.095,0.779,0.863,Rick McCharles,https://www.flickr.com/photos/rickmccharles/2704165655/,https://creativecommons.org/licenses/by/2.0/
+080cfad7ba9376d6,train,Boots,0,0.23,0.986,0.961,Kristine Oakhurst,https://www.flickr.com/photos/citizenhorse/3138988549,https://creativecommons.org/licenses/by/2.0/
+5fbffd26519406dd,test,Shoes,0.104,0.197,0.871,0.805,Twang_Dunga,https://www.flickr.com/photos/twang_dunga/8705674851,https://creativecommons.org/licenses/by/2.0/
+fa4a1f66841020b7,train,Shoes,0,0.195,0.88,0.927,di0genes2001,https://www.flickr.com/photos/73034986@N00/14530617785,https://creativecommons.org/licenses/by/2.0/
+cb5685af06fb15e2,train,Shoes,0.305,0.262,0.992,0.754,Rob Stinnett,https://www.flickr.com/photos/rstinnett/3311159198,https://creativecommons.org/licenses/by/2.0/
+d2697cbe6c67ec96,train,Necklace,0.281,0.384,0.814,0.938,istolethetv,https://www.flickr.com/photos/istolethetv/5174735257,https://creativecommons.org/licenses/by/2.0/
+8c20f17c01b72df3,train,Necklace,0,0,1,1,The ChainMaille Lady Andersen,https://www.flickr.com/photos/thechainmaillelady/2926351404,https://creativecommons.org/licenses/by/2.0/
+03d80a6b7334ee7b,test,Boots,0.035,0,0.519,0.88,David,https://www.flickr.com/photos/bootbearwdc/113142116,https://creativecommons.org/licenses/by/2.0/
+0b7d0b98cd66760f,test,High heels,0.036,0.066,0.981,0.734,Virginia Postrel,https://www.flickr.com/photos/vpostrel/5112530053,https://creativecommons.org/licenses/by/2.0/
+1d058090eacb29aa,test,Shoes,0,0.175,0.871,0.932,Kevin Wu,https://www.flickr.com/photos/buyeasyshop/5612125177/,https://creativecommons.org/licenses/by/2.0/
+944c69728a53ca3e,train,Necklace,0.206,0.346,0.69,0.666,istolethetv,https://www.flickr.com/photos/istolethetv/1511887669,https://creativecommons.org/licenses/by/2.0/
+14aa85f13817f483,train,Shoes,0,0.055,0.776,0.47,FG Shoes,https://www.flickr.com/photos/fglook/8226358535,https://creativecommons.org/licenses/by/2.0/
+125234634f36a932,train,Necklace,0,0.059,1,0.906,Aistė Kančauskaitė,https://www.flickr.com/photos/100492049@N08/15706943440,https://creativecommons.org/licenses/by/2.0/
+6d4181c90f2360a6,train,High heels,0.051,0.375,0.442,0.765,herman yahaya,https://www.flickr.com/photos/youharman/19583130861,https://creativecommons.org/licenses/by/2.0/
+47b523221cf533b3,train,Necklace,0.024,0.01,0.929,1,Kay Adams,https://www.flickr.com/photos/kayadams/15438728472,https://creativecommons.org/licenses/by/2.0/
+910a2ffe3d602908,train,Shoes,0.487,0,0.868,1,Clyde Robinson,https://www.flickr.com/photos/crobj/6178850122,https://creativecommons.org/licenses/by/2.0/
+009bf85434579e4a,train,Shoes,0.236,0.523,0.558,0.993,Carsten,https://www.flickr.com/photos/carstenkessler/137821278,https://creativecommons.org/licenses/by/2.0/
+de4894b636231167,train,Shoes,0.153,0.039,0.93,0.674,Lena,https://www.flickr.com/photos/ontask/2463245377,https://creativecommons.org/licenses/by/2.0/
+36c2818e022ca21d,train,Sandals,0.022,0.186,1,0.825,Paola Sucato,https://www.flickr.com/photos/ci_polla/3771015001,https://creativecommons.org/licenses/by/2.0/
+0205cc8bab8da723,train,Shoes,0.294,0.263,0.742,0.835,Rob Stinnett,https://www.flickr.com/photos/rstinnett/6160967886,https://creativecommons.org/licenses/by/2.0/
+fe1d985df239e5ab,test,Shoes,0.038,0.081,0.769,0.965,Kieran Clarke,https://www.flickr.com/photos/goonerpower/9222355673,https://creativecommons.org/licenses/by/2.0/
+8bee6357c33121ce,train,Necklace,0.045,0.004,0.932,1,Cliff,https://www.flickr.com/photos/nostri-imago/3248867462,https://creativecommons.org/licenses/by/2.0/
+1483af55f9dc4ed7,test,High heels,0.076,0,0.919,1,foeoc kannilc,https://www.flickr.com/photos/foeock/7892968946,https://creativecommons.org/licenses/by/2.0/
+06ef253484cdb332,train,Boots,0.049,0.548,0.582,1,Annie Mole,https://www.flickr.com/photos/anniemole/2776224592,https://creativecommons.org/licenses/by/2.0/
+caca87fff1a48c4e,train,Necklace,0.034,0,1,1,Paul Long,https://www.flickr.com/photos/plong/3318665902,https://creativecommons.org/licenses/by/2.0/
+0c77133742ceb85e,test,Sandals,0.263,0.023,0.61,0.698,Richard Eriksson,https://www.flickr.com/photos/sillygwailo/28871427,https://creativecommons.org/licenses/by/2.0/
+130f6027350ff845,train,Sandals,0.123,0.478,0.814,0.854,Cambodia4kids.org Beth Kanter,https://www.flickr.com/photos/cambodia4kidsorg/201310049,https://creativecommons.org/licenses/by/2.0/
+5ca5968fd55a343e,train,Shoes,0.568,0.023,0.959,1,goblinbox_(queen_of_ad_hoc_bento),https://www.flickr.com/photos/goblinbox/5371275400,https://creativecommons.org/licenses/by/2.0/
+9ffdb0d06345da28,test,Shoes,0,0.187,1,0.75,Wicker Paradise,https://www.flickr.com/photos/wicker-furniture/8448869250,https://creativecommons.org/licenses/by/2.0/
+fbaa43b6bd212ef7,train,Necklace,0.371,0.267,0.691,0.814,Rodrigo Della Fávera,https://www.flickr.com/photos/rodrigofavera/2346868010,https://creativecommons.org/licenses/by/2.0/
+c71e2f1cf58b6072,train,Shoes,0.611,0.155,1,0.53,jamie Solorio,https://www.flickr.com/photos/49026977@N05/5464282374,https://creativecommons.org/licenses/by/2.0/
+1c5c6e31be910349,train,Shoes,0.025,0.209,0.506,0.665,Wes C,https://www.flickr.com/photos/firepower23/8114056232,https://creativecommons.org/licenses/by/2.0/
+bc31cb62742ebe21,train,Boots,0.604,0.317,0.937,0.959,Per-Olof Forsberg,https://www.flickr.com/photos/perolofforsberg/6112773748,https://creativecommons.org/licenses/by/2.0/
+00967b7883529051,train,Necklace,0.597,0.274,1,0.878,Tor Lindstrand,https://www.flickr.com/photos/international-festival/212419518,https://creativecommons.org/licenses/by/2.0/
+b33922283b62d793,train,Shoes,0.02,0.111,0.573,0.927,Caroline,https://www.flickr.com/photos/hills_alive/8407922631,https://creativecommons.org/licenses/by/2.0/
+436a4995f4df841e,test,Shoes,0,0,1,0.993,Brian Fagan,https://www.flickr.com/photos/diamondace/5931200253,https://creativecommons.org/licenses/by/2.0/
+dfc9f40f9911236d,test,Shoes,0.464,0.427,1,0.773,Rachel Hinman,https://www.flickr.com/photos/rhinman/4376784997,https://creativecommons.org/licenses/by/2.0/
+d9ee95a170c6088a,train,Sandals,0.2,0,0.52,0.819,derek rose,https://www.flickr.com/photos/derek7272/187761904,https://creativecommons.org/licenses/by/2.0/
+63f02d1d94798b2a,train,Sandals,0.37,0.303,0.935,0.841,Moyan Brenn,https://www.flickr.com/photos/aigle_dore/4986183928,https://creativecommons.org/licenses/by/2.0/
+c20368015c65cf48,train,Shoes,0.199,0.359,0.626,0.765,Sean,https://www.flickr.com/photos/seanboston/421650368,https://creativecommons.org/licenses/by/2.0/
+950f467f2d69fbc6,train,Shoes,0.23,0.192,0.492,0.842,rochelle hartman,https://www.flickr.com/photos/tinfoilraccoon/188449864,https://creativecommons.org/licenses/by/2.0/
+080b4e5acb5fa056,validation,Necklace,0,0,1,1,Imaginarium-Annelise,https://www.flickr.com/photos/imaginarium-annelise/22073593725,https://creativecommons.org/licenses/by/2.0/
+85121c1d012e529a,test,Sandals,0.135,0.072,0.409,0.7,Kevin Krejci,https://www.flickr.com/photos/kevinkrejci/4845241161,https://creativecommons.org/licenses/by/2.0/
+cfb1770761edabe9,train,Shoes,0,0.086,0.836,0.927,flattop341,https://www.flickr.com/photos/flattop341/1816682254,https://creativecommons.org/licenses/by/2.0/
+7df953d1bd6c0626,train,Necklace,0.056,0.194,1,0.796,Betsssssy,https://www.flickr.com/photos/betsssssy/1235561806,https://creativecommons.org/licenses/by/2.0/
+3aca46115fee5439,test,Shoes,0,0.052,0.78,1,Tatsuo Yamashita,https://www.flickr.com/photos/yto/15713126923,https://creativecommons.org/licenses/by/2.0/
+28d60f1cd00b57a1,test,Boots,0.446,0.077,0.907,0.982,Mark Hillary,https://www.flickr.com/photos/markhillary/3197948804,https://creativecommons.org/licenses/by/2.0/
+d35db966dc1d1a9e,validation,Shoes,0.025,0.072,0.969,0.943,Vernon Chan,https://www.flickr.com/photos/vernieman/5913858443,https://creativecommons.org/licenses/by/2.0/
+44f6c8d1eca3241d,train,Shoes,0.044,0.732,0.787,1,fourway333,https://www.flickr.com/photos/81421369@N04/15756320827,https://creativecommons.org/licenses/by/2.0/
+572d733ab78868c8,train,Necklace,0.174,0.155,0.831,1,Alexander Cason,https://www.flickr.com/photos/86103678@N05/16205099569,https://creativecommons.org/licenses/by/2.0/
+32c3771d35ba1b66,train,Shoes,0.022,0.409,0.518,0.795,Renzelle Mae Abasolo,https://www.flickr.com/photos/maehabasolo/9643974460,https://creativecommons.org/licenses/by/2.0/
+57a53e19148980f8,train,Shoes,0.474,0,1,1,Gabriele,https://www.flickr.com/photos/gabrielerosa/3491256258,https://creativecommons.org/licenses/by/2.0/
+143e9b95e96c33b4,train,Boots,0.076,0.206,0.427,0.909,Luca Masters,https://www.flickr.com/photos/lkbm/5198953830,https://creativecommons.org/licenses/by/2.0/
+24b311e8aba280a0,train,Necklace,0.082,0.05,0.949,0.995,bobbi vie,https://www.flickr.com/photos/bobbivie/14343180319,https://creativecommons.org/licenses/by/2.0/
+b371170568146b12,test,Necklace,0,0,1,1,Denise Krebs,https://www.flickr.com/photos/mrsdkrebs/20398458316,https://creativecommons.org/licenses/by/2.0/
+1a086357380ff52b,train,Shoes,0,0.136,1,0.912,Christian H.,https://www.flickr.com/photos/chrishimself/4805905007,https://creativecommons.org/licenses/by/2.0/
+ee8f4e8331b38d73,train,Necklace,0.553,0.471,0.878,1,ShashiBellamkonda,https://www.flickr.com/photos/drbeachvacation/4306918119,https://creativecommons.org/licenses/by/2.0/
+f2f016381c334a21,test,Sandals,0.06,0.57,0.629,0.955,sugarfrizz,https://www.flickr.com/photos/sugarfrizz/1204362563,https://creativecommons.org/licenses/by/2.0/
+c6970880b112ae72,train,Sandals,0.304,0.31,0.934,0.63,camay,https://www.flickr.com/photos/camay/9640559189/,https://creativecommons.org/licenses/by/2.0/
+4a8aab69703f967c,train,Shoes,0.076,0,0.511,0.912,BIG TOE,https://www.flickr.com/photos/85835212@N00/4203287994,https://creativecommons.org/licenses/by/2.0/
+ecfa92082d0b441d,train,Shoes,0,0.466,0.348,1,Michael Wolfe,https://www.flickr.com/photos/mikeyw/3031956679,https://creativecommons.org/licenses/by/2.0/
+cc769611268ef2e1,train,Necklace,0.332,0,0.782,0.442,RubyGoes,https://www.flickr.com/photos/rubygoes/9348905426,https://creativecommons.org/licenses/by/2.0/
+34c0d99d11d5943a,train,Necklace,0.265,0.198,0.726,0.587,Renee V,https://www.flickr.com/photos/reneeviehmann/4832306463/,https://creativecommons.org/licenses/by/2.0/
+549f07d208ac88e0,train,Shoes,0.181,0.008,0.994,0.937,Kustos Janos,https://www.flickr.com/photos/31786217@N06/2972336300,https://creativecommons.org/licenses/by/2.0/
+71571572442da388,train,Necklace,0,0,1,1,lartnouveauenfrance,https://www.flickr.com/photos/59810064@N07/5530322960/,https://creativecommons.org/licenses/by/2.0/
+0a24fdfd43d76287,train,Necklace,0,0,1,1,Jessica Spengler,https://www.flickr.com/photos/wordridden/2162822931,https://creativecommons.org/licenses/by/2.0/
+3b2dc4065d6a132c,train,Shoes,0.646,0.254,1,0.764,Nadia Santoyo,https://www.flickr.com/photos/nlizbet/265520842,https://creativecommons.org/licenses/by/2.0/
+01da8c62b078fb9f,train,Shoes,0,0,1,1,Jon Rawlinson,https://www.flickr.com/photos/london/2867232358,https://creativecommons.org/licenses/by/2.0/
+4e70bd59558358d5,train,Shoes,0.164,0.41,0.901,1,gurugu,https://www.flickr.com/photos/26375237@N05/13028308845,https://creativecommons.org/licenses/by/2.0/
+dc0d5e3bdc759d02,train,Shoes,0.311,0.662,0.804,0.998,Ninian  Reid,https://www.flickr.com/photos/ninian_reid/17761908276,https://creativecommons.org/licenses/by/2.0/
+fd424db40fb314ee,train,Shoes,0.408,0.333,0.989,0.776,Michael Chen,https://www.flickr.com/photos/fillmorephotography/2306130482,https://creativecommons.org/licenses/by/2.0/
+2abe8ffa23249d35,train,Shoes,0.297,0.125,1,0.964,Alexandre Normand,https://www.flickr.com/photos/alexnormand/2302922781,https://creativecommons.org/licenses/by/2.0/
+2e4e4eda57ddf36a,train,Shoes,0.084,0.407,0.409,0.945,Incase,https://www.flickr.com/photos/goincase/2885553283,https://creativecommons.org/licenses/by/2.0/
+fd8f4ee3246bea25,train,Shoes,0.332,0.336,0.774,1,Jose Sa,https://www.flickr.com/photos/ups/229302515,https://creativecommons.org/licenses/by/2.0/
+b6fca2899af584a8,train,Boots,0.701,0.094,1,0.733,Andrew Pantyukhin,https://www.flickr.com/photos/infofarmer/8011775065,https://creativecommons.org/licenses/by/2.0/
+0468e46b0921e02d,train,Boots,0.149,0.36,0.614,0.878,dogtulosba,https://www.flickr.com/photos/dogtulosba/121407290,https://creativecommons.org/licenses/by/2.0/
+ddb82f09c2d6ac57,train,Necklace,0,0,1,1,Wayne Noffsinger,https://www.flickr.com/photos/knottyboywayne/5947979452,https://creativecommons.org/licenses/by/2.0/
+e754c8a9d86998d5,train,Shoes,0.042,0,1,0.55,Zach Heller,https://www.flickr.com/photos/zachheller/4593353467,https://creativecommons.org/licenses/by/2.0/
+8b52b595f9d8f087,validation,Boots,0.399,0.477,0.891,0.929,F_A,https://www.flickr.com/photos/seelensturm/5476837834,https://creativecommons.org/licenses/by/2.0/
+9b2fe61d93b87250,train,Necklace,0.303,0,0.695,0.874,Espaço São José Liberto,https://www.flickr.com/photos/saojoseliberto/14682011273,https://creativecommons.org/licenses/by/2.0/
+edc6f2d320d3972f,train,Boots,0.383,0.444,0.748,1,sean hobson,https://www.flickr.com/photos/seanhobson/4061994161,https://creativecommons.org/licenses/by/2.0/
+ca4ca8736eeff1cf,test,High heels,0.076,0,0.915,0.944,Jamie,https://www.flickr.com/photos/jamiesrabbits/6767825747,https://creativecommons.org/licenses/by/2.0/
+b9f458b8d5600ba6,train,Necklace,0.153,0.034,1,0.905,Mercury Jane,https://www.flickr.com/photos/photokat/4934596837,https://creativecommons.org/licenses/by/2.0/
+07052cf7c80ecec5,train,Boots,0.599,0.223,0.997,0.957,License to Boot,https://www.flickr.com/photos/68697844@N08/10550357074,https://creativecommons.org/licenses/by/2.0/
+de3303434d46a045,test,Shoes,0,0,1,0.956,THOR,https://www.flickr.com/photos/geishaboy500/3234432773,https://creativecommons.org/licenses/by/2.0/
+f3f371a45b14c9a9,test,Boots,0,0,0.976,1,Josef Seibel,https://www.flickr.com/photos/josefseibel/4852979456,https://creativecommons.org/licenses/by/2.0/
+271124b70204e4f2,test,Shoes,0.002,0,0.988,1,TuscanyTrends,https://www.flickr.com/photos/tuscanytrends/4273833991,https://creativecommons.org/licenses/by/2.0/
+6a95f2f86dd5d512,train,Shoes,0.058,0.421,0.423,0.992,misskprimary,https://www.flickr.com/photos/misskprimary/1021439059,https://creativecommons.org/licenses/by/2.0/
+013ddda22aecf3d7,train,Necklace,0.27,0.616,0.733,0.976,AFGE,https://www.flickr.com/photos/afge/7336160538,https://creativecommons.org/licenses/by/2.0/
+16711154c48d9dc8,train,Necklace,0,0,0.843,1,Amy Jill Snook,https://www.flickr.com/photos/stillmoving/4052991490,https://creativecommons.org/licenses/by/2.0/
+3ff7d35149eb2f8e,validation,Boots,0.066,0.086,1,0.983,Yugo Sakai,https://www.flickr.com/photos/officek/3193836699,https://creativecommons.org/licenses/by/2.0/
+cd2501b2b5c9112a,train,Necklace,0.094,0,0.969,1,Svetlana van Uden,https://www.flickr.com/photos/svetlana-sieraden/5501046593,https://creativecommons.org/licenses/by/2.0/
+d525933ab7cd3db8,train,Shoes,0.2,0.102,0.836,0.588,Martin Stabenfeldt,https://www.flickr.com/photos/stabenfeldt/136108180,https://creativecommons.org/licenses/by/2.0/
+f5c6ee8d8078b70f,train,Shoes,0.133,0.11,0.913,0.892,Health Gauge,https://www.flickr.com/photos/healthgauge/21346906272,https://creativecommons.org/licenses/by/2.0/
+35d11e6b4a27b9a1,train,Necklace,0.032,0,0.987,0.675,sunshinecity,https://www.flickr.com/photos/sunshinecity/4644604673,https://creativecommons.org/licenses/by/2.0/
+0f8a4ac230c0cf52,train,Necklace,0,0.24,1,1,Melissa Ingram,https://www.flickr.com/photos/socialbutterflyjewellery/6962739961,https://creativecommons.org/licenses/by/2.0/
+8f9009c8520c0ba4,train,Sandals,0.334,0.223,0.675,0.688,Samantha Marx,https://www.flickr.com/photos/spam/3793942595,https://creativecommons.org/licenses/by/2.0/
+14a661b3189c8310,test,Shoes,0,0,1,1,Jeff Pape,https://www.flickr.com/photos/wrestlinggear/4382156129,https://creativecommons.org/licenses/by/2.0/
+95a879163d5bf9e7,test,Necklace,0.006,0,1,1,codepinkphoenix,https://www.flickr.com/photos/codepinkarizona/7227012838,https://creativecommons.org/licenses/by/2.0/
+70643cc1adff8be9,test,Shoes,0.145,0.037,0.529,0.794,Aimee Ardell,https://www.flickr.com/photos/aimeeardell/6592051917,https://creativecommons.org/licenses/by/2.0/
+6df7cd45d3d1fe16,train,Sandals,0,0,1,0.611,m01229,https://www.flickr.com/photos/39908901@N06/7028149119,https://creativecommons.org/licenses/by/2.0/
+99c83e60d5c85f18,train,Shoes,0.529,0.372,0.887,0.84,Derek Bridges,https://www.flickr.com/photos/derek_b/7085738427,https://creativecommons.org/licenses/by/2.0/
+5164d30946e61771,train,Necklace,0,0,1,1,Jana Lehmann,https://www.flickr.com/photos/feeliz/16152553338,https://creativecommons.org/licenses/by/2.0/
+c23c6fe55c27ac9c,train,Shoes,0.674,0.078,0.976,0.766,Jason Scragz,https://www.flickr.com/photos/scragz/130018303,https://creativecommons.org/licenses/by/2.0/
+1cab5267e3b42caa,train,Boots,0.289,0,0.823,0.951,Paul Wilkinson,https://www.flickr.com/photos/eepaul/14482319415/,https://creativecommons.org/licenses/by/2.0/
+45e8fccec19ce823,train,Boots,0.483,0.303,0.963,0.822,Adrián Pérez,https://www.flickr.com/photos/elgekonegro/5845752598,https://creativecommons.org/licenses/by/2.0/
+edc588a82878e8c4,test,Shoes,0.303,0.313,0.958,0.986,Ashley Van Haeften,https://www.flickr.com/photos/wikimediacommons/15805660263,https://creativecommons.org/licenses/by/2.0/
+325fc36cf89f2421,train,Necklace,0,0.008,1,0.933,Paul Long,https://www.flickr.com/photos/plong/3318668462,https://creativecommons.org/licenses/by/2.0/
+b73f89733ff80073,train,Necklace,0.299,0.311,0.792,0.842,Stadt Dortmund,https://www.flickr.com/photos/stadtdortmund/4416713960,https://creativecommons.org/licenses/by/2.0/
+2e34d2f76c2ba273,train,Necklace,0.235,0.454,0.771,0.785,Allan Donque,https://www.flickr.com/photos/allandonque/5563761272,https://creativecommons.org/licenses/by/2.0/
+b5ff90ca967578f7,test,Boots,0,0,1,1,Marcelo Braga,https://www.flickr.com/photos/elbragon/5524034558,https://creativecommons.org/licenses/by/2.0/
+861046fbb0d56f55,train,Shoes,0.699,0.315,1,1,Satish Krishnamurthy,https://www.flickr.com/photos/unlistedsightings/2100296210,https://creativecommons.org/licenses/by/2.0/
+589b302c30e302aa,train,Boots,0.615,0,0.865,0.959,Col Ford and Natasha de Vere,https://www.flickr.com/photos/col_and_tasha/6132482098,https://creativecommons.org/licenses/by/2.0/
+db640d23856fa00a,validation,Shoes,0,0.145,0.994,0.962,cdorobek,https://www.flickr.com/photos/cdorobek/18975600829,https://creativecommons.org/licenses/by/2.0/
+f1d03d46afd5ab17,test,Shoes,0.423,0.122,0.72,0.67,martakat83,https://www.flickr.com/photos/martakat/14375510087,https://creativecommons.org/licenses/by/2.0/
+c42c988fdc9bcfdc,train,Shoes,0.197,0.391,0.672,1,gurugu,https://www.flickr.com/photos/26375237@N05/11116714313,https://creativecommons.org/licenses/by/2.0/
+764b7a05c634c23f,test,High heels,0,0,1,1,Miccostumes Cosplay Shop,https://www.flickr.com/photos/miccostumes/7641480772,https://creativecommons.org/licenses/by/2.0/
+fcef718d759e43eb,train,Necklace,0.232,0.252,0.464,1,tu Foto con el Presidente,https://www.flickr.com/photos/tufotoconelpresidente/12932498524,https://creativecommons.org/licenses/by/2.0/
+5d5f22bee18a7e30,train,Shoes,0.288,0,0.72,0.803,Mark McFadden,https://www.flickr.com/photos/mcfadden1978/7180744909,https://creativecommons.org/licenses/by/2.0/
+514ba3036ecadccf,test,Shoes,0.2,0.269,0.874,0.968,James Lee,https://www.flickr.com/photos/jronaldlee/4489477579,https://creativecommons.org/licenses/by/2.0/
+1aa0239be7856170,train,Boots,0.048,0.13,0.497,1,antony_mayfield,https://www.flickr.com/photos/antonymayfield/9554043254,https://creativecommons.org/licenses/by/2.0/
+51831cb59bfbb904,train,Boots,0.268,0.32,0.751,0.87,Hector Alejandro,https://www.flickr.com/photos/hectoralejandro/5403819201,https://creativecommons.org/licenses/by/2.0/
+fdfeba04b2bff453,train,High heels,0.341,0.051,0.975,0.996,Geneva Vanderzeil apairandasparediy.com,https://www.flickr.com/photos/66755335@N05/7368622766,https://creativecommons.org/licenses/by/2.0/
+a64d861a6eb16732,train,Necklace,0,0,1,1,Vera Kleist Thom,https://www.flickr.com/photos/beadingvera/9581731911,https://creativecommons.org/licenses/by/2.0/
+141b53cfb18990ca,validation,Shoes,0.123,0,1,1,Hajime NAKANO,https://www.flickr.com/photos/jetalone/4547101211,https://creativecommons.org/licenses/by/2.0/
+fa9ba77d23f3a8b9,train,Necklace,0.094,0.505,0.734,1,Felipe Pilotto,https://www.flickr.com/photos/67548743@N02/7406023108,https://creativecommons.org/licenses/by/2.0/
+80fb26947de5567d,train,Necklace,0.318,0.004,0.879,0.96,Lesley Chandler,https://www.flickr.com/photos/funkyartqueen/5606210996,https://creativecommons.org/licenses/by/2.0/
+31e22c2fcd8db0b1,train,Boots,0.122,0.432,0.406,0.983,Elvert Barnes,https://www.flickr.com/photos/perspective/40295164,https://creativecommons.org/licenses/by/2.0/
+9ca9cf401f11fa56,test,Shoes,0.413,0.109,0.862,0.749,Wesley Fryer,https://www.flickr.com/photos/wfryer/6032672343,https://creativecommons.org/licenses/by/2.0/
+38c989fe87079486,train,Necklace,0.065,0.02,0.407,0.587,Michela Simoncini,https://www.flickr.com/photos/comunicati/15139149051/,https://creativecommons.org/licenses/by/2.0/
+2bca540321ac4c07,train,Shoes,0.205,0.235,1,0.977,raneko,https://www.flickr.com/photos/raneko/19606433528,https://creativecommons.org/licenses/by/2.0/
+556a83a63e1d9832,test,Shoes,0.409,0.045,0.842,0.782,Jennifer Boyer,https://www.flickr.com/photos/jenniferboyer/4592610331,https://creativecommons.org/licenses/by/2.0/
+4d96bf406370a572,train,Sandals,0.073,0.254,0.88,0.691,cdorobek,https://www.flickr.com/photos/cdorobek/14013080729,https://creativecommons.org/licenses/by/2.0/
+4b61c47ee9ceb6f6,train,Shoes,0.129,0,1,0.829,star athena,https://www.flickr.com/photos/starathena/1409948388,https://creativecommons.org/licenses/by/2.0/
+ed13bfbc6d7bc3d2,test,Boots,0.02,0.026,0.995,1,Fernando Carrizo,https://www.flickr.com/photos/fernandocarrizo/8559590293,https://creativecommons.org/licenses/by/2.0/
+d573fd65371c770e,test,Sandals,0,0.31,0.977,1,Project Zaldivar26,https://www.flickr.com/photos/projectzaldivar26/5406552991,https://creativecommons.org/licenses/by/2.0/
+b697fb255dbcbdf3,train,Necklace,0.22,0,1,0.733,Erin Singleton,https://www.flickr.com/photos/erins/7230562498/,https://creativecommons.org/licenses/by/2.0/
+4950bd76ae91b493,test,Sandals,0.077,0,0.488,1,Steven Miller,https://www.flickr.com/photos/shmiller/14307794937,https://creativecommons.org/licenses/by/2.0/
+bc0570c1a055c8db,train,Shoes,0,0.012,0.499,0.481,Mark B. Schlemmer,https://www.flickr.com/photos/mbschlemmer/19781192893,https://creativecommons.org/licenses/by/2.0/
+09103bf19a2b87bf,train,Boots,0.17,0.346,0.621,0.96,Brian Boucheron,https://www.flickr.com/photos/bert_m_b/8522555316,https://creativecommons.org/licenses/by/2.0/
+58fdef1f2fef1121,train,Boots,0,0.184,1,0.963,Paul Wilkinson,https://www.flickr.com/photos/eepaul/14481097384,https://creativecommons.org/licenses/by/2.0/
+ffc9c384a4060ced,train,Necklace,0.374,0,0.629,0.902,Jennifer C.,https://www.flickr.com/photos/29638108@N06/5353871094,https://creativecommons.org/licenses/by/2.0/
+295d62c9f7ef6e7a,train,Necklace,0,0,0.983,1,LollyKnit,https://www.flickr.com/photos/lollyknit/528040949,https://creativecommons.org/licenses/by/2.0/
+bf28aef1c614c653,train,High heels,0.595,0.456,1,1,Marina Aguiar,https://www.flickr.com/photos/12725519@N07/5595662920,https://creativecommons.org/licenses/by/2.0/
+d97f21fd36bfc2e9,train,Necklace,0,0,1,1,Jana Lehmann,https://www.flickr.com/photos/feeliz/4754668760,https://creativecommons.org/licenses/by/2.0/
+3bf11e1c026593b2,train,Necklace,0.106,0,1,1,Pam&#x27;s Touch Art Jewelry,https://www.flickr.com/photos/peachesartisthtml/18840560955,https://creativecommons.org/licenses/by/2.0/
+a54e29a1d6b320a5,train,Necklace,0,0,1,0.997,Mélanie Gautronneau,https://www.flickr.com/photos/zarzamel/5986863893,https://creativecommons.org/licenses/by/2.0/
+4504f1413b3162fb,train,Boots,0.169,0.194,0.748,1,A Continuous Lean,https://www.flickr.com/photos/mkwilliams/6499877311,https://creativecommons.org/licenses/by/2.0/
+db2b312ca617bcb5,test,Boots,0.205,0.158,1,0.858,Lee Coursey,https://www.flickr.com/photos/leeco/3164236024,https://creativecommons.org/licenses/by/2.0/
+4f7111413fecde01,test,High heels,0.133,0.263,0.604,0.774,B Hartford J Strong,https://www.flickr.com/photos/barbara-james/3685048807,https://creativecommons.org/licenses/by/2.0/
+0cf7f1969338d7a1,train,Sandals,0,0.012,0.754,0.457,Marta Reche,https://www.flickr.com/photos/98638788@N08/14716553684/,https://creativecommons.org/licenses/by/2.0/
+0780c7637c108f34,train,Boots,0.47,0,0.814,1,BIG TOE,https://www.flickr.com/photos/85835212@N00/322012834,https://creativecommons.org/licenses/by/2.0/
+1b5e7bf2756733ec,test,Sandals,0.018,0.196,0.699,1,Kat Rowland,https://www.flickr.com/photos/krikketgirl/662464969,https://creativecommons.org/licenses/by/2.0/
+01756a5b593e1de1,validation,Necklace,0.349,0.429,0.748,1,drcliffordchoi,https://www.flickr.com/photos/doctorcliff/9096174248,https://creativecommons.org/licenses/by/2.0/
+7ff25ab5dba9cdfb,train,High heels,0.011,0.086,0.993,0.899,HeelsandFeet,https://www.flickr.com/photos/18942468@N00/410773546,https://creativecommons.org/licenses/by/2.0/
+432b418290eec733,validation,Sandals,0.472,0.298,0.802,0.843,Tricôs da Minha Blythe ♡,https://www.flickr.com/photos/minhablythe/5376938028,https://creativecommons.org/licenses/by/2.0/
+4dd9f1775325f740,test,Necklace,0.285,0.504,0.668,0.904,Veronica ML,https://www.flickr.com/photos/nycgal/23364080,https://creativecommons.org/licenses/by/2.0/
+c3246eb776d7ad48,train,Sandals,0.138,0,0.806,0.691,camay,https://www.flickr.com/photos/camay/10770963883,https://creativecommons.org/licenses/by/2.0/
+7e1999d375115823,train,Sandals,0.167,0.267,0.786,0.912,Nicole  Beauchamp,https://www.flickr.com/photos/nicole_beauchamp/19975544121,https://creativecommons.org/licenses/by/2.0/
+798baac02db5ab8a,train,Necklace,0.056,0.025,1,0.919,Mercury Jane,https://www.flickr.com/photos/photokat/4934596745,https://creativecommons.org/licenses/by/2.0/
+33b1a64ab73882ba,train,High heels,0,0.167,0.555,0.87,Abigail Silvester,https://www.flickr.com/photos/62418070@N00/5148456548,https://creativecommons.org/licenses/by/2.0/
+8499bddcddb26bc3,test,Sandals,0.013,0,0.604,1,AliceTheObssedSewist,https://www.flickr.com/photos/alicetheobsessedsewist/7243090830,https://creativecommons.org/licenses/by/2.0/
+92504c8209a7b85d,train,Necklace,0.246,0,0.637,0.748,Annie Pilon,https://www.flickr.com/photos/anniehp/4310618440,https://creativecommons.org/licenses/by/2.0/
+093327a11fef984c,train,Boots,0.563,0,0.997,1,jayneandd,https://www.flickr.com/photos/jayneandd/4169023580,https://creativecommons.org/licenses/by/2.0/
+39c9cc7b9676bed6,train,Necklace,0.264,0.544,0.662,0.96,danor shtruzman,https://www.flickr.com/photos/danor_shtruzman/11139756804,https://creativecommons.org/licenses/by/2.0/
+7742320effd731be,train,Boots,0.001,0.334,0.324,0.999,The U.S. Army,https://www.flickr.com/photos/soldiersmediacenter/2105929874,https://creativecommons.org/licenses/by/2.0/
+17a77bc250b34873,train,Boots,0.374,0.653,0.774,1,fervent-adepte-de-la-mode,https://www.flickr.com/photos/51528537@N08/8317443851,https://creativecommons.org/licenses/by/2.0/
+506d49e8ce71ead1,train,Necklace,0.352,0.473,0.848,1,Frank Kovalchek,https://www.flickr.com/photos/72213316@N00/2690977687,https://creativecommons.org/licenses/by/2.0/
+03fc80d262edb02e,train,Necklace,0.372,0,0.64,0.953,Glen Edelson,https://www.flickr.com/photos/glenirah/4316178199,https://creativecommons.org/licenses/by/2.0/
+566acb8da5cde5ce,train,Necklace,0.249,0.688,0.735,1,Frodo1977,https://www.flickr.com/photos/31579017@N04/10277004556,https://creativecommons.org/licenses/by/2.0/
+3c9728551979294e,train,Necklace,0.221,0,0.85,0.975,Hopkins Center,https://www.flickr.com/photos/hopkinscenter/16631732276,https://creativecommons.org/licenses/by/2.0/
+9c6c5026c0cd95a5,test,Boots,0,0.368,0.449,0.819,Exercise Tradewinds 2009,https://www.flickr.com/photos/36122696@N08/3343431158/,https://creativecommons.org/licenses/by/2.0/
+338465f040f0fb0e,train,Necklace,0.506,0,0.979,0.841,Valeria Myrusso,https://www.flickr.com/photos/111467108@N03/11365793404,https://creativecommons.org/licenses/by/2.0/
+fe71143136dbb004,train,Necklace,0.132,0.299,0.641,0.685,Sarah,https://www.flickr.com/photos/zebrashatehail/4255548159,https://creativecommons.org/licenses/by/2.0/
+6d38c572ee867174,train,Necklace,0.234,0.495,0.882,1,"Kurman Communications, Inc.",https://www.flickr.com/photos/kurmanphotos/14668786400,https://creativecommons.org/licenses/by/2.0/
+419e832226a3fe20,train,Boots,0.247,0.008,0.886,1,smittenkittenorig,https://www.flickr.com/photos/smittenkittenoriginals/7045757007,https://creativecommons.org/licenses/by/2.0/
+c8d615053da2d197,train,Necklace,0.0,0,1,1,erin leigh mcconnell,https://www.flickr.com/photos/balladist/2785099399,https://creativecommons.org/licenses/by/2.0/
+fa3dfbb133a31603,train,Necklace,0.268,0.42,0.74,0.938,Universidad de Chile,https://www.flickr.com/photos/uchile/8187264311,https://creativecommons.org/licenses/by/2.0/
+0b81dfbdd04fe22f,train,Necklace,0,0,1,1,Melissa Ingram,https://www.flickr.com/photos/socialbutterflyjewellery/18260223566,https://creativecommons.org/licenses/by/2.0/
+c5ba5c9cd07de1a1,train,Necklace,0.245,0.434,0.616,1,Bruno Caimi,https://www.flickr.com/photos/bruno_brujah/10537499873,https://creativecommons.org/licenses/by/2.0/
+835422e9ce5c4fb8,train,High heels,0.262,0.307,0.647,0.784,Lynn B,https://www.flickr.com/photos/lynnsta/2198547840,https://creativecommons.org/licenses/by/2.0/
+5bac6250f91fc104,train,High heels,0.06,0.3,0.717,0.91,Hernán García Crespo,https://www.flickr.com/photos/subzonica/15115171260,https://creativecommons.org/licenses/by/2.0/
+147c3078902634d1,test,High heels,0,0.01,1,1,maleva apaixonada,https://www.flickr.com/photos/malevagotica/4483015054,https://creativecommons.org/licenses/by/2.0/
+268e38d3d58d4b49,train,Necklace,0.42,0.51,0.703,1,TJStamp,https://www.flickr.com/photos/mogwai_83/335529580,https://creativecommons.org/licenses/by/2.0/
+146535a800570998,validation,High heels,0,0,1,1,Sodanie Chea,https://www.flickr.com/photos/sodaniechea/7608061592,https://creativecommons.org/licenses/by/2.0/
+431193ae693c5bac,train,High heels,0.289,0.111,0.917,0.643,tanna valentine,https://www.flickr.com/photos/tannavalentine/7828670796,https://creativecommons.org/licenses/by/2.0/
+1615f22b7115f133,train,Boots,0.44,0.016,0.918,0.923,B.,https://www.flickr.com/photos/bmente/4397271334,https://creativecommons.org/licenses/by/2.0/
+c67bc0b6eaa8c883,train,Sandals,0.164,0,0.892,0.5,Sasha Asensio,https://www.flickr.com/photos/sashaes/16669758762/,https://creativecommons.org/licenses/by/2.0/
+252ab0ba788a2f45,train,Sandals,0.276,0.054,0.986,0.708,Gert Vandermosten,https://www.flickr.com/photos/104999392@N02/16394908694,https://creativecommons.org/licenses/by/2.0/
+a0cd5f983379619d,train,Sandals,0.05,0,1,1,Heather,https://www.flickr.com/photos/verybadlady/1596723146,https://creativecommons.org/licenses/by/2.0/
+3618ee6972fbc38b,train,Necklace,0.198,0.467,0.707,1,CreaFuturo,https://www.flickr.com/photos/creafuturo/4532288642,https://creativecommons.org/licenses/by/2.0/
+5de93273819eb92a,train,Sandals,0.092,0.158,0.582,0.856,HeelsandFeet,https://www.flickr.com/photos/18942468@N00/350727205,https://creativecommons.org/licenses/by/2.0/
+59f570625eb88ebc,train,Necklace,0,0,0.99,1,Craft Scotland,https://www.flickr.com/photos/craftscotland/8191179482,https://creativecommons.org/licenses/by/2.0/
+087d092a24c2e067,train,Boots,0.126,0.068,0.491,0.96,Jonas Nordström,https://www.flickr.com/photos/windyjonas/16879458562,https://creativecommons.org/licenses/by/2.0/
+7f2edfd24db94981,train,Boots,0.624,0.422,0.981,1,fervent-adepte-de-la-mode,https://www.flickr.com/photos/51528537@N08/4751848506,https://creativecommons.org/licenses/by/2.0/
+0334ad5149a3ba9d,train,Necklace,0.136,0.327,0.852,0.797,Michelle Yao,https://www.flickr.com/photos/halloweencostumes2011/6845599663,https://creativecommons.org/licenses/by/2.0/
+dd64f327bdb5f965,train,Necklace,0.241,0.609,0.686,1,Die Grünen Kärnten,https://www.flickr.com/photos/gruenekaernten/16299907346,https://creativecommons.org/licenses/by/2.0/
+e912317ac77bbfeb,train,Necklace,0.305,0.548,0.736,1,Julian Carvajal,https://www.flickr.com/photos/31381897@N03/4988509495,https://creativecommons.org/licenses/by/2.0/
+2842b4faca2d2d08,test,Boots,0.018,0,1,0.937,Camera Eye Photography,https://www.flickr.com/photos/camera_is_a_mirror_with_memory/16512624349,https://creativecommons.org/licenses/by/2.0/
+017671b01ca990c8,train,High heels,0.404,0.195,0.922,0.809,Yaiza Martinez,https://www.flickr.com/photos/29388713@N04/9470886598,https://creativecommons.org/licenses/by/2.0/
+0b5bf3274ad9bebe,test,Boots,0.574,0,0.908,1,Casey Marshall,https://www.flickr.com/photos/rsdio/5264703599/,https://creativecommons.org/licenses/by/2.0/
+64451e3bd5e9c562,train,High heels,0.546,0,0.977,0.639,Lauren Friedman,https://www.flickr.com/photos/lauren_hannah/8708769109,https://creativecommons.org/licenses/by/2.0/
+932e18c478a52dc0,train,Necklace,0.032,0.074,0.97,0.887,dbgg1979,https://www.flickr.com/photos/dbgg1979/3722978941,https://creativecommons.org/licenses/by/2.0/
+27c8ce24fbc006c7,train,Sandals,0,0.141,0.703,0.434,Autumn Mason,https://www.flickr.com/photos/95302560@N03/9314084137,https://creativecommons.org/licenses/by/2.0/
+2f67254cf9420618,train,Necklace,0.232,0.527,0.833,0.986,Foto Supplies,https://www.flickr.com/photos/oakleystudios/4670601104,https://creativecommons.org/licenses/by/2.0/
+a60afaecbfee6449,train,High heels,0.11,0.314,1,1,janebelindasmith,https://www.flickr.com/photos/near_fantastica/3831493080,https://creativecommons.org/licenses/by/2.0/
+040da6a5aa083e48,train,Necklace,0.356,0.284,0.724,0.854,Piyan Designs,https://www.flickr.com/photos/piyandesigns/5592968407,https://creativecommons.org/licenses/by/2.0/
+a62f3b357796528c,test,Sandals,0.051,0.051,1,1,Rhonda,https://www.flickr.com/photos/rhonlynn/4673365884,https://creativecommons.org/licenses/by/2.0/
+5cae3179b9139624,train,Boots,0.286,0.02,0.954,0.812,Jessica Spengler,https://www.flickr.com/photos/wordridden/5067669030,https://creativecommons.org/licenses/by/2.0/
+3d25f76f1a13a261,train,Necklace,0,0,0.739,0.98,La Pollera La única revista cultural ciudadana,https://www.flickr.com/photos/lapollera/3172608604,https://creativecommons.org/licenses/by/2.0/
+016e2ae8aeb7f814,train,Necklace,0,0.374,0.976,0.957,A.Davey,https://www.flickr.com/photos/adavey/2130292694,https://creativecommons.org/licenses/by/2.0/
+5e187249ebeef984,test,Boots,0.068,0.071,0.969,0.98,TanSenpai,https://www.flickr.com/photos/33895400@N08/4542000855,https://creativecommons.org/licenses/by/2.0/
+5364f440782807bc,train,High heels,0.443,0.567,0.947,0.929,Annie Mole,https://www.flickr.com/photos/anniemole/3233722630,https://creativecommons.org/licenses/by/2.0/
+cd1b665ff17cea2b,test,Necklace,0.203,0.001,0.867,0.974,Jennifer C.,https://www.flickr.com/photos/29638108@N06/6586724173,https://creativecommons.org/licenses/by/2.0/
+da246c270668e34e,train,Necklace,0.03,0,1,1,Candy Hargett,https://www.flickr.com/photos/candylynn/3480191406/,https://creativecommons.org/licenses/by/2.0/
+038bb36ed822c229,train,Necklace,0.301,0.429,0.741,1,Jessie Pearl,https://www.flickr.com/photos/terwilliger911/5322076930,https://creativecommons.org/licenses/by/2.0/
+24463dbd80e9c13c,train,High heels,0,0,1,0.9,Grannies Kitchen,https://www.flickr.com/photos/grannieskitchen/6020385113,https://creativecommons.org/licenses/by/2.0/
+507320ce275ab645,train,Necklace,0.38,0.331,0.624,1,maria del carmen  gomez,https://www.flickr.com/photos/mamengomez/10909981513,https://creativecommons.org/licenses/by/2.0/
+65811bd9a258983f,train,High heels,0.462,0.052,0.913,0.554,Lisa@28,https://www.flickr.com/photos/106088054@N02/12310215723,https://creativecommons.org/licenses/by/2.0/
+7214104090f69246,validation,Sandals,0,0.194,0.575,0.996,tajai,https://www.flickr.com/photos/cayce/20037674,https://creativecommons.org/licenses/by/2.0/
+1b2912f3bc70b2bf,train,Necklace,0,0.193,0.876,1,Samantha,https://www.flickr.com/photos/s-a-m/420234298,https://creativecommons.org/licenses/by/2.0/
+f9d393807c3f48bf,train,Necklace,0.096,0,0.844,0.538,Holly Williams,https://www.flickr.com/photos/hollyleighanncatastrophe/8311576550,https://creativecommons.org/licenses/by/2.0/
+131914199fd677fd,train,Boots,0.343,0.455,0.653,0.942,Savanna Lee,https://www.flickr.com/photos/bootstrutbarbara/17341141095,https://creativecommons.org/licenses/by/2.0/
+208541d2b9fdf10f,train,Necklace,0.257,0.54,0.757,0.873,Lancaster Litfest,https://www.flickr.com/photos/litfest/4690386629,https://creativecommons.org/licenses/by/2.0/
+ed85c6cf3b4d034c,train,High heels,0.536,0.272,0.838,0.883,Savanna Lee,https://www.flickr.com/photos/bootstrutbarbara/17403186946,https://creativecommons.org/licenses/by/2.0/
+82a448b8c44d2508,test,Necklace,0.261,0.5,0.77,1,alamosbasement,https://www.flickr.com/photos/alamosbasement/3704558963,https://creativecommons.org/licenses/by/2.0/
+05caf326f4a56a53,train,Necklace,0.053,0,0.824,1,Amy Jill Snook,https://www.flickr.com/photos/stillmoving/5120835632/,https://creativecommons.org/licenses/by/2.0/
+f5c5dcd816cd9df5,test,Necklace,0.186,0,0.706,1,libby rosof,https://www.flickr.com/photos/libbyrosof/2600693061,https://creativecommons.org/licenses/by/2.0/
+7274e66f0849740a,validation,Sandals,0.142,0.282,0.61,0.99,Klearchos Kapoutsis,https://www.flickr.com/photos/klearchos/3601744848,https://creativecommons.org/licenses/by/2.0/
+00a9345ff161486f,train,Boots,0,0.05,0.886,0.736,planet_oleary,https://www.flickr.com/photos/planet_oleary/4506901784,https://creativecommons.org/licenses/by/2.0/
+01993a4a820e92e7,train,Necklace,0.386,0.491,0.831,0.85,Tammy McGary,https://www.flickr.com/photos/47152453@N07/6633042103,https://creativecommons.org/licenses/by/2.0/
+f547b3b835dad893,train,Boots,0.282,0.139,0.669,1,Dan Nguyen,https://www.flickr.com/photos/zokuga/5817799375,https://creativecommons.org/licenses/by/2.0/
+6206d260de731658,train,Boots,0.392,0.048,0.802,0.886,Ozzy Delaney,https://www.flickr.com/photos/24931020@N02/15473515394,https://creativecommons.org/licenses/by/2.0/
+79e8a5315cfa2d56,train,Necklace,0.408,0,0.733,0.623,sputnik mi amor_,https://www.flickr.com/photos/santi_nor/5847539466,https://creativecommons.org/licenses/by/2.0/
+13566cb9a81c9c7f,train,High heels,0.196,0.126,0.843,0.851,Ines Hegedus-Garcia,https://www.flickr.com/photos/miamism/6009480447,https://creativecommons.org/licenses/by/2.0/
+1807a9612e7bd977,train,High heels,0.05,0.216,0.675,0.63,Roy  Ornelas,https://www.flickr.com/photos/roy_ornelas/11778382054,https://creativecommons.org/licenses/by/2.0/
+04b6dfcdf110a544,train,Necklace,0.015,0,0.818,0.916,UCFFool,https://www.flickr.com/photos/ucffool/8061015293,https://creativecommons.org/licenses/by/2.0/
+efe4c7e48787efaa,train,High heels,0,0.23,0.426,0.92,Paola Sucato,https://www.flickr.com/photos/ci_polla/5030844067,https://creativecommons.org/licenses/by/2.0/
+337402b98de9d38c,train,Necklace,0.339,0.382,0.635,0.963,Pat Loika,https://www.flickr.com/photos/patloika/4895605239,https://creativecommons.org/licenses/by/2.0/
+9b9b20a0074fbd3c,train,High heels,0.169,0.123,1,1,Sheila Thomson,https://www.flickr.com/photos/sheilaellen/111376090,https://creativecommons.org/licenses/by/2.0/
+1abb7177a1f71385,train,Necklace,0.153,0,0.714,0.818,Mirymah ~✿,https://www.flickr.com/photos/all7lwa/16725288892,https://creativecommons.org/licenses/by/2.0/
+c8fb1e0cfadb9691,train,Necklace,0.403,0,0.789,1,•● Atelier Encantado ●•,https://www.flickr.com/photos/atelier-encantado/141884828,https://creativecommons.org/licenses/by/2.0/
+e1a9d37751e489f4,test,Necklace,0.243,0.313,0.705,0.755,Luiz Gustavo Leme,https://www.flickr.com/photos/luizgustavoleme/5218253315,https://creativecommons.org/licenses/by/2.0/
+4287fb387a363c94,validation,High heels,0.125,0.283,0.782,0.867,Amélie Verleene,https://www.flickr.com/photos/128410271@N05/15601159463,https://creativecommons.org/licenses/by/2.0/
+912a5e1465d06c76,train,High heels,0.071,0.013,0.45,0.838,Fashionby He,https://www.flickr.com/photos/fashionbyhe/6866066665,https://creativecommons.org/licenses/by/2.0/
+0d54123ed2023f01,train,High heels,0.161,0.232,0.654,0.867,bluesbby,https://www.flickr.com/photos/17367470@N05/19359695964,https://creativecommons.org/licenses/by/2.0/
+94a112aea9fec192,train,Sandals,0.379,0.489,0.915,0.901,Mike Mozart,https://www.flickr.com/photos/jeepersmedia/14822421191,https://creativecommons.org/licenses/by/2.0/
+002c9717516c2956,train,Boots,0.518,0.09,0.751,0.975,Barbro Andersen,https://www.flickr.com/photos/barbroandersen/4044380326,https://creativecommons.org/licenses/by/2.0/
+77e649173253a1e0,train,Necklace,0.082,0.014,0.97,1,Ann Porteus,https://www.flickr.com/photos/sidewalk_tribal_galleries/2526618091,https://creativecommons.org/licenses/by/2.0/
+4117d4bc4726c763,train,Boots,0.389,0.343,0.834,0.939,Andrey,https://www.flickr.com/photos/akras/4124226440,https://creativecommons.org/licenses/by/2.0/
+8ec57f50f69463c1,train,Sandals,0.063,0.238,0.713,1,Janisha S,https://www.flickr.com/photos/janishaluv/5719824568,https://creativecommons.org/licenses/by/2.0/
+a987fcf3b6cb0db0,train,Sandals,0,0.204,0.784,0.869,Ariff Ahmad Tajuddin,https://www.flickr.com/photos/simply01/8404708720,https://creativecommons.org/licenses/by/2.0/
+31f2f088a702d3c3,train,Necklace,0.211,0.413,0.714,0.948,Lauren Friedman,https://www.flickr.com/photos/lauren_hannah/15397695636,https://creativecommons.org/licenses/by/2.0/
+02f8d6115f3ea330,train,Necklace,0.217,0,0.951,1,Karen,https://www.flickr.com/photos/56832361@N00/5087031334,https://creativecommons.org/licenses/by/2.0/
+1040586105f7242b,train,Necklace,0.011,0.098,1,0.91,Nice Teixeira,https://www.flickr.com/photos/amodelista/5674182345,https://creativecommons.org/licenses/by/2.0/
+37e1ade5fa536444,train,Necklace,0.116,0,0.746,0.98,Reciclado Creativo,https://www.flickr.com/photos/99012508@N06/15580384877,https://creativecommons.org/licenses/by/2.0/
+0e928501c1320cd6,train,Boots,0,0.129,0.869,1,Deb Nystrom,https://www.flickr.com/photos/stella12/16211388284,https://creativecommons.org/licenses/by/2.0/
+e59996d5c68ed855,train,Necklace,0.263,0.573,0.917,1,York College ISLGP,https://www.flickr.com/photos/65767546@N08/8450822404,https://creativecommons.org/licenses/by/2.0/
+d58594e9169a0f94,test,Necklace,0.115,0.044,0.69,0.578,Steve Browne &amp; John Verkleir,https://www.flickr.com/photos/proxyindian/15170354821,https://creativecommons.org/licenses/by/2.0/
+e2781a3f09d9836f,test,Boots,0,0.273,0.959,1,Linus Bohman,https://www.flickr.com/photos/bohman/268423418,https://creativecommons.org/licenses/by/2.0/
+b7d604c0f497cecf,validation,Necklace,0.171,0.559,0.74,0.963,Glen Edelson,https://www.flickr.com/photos/glenirah/4953114704,https://creativecommons.org/licenses/by/2.0/
+fb631f6c35018725,train,Necklace,0.508,0.219,1,0.855,Sakurako Blackhall,https://www.flickr.com/photos/125830115@N03/14555727322,https://creativecommons.org/licenses/by/2.0/
+654ab2fad245edfa,train,Sandals,0.166,0.06,0.789,0.925,hobvias sudoneighm,https://www.flickr.com/photos/striatic/303338246,https://creativecommons.org/licenses/by/2.0/
+ccadda6cd835c9b0,train,Necklace,0,0,0.989,1,denise carbonell,https://www.flickr.com/photos/denisecarbonell/8201457756,https://creativecommons.org/licenses/by/2.0/
+03146c9a77296809,train,Necklace,0,0.007,1,0.911,MAURO CATEB,https://www.flickr.com/photos/mauroescritor/6399133629,https://creativecommons.org/licenses/by/2.0/
+3500de53b7a80395,train,Necklace,0.227,0.023,0.685,0.868,Faith Sweetened Style,https://www.flickr.com/photos/faithsweetstyle/13179275123,https://creativecommons.org/licenses/by/2.0/
+d45fe673777b1b1a,train,Necklace,0.188,0.444,0.751,0.865,KathyC81,https://www.flickr.com/photos/30616203@N06/4917554846,https://creativecommons.org/licenses/by/2.0/
+d1d4c72a10d695cc,train,Necklace,0,0.047,1,1,slgckgc,https://www.flickr.com/photos/slgc/8409131352,https://creativecommons.org/licenses/by/2.0/
+20e19831c6cdab37,train,Necklace,0.018,0.051,0.994,0.958,Annie Pilon,https://www.flickr.com/photos/anniehp/4340531899,https://creativecommons.org/licenses/by/2.0/
+c2d838c8fd6a2be3,train,Necklace,0.122,0,0.92,1,Ann Porteus,https://www.flickr.com/photos/sidewalk_tribal_galleries/5205755334,https://creativecommons.org/licenses/by/2.0/
+86c9470d6f0520a1,train,High heels,0.065,0.03,0.734,0.964,Tarra Layne,https://www.flickr.com/photos/tarralayne/14818065547,https://creativecommons.org/licenses/by/2.0/
+e7953c2812e11580,train,Necklace,0.232,0.293,0.499,0.949,Laura,https://www.flickr.com/photos/lilastharoshe/11034078864,https://creativecommons.org/licenses/by/2.0/
+07313d58d397d7d3,train,Sandals,0.296,0.416,0.963,0.822,Philippe AMIOT,https://www.flickr.com/photos/philippeamiot/8207433535,https://creativecommons.org/licenses/by/2.0/
+617972ff9a2c82dd,validation,Boots,0.51,0.514,0.862,0.985,Marina Torchiari,https://www.flickr.com/photos/marinitatorok/3269962971,https://creativecommons.org/licenses/by/2.0/
+d2dab6c45e1e0fc0,train,Necklace,0.206,0,0.887,1,InExtremiss,https://www.flickr.com/photos/inextremiss/4386940813,https://creativecommons.org/licenses/by/2.0/
+19ade8b7caf20f21,train,Boots,0.243,0.116,0.81,1,Miccostumes Cosplay Shop,https://www.flickr.com/photos/miccostumes/7634628790,https://creativecommons.org/licenses/by/2.0/
+0e8051013ab82cf5,train,Sandals,0.023,0.361,0.636,0.751,Nantaskart!,https://www.flickr.com/photos/nantaskart/61708174,https://creativecommons.org/licenses/by/2.0/
+63f9446e21aa4506,train,Necklace,0.293,0.443,0.643,0.968,3:19,https://www.flickr.com/photos/319/3111477854,https://creativecommons.org/licenses/by/2.0/
+d1be7f8a18cd6523,train,High heels,0.065,0.486,0.469,0.991,aNdrzej cH.,https://www.flickr.com/photos/cobraverde/3490179331,https://creativecommons.org/licenses/by/2.0/
+0e15dcdbd3fa4fe7,train,Necklace,0.044,0,0.361,0.722,826 PARANORMAL,https://www.flickr.com/photos/nespirit/4766694734,https://creativecommons.org/licenses/by/2.0/
+d6a952da8ce12911,train,Necklace,0.29,0.408,0.626,0.997,Ashley Webb,https://www.flickr.com/photos/xlordashx/13804582174,https://creativecommons.org/licenses/by/2.0/
+9f18677cc988733d,train,Necklace,0.381,0,0.921,0.993,Bob Marvin,https://www.flickr.com/photos/25605294@N00/3991783954,https://creativecommons.org/licenses/by/2.0/
+36a687c94208fae6,train,Boots,0.02,0.075,0.76,1,Manuel Cacciatori,https://www.flickr.com/photos/manueluna/4454539032,https://creativecommons.org/licenses/by/2.0/
+5899e44229987806,train,Boots,0.33,0.381,1,0.914,Mark Guim,https://www.flickr.com/photos/mackarus/4201940258,https://creativecommons.org/licenses/by/2.0/
+e76b21e0945e5c3a,validation,High heels,0.158,0.45,0.741,0.927,Dana Lookadoo,https://www.flickr.com/photos/pixelposition/5831608504,https://creativecommons.org/licenses/by/2.0/
+00f366577abdc092,train,Necklace,0,0,0.94,0.694,Jacky W.,https://www.flickr.com/photos/mediatejack/205447259,https://creativecommons.org/licenses/by/2.0/
+461391e6c0cfee4d,train,Sandals,0.273,0.247,0.796,0.879,Rachel Kramer Bussel,https://www.flickr.com/photos/rkbcupcakes/2586726580,https://creativecommons.org/licenses/by/2.0/
+03820e21877ec764,train,Necklace,0.347,0,0.97,0.68,merec0,https://www.flickr.com/photos/merec0/4815050322,https://creativecommons.org/licenses/by/2.0/
+3c4df0482728661b,train,Necklace,0.175,0.202,0.56,1,Melissa Hillier,https://www.flickr.com/photos/77423179@N02/8565975830,https://creativecommons.org/licenses/by/2.0/
+ac9d6046c4eb15a5,train,Sandals,0.182,0,0.877,0.953,william,https://www.flickr.com/photos/25165317@N02/19609321220,https://creativecommons.org/licenses/by/2.0/
+3688e29ee78ed47f,train,Sandals,0.013,0,0.661,1,Thomas Kohler,https://www.flickr.com/photos/mecklenburg/8600497894,https://creativecommons.org/licenses/by/2.0/
+0139261f6ee1ad08,train,Necklace,0.175,0.403,0.63,1,Meena Kadri,https://www.flickr.com/photos/meanestindian/386405757,https://creativecommons.org/licenses/by/2.0/
+c8af666d3923742a,validation,Necklace,0.168,0,0.816,0.939,changemaker.shop,https://www.flickr.com/photos/changemaker2011/5188680193,https://creativecommons.org/licenses/by/2.0/
+392549c69d3cf753,train,Necklace,0.222,0.659,0.723,0.978,Bob Doran,https://www.flickr.com/photos/humblog/18666868754,https://creativecommons.org/licenses/by/2.0/
+01c09069a9a6fd12,train,Boots,0.006,0,0.806,0.916,Nan Palmero,https://www.flickr.com/photos/nanpalmero/16791913587,https://creativecommons.org/licenses/by/2.0/
+6bf4a21505d6b505,train,Sandals,0.036,0,0.922,1,"Jim Legans, Jr",https://www.flickr.com/photos/9575673@N08/3355755673,https://creativecommons.org/licenses/by/2.0/
+03311ee6a68de95c,train,Necklace,0,0,1,1,Kyknoord,https://www.flickr.com/photos/kyknoord/187126754,https://creativecommons.org/licenses/by/2.0/
+cfd2bc9316c21159,train,Necklace,0.13,0.395,0.67,0.705,Tim Parkinson,https://www.flickr.com/photos/timparkinson/2664518942,https://creativecommons.org/licenses/by/2.0/
+3f46ee68cdebc386,train,High heels,0,0,0.935,0.983,Lisa@28,https://www.flickr.com/photos/106088054@N02/13477799234,https://creativecommons.org/licenses/by/2.0/
+13be78ffa893ecd3,train,High heels,0.085,0.163,1,0.825,Théo,https://www.flickr.com/photos/lenny_montana/16233777,https://creativecommons.org/licenses/by/2.0/
+2c356041ff3744cb,train,High heels,0,0.536,0.455,0.917,Fisher Chia,https://www.flickr.com/photos/yuanfeng/7268830122,https://creativecommons.org/licenses/by/2.0/
+aadaef08b29b078d,test,Necklace,0,0.044,1,0.926,coffee shop soulja,https://www.flickr.com/photos/flooded/4512358820,https://creativecommons.org/licenses/by/2.0/
+9df49adedc897a13,train,Necklace,0.229,0.073,0.812,0.903,Lara Lima,https://www.flickr.com/photos/lara-lima/13159492003,https://creativecommons.org/licenses/by/2.0/
+3bd75c0849faecf5,train,Necklace,0.415,0,0.786,0.971,Omer Unlu,https://www.flickr.com/photos/55293400@N07/16164050557,https://creativecommons.org/licenses/by/2.0/
+470e2c651320fd9d,train,High heels,0.432,0.337,0.941,0.849,Fing&#x27;rs,https://www.flickr.com/photos/fingrs/3771933342,https://creativecommons.org/licenses/by/2.0/
+a798ac214ed6bd06,train,High heels,0.243,0.134,0.736,0.836,Charlotta Wasteson,https://www.flickr.com/photos/wastes/7371814438,https://creativecommons.org/licenses/by/2.0/
+c4353677fca31497,train,Sandals,0.224,0.219,0.487,0.868,Frankie Roberto,https://www.flickr.com/photos/frankieroberto/196539259,https://creativecommons.org/licenses/by/2.0/
+19eeff79eacea8fd,train,Necklace,0.509,0.531,0.912,1,Jorge Mejía peralta,https://www.flickr.com/photos/mejiaperalta/3213265888,https://creativecommons.org/licenses/by/2.0/
+b5f6bf33088336b6,train,Necklace,0.022,0.052,1,1,Jessica Kay Murray,https://www.flickr.com/photos/reverierevel/15467129871,https://creativecommons.org/licenses/by/2.0/
+49d4769b92147d90,train,Necklace,0.414,0.453,0.971,0.72,jshj,https://www.flickr.com/photos/jshj/3469612914,https://creativecommons.org/licenses/by/2.0/
+619fdea1ab884d5b,train,Necklace,0.148,0.029,0.887,0.978,InExtremiss,https://www.flickr.com/photos/inextremiss/4592080184,https://creativecommons.org/licenses/by/2.0/
+200dc6380c9a8cab,train,Boots,0,0.16,0.692,1,Kristin Kokkersvold,https://www.flickr.com/photos/kekka/3745427143,https://creativecommons.org/licenses/by/2.0/
+0be39faa9d07e343,test,Necklace,0.403,0.713,0.9,1,Bo-Yi Wu,https://www.flickr.com/photos/appleboy/8554252846,https://creativecommons.org/licenses/by/2.0/
+1e931ad7d00b4ffc,train,Necklace,0.04,0.373,0.48,0.814,Felipe Pilotto,https://www.flickr.com/photos/67548743@N02/7883555366,https://creativecommons.org/licenses/by/2.0/
+6b32f28c3dfe4b09,train,Necklace,0.236,0,0.766,1,el&#x27;apparel,https://www.flickr.com/photos/45779228@N05/4205539071,https://creativecommons.org/licenses/by/2.0/
+7e4da851410d673c,train,High heels,0.291,0,0.589,1,lambsandivydesigns.com,https://www.flickr.com/photos/lambsandivydesigns/14774456543,https://creativecommons.org/licenses/by/2.0/
+12d0c27773a3421f,train,Necklace,0.221,0.067,0.79,1,Iqbal Osman,https://www.flickr.com/photos/82066314@N06/14743933482,https://creativecommons.org/licenses/by/2.0/
+00840ebbf819785d,train,Boots,0.344,0.223,0.818,0.65,calamity_sal,https://www.flickr.com/photos/calamity_sal/5773387432,https://creativecommons.org/licenses/by/2.0/
+0310bc052f94bf2f,train,Necklace,0.097,0.29,0.986,0.745,starsunflower,https://www.flickr.com/photos/starsunflower/3574049626,https://creativecommons.org/licenses/by/2.0/
+daea635e2940c062,train,High heels,0.184,0.065,0.922,0.858,Les Chatfield,https://www.flickr.com/photos/elsie/376688706,https://creativecommons.org/licenses/by/2.0/
+21a82a2c36ea1c37,train,Necklace,0,0.001,0.988,0.574,Hernán García Crespo,https://www.flickr.com/photos/subzonica/170850016/,https://creativecommons.org/licenses/by/2.0/
+a4cfaf11055a3867,train,Necklace,0.332,0.494,0.767,0.84,Sodanie Chea,https://www.flickr.com/photos/sodaniechea/8168260246,https://creativecommons.org/licenses/by/2.0/
+0c8999ba5b723623,train,Necklace,0.095,0,0.834,0.923,ylmworkshop,https://www.flickr.com/photos/9417211@N06/9265771801,https://creativecommons.org/licenses/by/2.0/
+a12cfbf563c45598,train,Necklace,0.628,0.043,0.936,0.966,José Carlos Nájera Flores,https://www.flickr.com/photos/55412734@N05/5554737513,https://creativecommons.org/licenses/by/2.0/
+227c7dbae5edb788,test,Necklace,0.042,0.01,0.976,1,Ma1974,https://www.flickr.com/photos/ma1974/386428853,https://creativecommons.org/licenses/by/2.0/
+d982773c4a70e4d1,test,High heels,0,0.176,0.642,0.609,Ana Patícia Almeida,https://www.flickr.com/photos/anap/2949476212,https://creativecommons.org/licenses/by/2.0/
+95e4cbaa8b4d37af,train,Necklace,0.291,0.52,0.789,0.907,BeckyCortino,https://www.flickr.com/photos/mediasavvy/5297116756,https://creativecommons.org/licenses/by/2.0/
+18add6f2a3735431,train,High heels,0.086,0.222,0.532,1,Suvcon,https://www.flickr.com/photos/qiaoke/6497640021,https://creativecommons.org/licenses/by/2.0/
+936dfb10cabbfac3,train,High heels,0.021,0.009,0.507,0.35,Mónica Morales,https://www.flickr.com/photos/monytj/5953764958,https://creativecommons.org/licenses/by/2.0/
+1b1fe7d2148accee,test,Sandals,0.195,0.454,0.872,0.922,pool chebel,https://www.flickr.com/photos/poolchebel/5409284744,https://creativecommons.org/licenses/by/2.0/
+b157e3522de30102,train,Necklace,0.402,0.366,0.769,0.842,JSanfordPhotography,https://www.flickr.com/photos/jsanfordphotography/6224746794,https://creativecommons.org/licenses/by/2.0/
+5117dc0aa7f602ff,train,Necklace,0.261,0.426,0.792,1,Derek Bridges,https://www.flickr.com/photos/derek_b/3320631107,https://creativecommons.org/licenses/by/2.0/
+532014a8b5f1f19c,test,High heels,0.102,0.025,0.886,1,Sage &amp; Simple,https://www.flickr.com/photos/sageandsimple/15309751257,https://creativecommons.org/licenses/by/2.0/
+9e84f851091e012d,train,Necklace,0,0,1,1,BazaarBizarreSF,https://www.flickr.com/photos/bazbizsf/7980110604,https://creativecommons.org/licenses/by/2.0/
+17cdef6a26f1c4f7,train,Necklace,0.289,0.002,0.944,0.883,denise carbonell,https://www.flickr.com/photos/denisecarbonell/8116841171,https://creativecommons.org/licenses/by/2.0/
+15a144b28884d3c9,train,Boots,0.011,0.029,0.909,0.836,Anne-Marii,https://www.flickr.com/photos/nemariella/6726541829,https://creativecommons.org/licenses/by/2.0/
+054ff7865712fa13,test,Boots,0.179,0,0.821,1,SITS Girls,https://www.flickr.com/photos/sitsgirls/10876951316,https://creativecommons.org/licenses/by/2.0/
+28b8ccb17f651a05,train,Necklace,0,0,0.809,0.873,Jessa and Mark Anderson,https://www.flickr.com/photos/jessa1155/5354144843,https://creativecommons.org/licenses/by/2.0/
+7587e882c05348e8,train,Sandals,0.264,0.437,0.585,0.898,Parker Knight,https://www.flickr.com/photos/rocketboom/4636294222,https://creativecommons.org/licenses/by/2.0/
+7d8991fb07204054,train,Necklace,0.375,0.256,0.69,0.717,Bernardo Chang,https://www.flickr.com/photos/negative13/3739190194,https://creativecommons.org/licenses/by/2.0/
+88cd2bcd4435d80c,train,Necklace,0.329,0.496,0.826,0.959,Charli Lopez,https://www.flickr.com/photos/hugomex/7902871198,https://creativecommons.org/licenses/by/2.0/
+5922d845a6371964,train,Necklace,0.253,0,0.759,0.915,naomi yamada,https://www.flickr.com/photos/naomiyamada/4953470144,https://creativecommons.org/licenses/by/2.0/
+f51c21fe3bd28c19,train,High heels,0.347,0.386,0.875,0.751,Steven Depolo,https://www.flickr.com/photos/stevendepolo/1076843269,https://creativecommons.org/licenses/by/2.0/
+9f18e22543afdb46,train,Necklace,0.252,0.362,0.677,1,Joe Crawford,https://www.flickr.com/photos/artlung/13413624,https://creativecommons.org/licenses/by/2.0/
+6f2afede7b586458,train,Necklace,0.076,0,0.889,0.877,museum ravenstein,https://www.flickr.com/photos/43154515@N06/6558516385,https://creativecommons.org/licenses/by/2.0/
+3760b83e7172fb85,train,High heels,0.036,0,1,0.963,lambsandivydesigns.com,https://www.flickr.com/photos/lambsandivydesigns/15254053422,https://creativecommons.org/licenses/by/2.0/
+e71671f894ad32c4,train,Sandals,0.166,0.121,0.566,0.622,Morten Skogly,https://www.flickr.com/photos/mskogly/2405084771,https://creativecommons.org/licenses/by/2.0/
+bcc5ee37574ca3e1,train,Necklace,0.141,0,0.86,0.946,Feed My Starving Children (FMSC),https://www.flickr.com/photos/fmsc/6883781862,https://creativecommons.org/licenses/by/2.0/
+82ad7e5fad02c3d9,train,Boots,0.16,0.384,0.558,0.911,digboston,https://www.flickr.com/photos/weeklydig/5538083700,https://creativecommons.org/licenses/by/2.0/
+4f63fc5dfa556e8f,train,Necklace,0.205,0.318,0.583,0.793,Centerpartiet (official),https://www.flickr.com/photos/centerpartiet/8527851110,https://creativecommons.org/licenses/by/2.0/
+e0f6ef895e1d00a1,train,Sandals,0.258,0.417,0.647,0.97,Jeff Moss,https://www.flickr.com/photos/jeff_r_moss/4664257663,https://creativecommons.org/licenses/by/2.0/
+482e1c57c1318e0a,train,High heels,0.255,0,0.766,0.817,Christine und Hagen Graf,https://www.flickr.com/photos/hagengraf/8076339325,https://creativecommons.org/licenses/by/2.0/
+7b5dc71a3bff6d23,train,Necklace,0.195,0.663,0.852,0.945,pixydust8605,https://www.flickr.com/photos/pixydust8605/1414512663,https://creativecommons.org/licenses/by/2.0/
+f2137266f80d0b4d,train,Sandals,0.435,0.437,0.883,0.78,Beck,https://www.flickr.com/photos/beckayork/4894634127,https://creativecommons.org/licenses/by/2.0/
+43c1f067461ba37a,train,Boots,0.526,0.177,0.802,0.942,COZOCHA,https://www.flickr.com/photos/80226070@N00/7983290220,https://creativecommons.org/licenses/by/2.0/
+e93b5bbeae1abd77,train,Boots,0.223,0.168,0.986,1,Mike Baird,https://www.flickr.com/photos/mikebaird/7382538848,https://creativecommons.org/licenses/by/2.0/
+46d69c6084e4253a,train,Necklace,0.044,0.072,0.353,1.0,Aranami,https://www.flickr.com/photos/z0/19790282216,https://creativecommons.org/licenses/by/2.0/
+247ad950a5f7f226,train,Necklace,0.164,0.397,0.829,0.926,Dizão Gonçalves,https://www.flickr.com/photos/dizao/6539684279,https://creativecommons.org/licenses/by/2.0/
+ecf08724a03b57cd,train,High heels,0.096,0.15,0.942,0.965,Bart Everson,https://www.flickr.com/photos/editor/19150936822,https://creativecommons.org/licenses/by/2.0/
+b08f9f0a8842f79f,train,Necklace,0.319,0.422,0.805,0.893,hellolapomme,https://www.flickr.com/photos/hellolapomme/2831947347,https://creativecommons.org/licenses/by/2.0/
+2a62bd57a6ee0bc8,train,Necklace,0.183,0,0.735,0.807,elise ramsey,https://www.flickr.com/photos/glassblower/2910377605/,https://creativecommons.org/licenses/by/2.0/
+075506f10af271b8,test,High heels,0.407,0.134,0.847,0.994,Sky Summerwind,https://www.flickr.com/photos/skysummerwind/15402996901,https://creativecommons.org/licenses/by/2.0/
+ff2aa7e44b7de877,train,Sandals,0.022,0.174,0.399,0.899,propagandaepublicidade,https://www.flickr.com/photos/33935763@N03/3352894769,https://creativecommons.org/licenses/by/2.0/
+5d11db78a07ba2be,train,Sandals,0.101,0,0.834,1,Joe Shlabotnik,https://www.flickr.com/photos/joeshlabotnik/2053352581,https://creativecommons.org/licenses/by/2.0/
+4510d7a55faaee75,train,High heels,0.108,0.16,0.708,0.798,Gabi Butcher,https://www.flickr.com/photos/gabibutcher/3770905722,https://creativecommons.org/licenses/by/2.0/
+145f70666b1904d7,train,Necklace,0,0,1,0.997,IrishFireside,https://www.flickr.com/photos/irishfireside/3117757920,https://creativecommons.org/licenses/by/2.0/
+086a904f077a3ce9,train,Boots,0.1,0.045,0.53,0.991,Justin See (coming back),https://www.flickr.com/photos/koalazymonkey/3427367967,https://creativecommons.org/licenses/by/2.0/
+e312305f155f5c9e,validation,Sandals,0,0,0.565,1,Giorgio Muratore,https://www.flickr.com/photos/archiwatch/3464914989,https://creativecommons.org/licenses/by/2.0/
+7e604810e34934f0,train,Boots,0.293,0.196,0.877,0.778,Zak Greant,https://www.flickr.com/photos/zak/6936332195/,https://creativecommons.org/licenses/by/2.0/
+791988555f8771f8,train,Necklace,0.304,0.487,0.668,1,David Shankbone,https://www.flickr.com/photos/shankbone/7169267910,https://creativecommons.org/licenses/by/2.0/
+ded22dd037d3480f,train,Boots,0.368,0.097,0.968,1,Barbro Andersen,https://www.flickr.com/photos/barbroandersen/9603204780,https://creativecommons.org/licenses/by/2.0/
+bd357867789bb545,train,High heels,0.145,0.381,0.561,0.87,Kris Martis,https://www.flickr.com/photos/krismartis/3549418516,https://creativecommons.org/licenses/by/2.0/
+745b019d6a58c6d9,train,Boots,0,0.418,0.913,0.806,Dylan Tweney,https://www.flickr.com/photos/dylan20/14330699509,https://creativecommons.org/licenses/by/2.0/
+2e307c62b455b0aa,train,Boots,0.605,0.131,0.907,0.922,Matt Brown,https://www.flickr.com/photos/londonmatt/16900086359,https://creativecommons.org/licenses/by/2.0/
+0a7f817f231a3cf9,train,Sandals,0.348,0.29,1,0.683,David Cifuentes,https://www.flickr.com/photos/100wasser/6900445572,https://creativecommons.org/licenses/by/2.0/
+3744419d6e80b8be,train,Necklace,0.014,0.068,1,1,Bruno Cordioli,https://www.flickr.com/photos/br1dotcom/5820046783,https://creativecommons.org/licenses/by/2.0/
+0844f93c01c16a16,train,High heels,0.016,0.229,0.468,0.989,Helene Derkert,https://www.flickr.com/photos/helenederkert/5859068457,https://creativecommons.org/licenses/by/2.0/
+983f04eff6a40f9f,test,Sandals,0.13,0.116,0.559,0.842,mazaletel,https://www.flickr.com/photos/meg-z/14656586136,https://creativecommons.org/licenses/by/2.0/
+8238ce0beef47f78,test,Boots,0,0.001,0.721,1,Alan Levine,https://www.flickr.com/photos/cogdog/2271254274,https://creativecommons.org/licenses/by/2.0/
+0d9a0e4afdc8304e,train,High heels,0.433,0.325,0.91,0.884,Michael Pollak,https://www.flickr.com/photos/michaelpollak/6261987658,https://creativecommons.org/licenses/by/2.0/
+9417790a58f71cf7,train,Necklace,0.258,0.66,0.876,1,2thin2swim,https://www.flickr.com/photos/2t2s/5577107643/,https://creativecommons.org/licenses/by/2.0/
+b190d13ada0a9b03,train,Boots,0.448,0.053,0.881,0.801,jazpillaga,https://www.flickr.com/photos/jazpillaga/2292499768,https://creativecommons.org/licenses/by/2.0/
+c3dcfeae89272e04,test,High heels,0,0.034,0.83,0.958,Weddingraphy Studio,https://www.flickr.com/photos/masterorz/15760376660,https://creativecommons.org/licenses/by/2.0/
+a21678d5803322b1,test,Boots,0.001,0,0.99,1,Fernando Carrizo,https://www.flickr.com/photos/fernandocarrizo/8560698244,https://creativecommons.org/licenses/by/2.0/
+17b11e4cf92563f5,train,Boots,0.519,0.32,0.807,0.982,Tricia,https://www.flickr.com/photos/elvissa/5391157593,https://creativecommons.org/licenses/by/2.0/
+5f02db96cad1ec24,train,Necklace,0.289,0.622,0.907,1,Rob Loftis,https://www.flickr.com/photos/77913019@N00/536518011,https://creativecommons.org/licenses/by/2.0/
+82a7af703ec296cb,test,Sandals,0.212,0.01,0.512,1,QuidoX,https://www.flickr.com/photos/quidox/5859761649,https://creativecommons.org/licenses/by/2.0/
+e8721269760b1f67,train,Necklace,0.202,0.52,0.584,0.93,Lucky Lynda,https://www.flickr.com/photos/olsenart/5859968898,https://creativecommons.org/licenses/by/2.0/
+c4032bb0cdbc4310,test,Necklace,0.265,0.55,0.648,0.957,wetribe,https://www.flickr.com/photos/kylehailey/3207383601,https://creativecommons.org/licenses/by/2.0/
+8d5ee0c74a23815c,train,Boots,0.225,0,0.819,0.643,amanda tetrault,https://www.flickr.com/photos/mandyxclear/13005297753,https://creativecommons.org/licenses/by/2.0/
+a2be229144a2893d,train,Boots,0.427,0.18,0.754,0.627,West Point - The U.S. Military Academy,https://www.flickr.com/photos/west_point/3811279737,https://creativecommons.org/licenses/by/2.0/
+efe59b02df43b9c6,train,High heels,0.041,0.121,0.658,0.57,Carlos Mendoza Lima,https://www.flickr.com/photos/fotodisenocm/4298114530,https://creativecommons.org/licenses/by/2.0/
+48e6bf536e31a8b9,train,Boots,0.425,0.475,0.723,1,Cristian Borquez,https://www.flickr.com/photos/seo2/1804181434,https://creativecommons.org/licenses/by/2.0/
+3d06293f531b18ea,train,Necklace,0.21,0.364,0.756,0.915,Smoobs,https://www.flickr.com/photos/smoo/313399504,https://creativecommons.org/licenses/by/2.0/
+1eb9eb3d43aec420,train,High heels,0.049,0.028,0.664,0.972,M Yashna,https://www.flickr.com/photos/yashna13/4996387846,https://creativecommons.org/licenses/by/2.0/
+30d839785176add3,train,Necklace,0.173,0.576,0.804,1,Ernest Duffoo,https://www.flickr.com/photos/ernestduffoo/8684019077/,https://creativecommons.org/licenses/by/2.0/
+39df935cb7bc058c,train,Sandals,0,0.003,1,0.509,m01229,https://www.flickr.com/photos/39908901@N06/7011831883,https://creativecommons.org/licenses/by/2.0/
+8f9d070358325f77,validation,Boots,0,0,1,1,Eli Naeher,https://www.flickr.com/photos/56883654@N04/6933057609,https://creativecommons.org/licenses/by/2.0/
+154e146853650810,train,Necklace,0.156,0,0.906,1,Rachel Fury,https://www.flickr.com/photos/rachelfury/7948802250,https://creativecommons.org/licenses/by/2.0/
+5e2e72b27dcda54a,validation,Necklace,0.376,0.634,0.919,1,Peter Harrison,https://www.flickr.com/photos/devcentre/2264878916,https://creativecommons.org/licenses/by/2.0/
+70a9c05fbca60c0d,train,Necklace,0.579,0.676,1,1,Clemson,https://www.flickr.com/photos/clemson/133763615,https://creativecommons.org/licenses/by/2.0/
+056caa6543714438,train,Necklace,0.2,0,0.59,0.767,Jessa and Mark Anderson,https://www.flickr.com/photos/jessa1155/5495126763,https://creativecommons.org/licenses/by/2.0/
+00d603ea809d416d,train,Necklace,0.416,0.274,1,0.803,Cássio Abreu,https://www.flickr.com/photos/psicodrops/2883347471,https://creativecommons.org/licenses/by/2.0/
+680200eb498930b9,train,Necklace,0,0.679,0.379,1,Anathea Utley,https://www.flickr.com/photos/anathea/2760017514,https://creativecommons.org/licenses/by/2.0/
+4633160b76ff343c,train,Necklace,0.105,0.697,0.726,0.995,Európa Pont,https://www.flickr.com/photos/europapont/8394802748,https://creativecommons.org/licenses/by/2.0/
+2a3a8c269c4c39c9,train,Sandals,0.336,0,0.801,0.811,mohawkvagina,https://www.flickr.com/photos/33602136@N05/8006227701,https://creativecommons.org/licenses/by/2.0/
+78c64bf2e8cf78cd,train,Necklace,0.177,0.601,0.889,0.953,Abhijit Kar Gupta,https://www.flickr.com/photos/kgabhi/7675055398,https://creativecommons.org/licenses/by/2.0/
+7b2cbc0a34390a49,train,Necklace,0,0.024,1,1,Svetlana Matveeva,https://www.flickr.com/photos/108152070@N03/12859446684,https://creativecommons.org/licenses/by/2.0/
+828ea6951eb539e6,train,Necklace,0.026,0.023,1,0.987,Choon Hong Yap,https://www.flickr.com/photos/angelinascloset/8600445772,https://creativecommons.org/licenses/by/2.0/
+feb1bac7374f09b5,train,Necklace,0.353,0.518,0.717,1,tamaki hayashi,https://www.flickr.com/photos/hayashi28/24065961,https://creativecommons.org/licenses/by/2.0/
+ab808aba556f203d,train,High heels,0,0.122,1,0.755,Emily Toop,https://www.flickr.com/photos/fluffyemily/6218653286,https://creativecommons.org/licenses/by/2.0/
+70914c8f0ca1b7e0,train,Sandals,0.214,0.052,0.571,0.539,Adrien Millet,https://www.flickr.com/photos/une_pluie_giboyeuse/4945485034,https://creativecommons.org/licenses/by/2.0/
+9c4eaaf25662b494,train,High heels,0.063,0.512,0.411,0.998,Zabara Alexander,https://www.flickr.com/photos/zabara_tango/1518260556,https://creativecommons.org/licenses/by/2.0/
+0d35d0d57baaabbb,train,Sandals,0.07,0.193,1,0.843,Steve Johnson,https://www.flickr.com/photos/artbystevejohnson/4618667760,https://creativecommons.org/licenses/by/2.0/
+bd5722499adfb64a,train,Boots,0.004,0.054,0.711,1,Sheep purple,https://www.flickr.com/photos/sheeppurple/2664111943,https://creativecommons.org/licenses/by/2.0/
+02132cfd627a3c45,train,Necklace,0.516,0.132,0.912,0.893,airwaves1,https://www.flickr.com/photos/airwaves1/8135873080,https://creativecommons.org/licenses/by/2.0/
+00021a200ea0bd61,train,Sandals,0.12,0.208,0.798,0.93,Luigi Mengato,https://www.flickr.com/photos/luigimengato/6455116881,https://creativecommons.org/licenses/by/2.0/
+22919e6aac209778,train,Boots,0.346,0.586,0.884,0.978,Eelke,https://www.flickr.com/photos/eelkedekker/3023127304,https://creativecommons.org/licenses/by/2.0/
+f0265d5cc90e5cea,test,Sandals,0.29,0.108,1,0.793,Andrea Rinaldi,https://www.flickr.com/photos/rinaldi/133027275,https://creativecommons.org/licenses/by/2.0/
+be0d97c809ef2b24,train,Sandals,0.337,0.199,0.965,0.626,flikr,https://www.flickr.com/photos/flikr/14561649069,https://creativecommons.org/licenses/by/2.0/
+0fa9472b22f60155,train,Necklace,0.207,0.43,0.829,1,Lauren Nelson,https://www.flickr.com/photos/lulieboo/3353968594,https://creativecommons.org/licenses/by/2.0/
+a4079a674099f11b,test,High heels,0.327,0.063,1,1,Jamie Pfister,https://www.flickr.com/photos/spokenstill/5641281554,https://creativecommons.org/licenses/by/2.0/
+05a6c05cb6d6b4a1,validation,Necklace,0.044,0,0.994,1,Michelle Tribe,https://www.flickr.com/photos/greencolander/2561727113,https://creativecommons.org/licenses/by/2.0/
+cb72c4ae6f4ac809,train,Necklace,0.012,0,0.92,0.833,Danny Molyneux,https://www.flickr.com/photos/dannymol/5868986460,https://creativecommons.org/licenses/by/2.0/
+219a06c026254ec8,train,Necklace,0,0,1,1,gemteck1,https://www.flickr.com/photos/jacbt/409424674,https://creativecommons.org/licenses/by/2.0/
+a3345a29d8ec76f6,test,Boots,0,0,0.702,0.804,innercity51,https://www.flickr.com/photos/95907734@N00/3421198684,https://creativecommons.org/licenses/by/2.0/
+2432e409b6921201,train,High heels,0.36,0.172,0.998,0.97,Katie Tegtmeyer,https://www.flickr.com/photos/katietegtmeyer/86197730,https://creativecommons.org/licenses/by/2.0/
+6eccf5844f10c7f3,train,Necklace,0.628,0.484,1,1,Rolly Barayang Jr.,https://www.flickr.com/photos/rollybarayang/6100736200,https://creativecommons.org/licenses/by/2.0/
+a73f4dd56564d040,test,Sandals,0.227,0.289,0.651,0.939,Kristin Kokkersvold,https://www.flickr.com/photos/kekka/308607785,https://creativecommons.org/licenses/by/2.0/
+6e730b7528e5f0a0,train,Sandals,0.204,0.254,0.969,0.821,Melissa Wiese,https://www.flickr.com/photos/42dreams/234083462,https://creativecommons.org/licenses/by/2.0/
+afe163f1d9317fc3,train,Boots,0.526,0.205,0.765,0.849,Johan Nyman,https://www.flickr.com/photos/johannnyman/7024102815,https://creativecommons.org/licenses/by/2.0/
+c68b9d5f08b8ec03,train,High heels,0.162,0.084,0.583,0.912,MsSaraKelly,https://www.flickr.com/photos/mssarakelly/10195494884,https://creativecommons.org/licenses/by/2.0/
+c26b239393f0babd,train,Necklace,0.523,0.406,0.954,0.988,torbakhopper,https://www.flickr.com/photos/gazeronly/6307405351,https://creativecommons.org/licenses/by/2.0/
+3cc4cd078051c21f,train,High heels,0.118,0.734,0.882,1,Ken Witherow,https://www.flickr.com/photos/kenwitherow/15842037017,https://creativecommons.org/licenses/by/2.0/
+35d43aeb4781a573,train,Necklace,0,0.058,1,0.927,rozantia,https://www.flickr.com/photos/11564800@N06/14177131592,https://creativecommons.org/licenses/by/2.0/
+69caa4b44d14310a,validation,High heels,0,0.092,1,0.952,Michelle Yao,https://www.flickr.com/photos/halloweencostumes2011/6845102447,https://creativecommons.org/licenses/by/2.0/
+51ff11abd14504ad,train,Necklace,0.248,0.562,0.919,0.94,Raffaele Diomede,https://www.flickr.com/photos/diomedenet/19192907030/,https://creativecommons.org/licenses/by/2.0/
+8ac573b3fa85b526,train,Necklace,0.11,0.091,1,0.937,vagawi ,https://www.flickr.com/photos/vagawi/4256277241,https://creativecommons.org/licenses/by/2.0/
+8af6d790e401358e,train,Boots,0.391,0.127,0.938,1,Blondinrikard Fröberg,https://www.flickr.com/photos/blondinrikard/19725236943,https://creativecommons.org/licenses/by/2.0/
+ee096cdb8b7268f6,train,Necklace,0.415,0,0.802,0.583,emilykneeter,https://www.flickr.com/photos/emilykneeter/11920514945,https://creativecommons.org/licenses/by/2.0/
+33d3c9305b7ac001,validation,High heels,0.385,0.052,0.929,0.869,Eselsmann™,https://www.flickr.com/photos/eselsmann/8006549427,https://creativecommons.org/licenses/by/2.0/
+2fa73bc15677f7e2,train,High heels,0.296,0.106,0.804,0.876,Garry Knight,https://www.flickr.com/photos/garryknight/6368932319,https://creativecommons.org/licenses/by/2.0/
+8d872289bb43f671,train,High heels,0.144,0.112,0.465,0.973,Justin Taylor,https://www.flickr.com/photos/bludgeoner86/2501097404,https://creativecommons.org/licenses/by/2.0/
+03c2e7e9da536b12,train,Necklace,0.447,0.578,0.876,1,Raymond &quot;Dmitri&quot; Beljan,https://www.flickr.com/photos/dmitri1946/14209234749,https://creativecommons.org/licenses/by/2.0/
+21ac7b6702d8624e,train,Necklace,0.308,0,0.7,0.426,Jan McLaughlin,https://www.flickr.com/photos/fauxpress/2717954176/,https://creativecommons.org/licenses/by/2.0/
+4787e408b015641e,train,Necklace,0.365,0.357,0.734,0.944,Walter,https://www.flickr.com/photos/walterpro/8236132965,https://creativecommons.org/licenses/by/2.0/
+048d08bb9e01b3b5,train,Necklace,0,0,1,1,&quot;T&quot;eresa,https://www.flickr.com/photos/teresa-stanton/8635614389,https://creativecommons.org/licenses/by/2.0/
+d735617a8927f56d,test,High heels,0,0.363,1,1,in pastel,https://www.flickr.com/photos/g-dzilla/6389312581,https://creativecommons.org/licenses/by/2.0/
+2df50a6581725a4a,train,High heels,0.208,0.3,0.505,0.877,Paul Asman and Jill Lenoble,https://www.flickr.com/photos/pauljill/6958233078,https://creativecommons.org/licenses/by/2.0/
+cf0a48e35c519c42,train,Boots,0.127,0.31,0.743,0.892,gia_s,https://www.flickr.com/photos/giasadhwani/79835973,https://creativecommons.org/licenses/by/2.0/
+bf64434e4cdc365c,validation,Sandals,0.358,0.145,0.878,0.578,George Kelly,https://www.flickr.com/photos/allaboutgeorge/2647211676/,https://creativecommons.org/licenses/by/2.0/
+00b1d178bb87c29b,train,Necklace,0.428,0.54,0.842,1,dierk schaefer,https://www.flickr.com/photos/dierkschaefer/2883485708,https://creativecommons.org/licenses/by/2.0/
+d8da7a1661ece70a,test,Sandals,0.554,0.012,0.923,0.917,Neeta Lind,https://www.flickr.com/photos/neeta_lind/2776773903,https://creativecommons.org/licenses/by/2.0/
+022450a71cd4ae55,train,Necklace,0.322,0.089,0.666,0.556,Craft Scotland,https://www.flickr.com/photos/craftscotland/15118602022,https://creativecommons.org/licenses/by/2.0/
+cf84ca35eede09ae,validation,High heels,0,0.505,0.601,0.818,Leah Vanderbilt,https://www.flickr.com/photos/leah_vanderbilt/4692685831,https://creativecommons.org/licenses/by/2.0/
+e28924e5d0c63d0b,train,Necklace,0.478,0.724,1,1,udeyismail,https://www.flickr.com/photos/udeyismail/1434465638,https://creativecommons.org/licenses/by/2.0/
+ad65426780893542,train,Sandals,0.204,0.191,0.576,0.982,Shardayyy,https://www.flickr.com/photos/shardayyy/7164514269,https://creativecommons.org/licenses/by/2.0/
+021a41ce324f9f08,train,Necklace,0.083,0,0.85,0.862,Lillian de Vries,https://www.flickr.com/photos/lillian1977/8405571754,https://creativecommons.org/licenses/by/2.0/
+c49114856b2c26b9,train,Boots,0.017,0.266,0.795,0.813,jayceeloop,https://www.flickr.com/photos/jayceeloop/4483339698,https://creativecommons.org/licenses/by/2.0/
+00a236f03354bd01,train,Boots,0.117,0.367,0.885,0.954,Grimm Pics,https://www.flickr.com/photos/grimm-pics/4167499179,https://creativecommons.org/licenses/by/2.0/
+b9a38644a6a07ec7,train,Necklace,0.143,0.511,0.671,1,Tony Alter,https://www.flickr.com/photos/78428166@N00/21154751712,https://creativecommons.org/licenses/by/2.0/
+3790957e65b243af,train,Necklace,0.202,0,0.963,0.958,tuhfe,https://www.flickr.com/photos/tuhfe001/167636315,https://creativecommons.org/licenses/by/2.0/
+41c4f60dbd7bea0c,train,Sandals,0.14,0.243,0.915,0.72,Carlos Martinez,https://www.flickr.com/photos/kumanday/4374106871,https://creativecommons.org/licenses/by/2.0/
+3a19fd8f63c1e6ca,train,Sandals,0.553,0,0.833,1,stellahyc910,https://www.flickr.com/photos/stellahyc/10154785363,https://creativecommons.org/licenses/by/2.0/
+6eb6a0762ef51be0,train,Necklace,0.204,0.529,0.844,1,Dee Ashley,https://www.flickr.com/photos/dionnehartnett/4873104583,https://creativecommons.org/licenses/by/2.0/
+2128f0653328c377,train,Boots,0,0.033,0.947,0.817,Cowgirlonline,https://www.flickr.com/photos/cowgirlonline/5641979441,https://creativecommons.org/licenses/by/2.0/
+c6dd1830ace1ec8a,train,Boots,0.322,0.155,0.641,0.844,Dan Zen,https://www.flickr.com/photos/danzen/4736396208,https://creativecommons.org/licenses/by/2.0/
+33b1bd0ac3b7f1fc,train,Necklace,0.054,0,1,1,Bojangle Beads,https://www.flickr.com/photos/67698555@N02/6162386403,https://creativecommons.org/licenses/by/2.0/
+058fdfb8f40926ca,train,Necklace,0.083,0,0.839,1,Tikanchay handcrafted jewelry from Peru,https://www.flickr.com/photos/29874248@N06/2811981804,https://creativecommons.org/licenses/by/2.0/
+d7c02dbd876cf478,train,Boots,0.213,0.079,0.492,0.693,Birthe Van Der Veken,https://www.flickr.com/photos/127380084@N03/15410635192,https://creativecommons.org/licenses/by/2.0/
+122f834625f78b1b,train,Sandals,0.302,0.045,0.96,0.496,mayereric,https://www.flickr.com/photos/91347889@N00/1326347476,https://creativecommons.org/licenses/by/2.0/
+0b89b4c1d299180d,validation,Sandals,0.39,0.39,0.887,0.865,Nightngle,https://www.flickr.com/photos/nightngle/1505534277,https://creativecommons.org/licenses/by/2.0/
+e141a3e01605d24e,test,High heels,0.175,0.513,0.509,0.981,Robert Bejil,https://www.flickr.com/photos/robnas/6819029956,https://creativecommons.org/licenses/by/2.0/
+1f16b3adb60ec907,train,Sandals,0.187,0.264,0.488,0.853,Tim Buss,https://www.flickr.com/photos/timbuss/10129438285,https://creativecommons.org/licenses/by/2.0/
+0da78724a5c7a645,train,Necklace,0.155,0.649,0.578,0.99,configmanager,https://www.flickr.com/photos/configmanager/4469059711,https://creativecommons.org/licenses/by/2.0/
+935ad4ed0c968d1b,train,Necklace,0.277,0,0.815,0.901,Deidre Woollard,https://www.flickr.com/photos/deidrew/5031933801,https://creativecommons.org/licenses/by/2.0/
+2f05bd32dd1b9446,test,High heels,0,0,0.682,1,friskytuna,https://www.flickr.com/photos/34128229@N06/3267579409,https://creativecommons.org/licenses/by/2.0/
+abc65eae20fea0cc,train,High heels,0.428,0.453,0.703,1,Some_legs,https://www.flickr.com/photos/47856717@N04/6418552581,https://creativecommons.org/licenses/by/2.0/
+6059143b6b0ed70a,train,Sandals,0,0.435,0.546,0.949,Victoria Johnson,https://www.flickr.com/photos/victoriajohnsonphotography/7797941630,https://creativecommons.org/licenses/by/2.0/
+453f327ccba425a5,train,Boots,0.09,0.002,1,1,Amy Honey,https://www.flickr.com/photos/divinedebris/259434725,https://creativecommons.org/licenses/by/2.0/
+dd6f47d57731a17f,validation,Sandals,0.041,0.248,0.932,1,gilbert,https://www.flickr.com/photos/13747204@N04/8658021426,https://creativecommons.org/licenses/by/2.0/
+f5c8cdb9bab522bd,train,Necklace,0.265,0.344,0.66,1,The Paessel Family,https://www.flickr.com/photos/knowuh/5480391069,https://creativecommons.org/licenses/by/2.0/
+c713fd87e2544fbf,test,Boots,0.221,0,0.907,0.704,Ken Mayer,https://www.flickr.com/photos/ken_mayer/6205845402,https://creativecommons.org/licenses/by/2.0/
+60cfb41bf42aa866,test,Necklace,0,0,1,1,Indie Bands With a Mission,https://www.flickr.com/photos/indiebandswithamission/4085206132,https://creativecommons.org/licenses/by/2.0/
+6c3807f14817823b,train,Necklace,0,0,0.77,0.76,Hey Paul Studios,https://www.flickr.com/photos/hey__paul/15267139405,https://creativecommons.org/licenses/by/2.0/
+cfef347d2f79c334,train,Necklace,0.456,0,0.863,0.712,MAURO CATEB,https://www.flickr.com/photos/mauroescritor/15489633855,https://creativecommons.org/licenses/by/2.0/
+16ed10ba861591a2,train,Necklace,0.114,0,0.895,0.96,Harry Heng,https://www.flickr.com/photos/harry525/3439233055,https://creativecommons.org/licenses/by/2.0/
+11e62d5ffba41089,train,Boots,0.22,0.479,0.715,0.895,"Eden, Janine and Jim",https://www.flickr.com/photos/edenpictures/15952240807,https://creativecommons.org/licenses/by/2.0/
+ba6f04de3969bf0b,train,Necklace,0,0,0.963,1,Nicole Lasher  Sheloya Mystical,https://www.flickr.com/photos/agrimas/5380913668,https://creativecommons.org/licenses/by/2.0/
+d634ce0f856795e8,train,Necklace,0.282,0.507,0.564,1,Stacy Arrington,https://www.flickr.com/photos/hopenharmony/45027636,https://creativecommons.org/licenses/by/2.0/
+d7ee93c91c08a982,train,Boots,0.293,0.514,0.68,1,ohmyGaly,https://www.flickr.com/photos/33474602@N08/3130259202,https://creativecommons.org/licenses/by/2.0/
+47423d35a70c38e6,train,High heels,0,0.037,1,0.67,Jennifer Woodard Maderazo,https://www.flickr.com/photos/jenniferwoodardmaderazo/2242471447/,https://creativecommons.org/licenses/by/2.0/
+b2987ebee9545e3d,train,Necklace,0.488,0.281,0.916,0.895,Tinou Bao,https://www.flickr.com/photos/tinou/205522539,https://creativecommons.org/licenses/by/2.0/
+6cd8bf5ed63a0853,train,Necklace,0.057,0.641,0.57,0.947,Avenue G,https://www.flickr.com/photos/avenueg/2380240619,https://creativecommons.org/licenses/by/2.0/
+bd85b72a2e5c19d7,train,Necklace,0,0,1,0.85,Nicole Lasher  Sheloya Mystical,https://www.flickr.com/photos/agrimas/5630583228,https://creativecommons.org/licenses/by/2.0/
+5b0a6eedbd2a9c8d,train,Sandals,0.431,0.479,0.834,1,Fuzuri Design,https://www.flickr.com/photos/fuzuri/4269182045,https://creativecommons.org/licenses/by/2.0/
+4e872eabcaad5849,train,Necklace,0.243,0.444,0.675,0.88,rochelle hartman,https://www.flickr.com/photos/tinfoilraccoon/3200780262,https://creativecommons.org/licenses/by/2.0/
+003a017c81dfc31b,train,Boots,0.175,0,0.965,1,sophie,https://www.flickr.com/photos/sophiea/3229866316,https://creativecommons.org/licenses/by/2.0/
+98a704179c0448cf,train,High heels,0.066,0.097,0.683,1,Arend,https://www.flickr.com/photos/vermazeren/6773759846,https://creativecommons.org/licenses/by/2.0/
+2b2445e771bec036,validation,Boots,0.46,0.144,0.92,1,Lisa Paul,https://www.flickr.com/photos/kd7zgk/7945057524,https://creativecommons.org/licenses/by/2.0/
+6b46f5b3490e699a,test,Necklace,0.066,0.143,0.999,1,אופנת Nefertiti כרמיאל,https://www.flickr.com/photos/nefertiti-karmiel/15965257905,https://creativecommons.org/licenses/by/2.0/
+03a7f698f977cac4,train,High heels,0.079,0.01,0.559,0.553,Zemlinki!,https://www.flickr.com/photos/zemlinki/3967258182,https://creativecommons.org/licenses/by/2.0/
+f701a087f507f731,validation,Boots,0.033,0.136,0.778,1,uggboots2009,https://www.flickr.com/photos/45266652@N03/4210311514,https://creativecommons.org/licenses/by/2.0/
+d8c962b0ecb848a6,test,Boots,0.039,0,0.89,1,Epic Fireworks,https://www.flickr.com/photos/epicfireworks/4169027550,https://creativecommons.org/licenses/by/2.0/
+9b58ff4cf1e049f6,train,Sandals,0.189,0.123,0.676,0.917,Bill McChesney,https://www.flickr.com/photos/bsabarnowl/2867897597,https://creativecommons.org/licenses/by/2.0/
+0eedac09c745a50f,train,Necklace,0.593,0,0.906,0.98,brehan  todd,https://www.flickr.com/photos/brehantoddjewelry/5196376166,https://creativecommons.org/licenses/by/2.0/
+7ac0c55abc71721c,train,Boots,0,0.283,0.564,1,IrishFireside,https://www.flickr.com/photos/irishfireside/3231541358,https://creativecommons.org/licenses/by/2.0/
+a9d8dd89701a7790,train,High heels,0.196,0,0.974,0.95,David D,https://www.flickr.com/photos/104419843@N02/15769776704,https://creativecommons.org/licenses/by/2.0/
+00a890b3d5c96abf,train,Boots,0.066,0.263,0.589,0.766,Bruna Ferrara;,https://www.flickr.com/photos/brunaferrara/4544498530,https://creativecommons.org/licenses/by/2.0/
+078a4f0e22439362,train,Necklace,0,0,1,0.977,Lillian de Vries,https://www.flickr.com/photos/lillian1977/11708362505,https://creativecommons.org/licenses/by/2.0/
+002fe631b6490f5c,train,Necklace,0.289,0,0.792,1,NATALIA PHOTOS,https://www.flickr.com/photos/expressyourself-7/554940956,https://creativecommons.org/licenses/by/2.0/
+ac93ba6f042744dc,validation,Boots,0,0,1.0,1,liz west,https://www.flickr.com/photos/calliope/6944748863,https://creativecommons.org/licenses/by/2.0/
+0367cb23ed0ede5d,test,Sandals,0.343,0.201,0.744,0.741,wendyvanesveld,https://www.flickr.com/photos/27364207@N03/2671576715,https://creativecommons.org/licenses/by/2.0/
+6446e38c4ed90fce,test,Sandals,0.382,0.123,0.949,0.916,Paul Downey,https://www.flickr.com/photos/psd/39640334,https://creativecommons.org/licenses/by/2.0/
+0d281540f1c8a00d,train,Necklace,0.227,0.678,1,1,Rob Harris,https://www.flickr.com/photos/speedcandy/1131741363,https://creativecommons.org/licenses/by/2.0/
+0ecbcd33f94ff4e5,train,Necklace,0.319,0.375,0.785,0.887,karendesuyo,https://www.flickr.com/photos/karen_chan/3606839887,https://creativecommons.org/licenses/by/2.0/
+d1606c94765b3040,train,Necklace,0.472,0,0.654,1,Lubica Vinicenko,https://www.flickr.com/photos/64123614@N00/13918794477,https://creativecommons.org/licenses/by/2.0/
+73f2625496b17976,train,Boots,0.01,0.247,0.916,0.905,Incase,https://www.flickr.com/photos/goincase/3771763977,https://creativecommons.org/licenses/by/2.0/
+370a593a81cfc3e6,train,Necklace,0.294,0.511,0.676,1,Christopher Michel,https://www.flickr.com/photos/cmichel67/18771630688,https://creativecommons.org/licenses/by/2.0/
+2b6cf17d9b48d638,train,Necklace,0.014,0.032,0.361,1,Brett,https://www.flickr.com/photos/11045073@N05/7177988317/,https://creativecommons.org/licenses/by/2.0/
+b5750e0e7c0de706,train,Necklace,0,0,1,1,Charlie V. Antonio,https://www.flickr.com/photos/charlimages/7769953526,https://creativecommons.org/licenses/by/2.0/
+a1926a7fa11844fe,validation,High heels,0,0.543,1,0.948,Lauren Nelson,https://www.flickr.com/photos/lulieboo/3459560497,https://creativecommons.org/licenses/by/2.0/
+cfadf810da0889df,test,Boots,0,0.232,1,1,Dany &amp; Maryse,https://www.flickr.com/photos/mgdt/63396267/in/album-961876/,https://creativecommons.org/licenses/by/2.0/
+2dae57002ea99617,train,High heels,0.233,0,0.898,0.999,Anne-Marii,https://www.flickr.com/photos/nemariella/6350735211,https://creativecommons.org/licenses/by/2.0/
+ae47cdbfd04c082b,train,Sandals,0.046,0.299,0.635,0.762,Matt Dinnery,https://www.flickr.com/photos/matt-dinnery/4615501278/,https://creativecommons.org/licenses/by/2.0/
+8763f2330d1d5264,train,Boots,0.525,0.014,0.955,0.885,Vanessa Porter,https://www.flickr.com/photos/thevelvetbird/5393939606,https://creativecommons.org/licenses/by/2.0/
+9de6724662b756ac,train,Necklace,0.388,0.413,0.685,1,bradfordst219,https://www.flickr.com/photos/83850382@N02/14007164669,https://creativecommons.org/licenses/by/2.0/
+9116c28e47a0f043,test,High heels,0.292,0.306,0.65,0.78,Charlotta Wasteson,https://www.flickr.com/photos/wastes/7397712876,https://creativecommons.org/licenses/by/2.0/
+0704501173d62a96,train,Necklace,0.12,0.117,0.72,0.556,אופנת Nefertiti כרמיאל,https://www.flickr.com/photos/nefertiti-karmiel/15342993364,https://creativecommons.org/licenses/by/2.0/
+e17b933fa04ad7cf,train,Sandals,0.489,0.461,0.823,1,Phalinn Ooi,https://www.flickr.com/photos/phalinn/6910731735,https://creativecommons.org/licenses/by/2.0/
+5c9efcc9b0a76ffa,train,Boots,0.351,0.22,0.845,0.995,Evelio Sánchez,https://www.flickr.com/photos/eveliosanchez/7931257832,https://creativecommons.org/licenses/by/2.0/
+0b5b339bde901efc,train,High heels,0,0.152,0.822,0.848,brett jordan,https://www.flickr.com/photos/x1brett/4551491556,https://creativecommons.org/licenses/by/2.0/
+0dd11c430e91b159,train,Sandals,0,0,1,0.979,cheriejoyful,https://www.flickr.com/photos/cheriejphotos/6018513953,https://creativecommons.org/licenses/by/2.0/
+0691c9b12d394e8e,train,Necklace,0.138,0,0.835,0.899,GizPins (Encarni),https://www.flickr.com/photos/heidymetal/11274486695,https://creativecommons.org/licenses/by/2.0/
+7ddfecc1b4af6eba,test,Boots,0.152,0,0.845,1,Shocking Wonder,https://www.flickr.com/photos/shockinginchains/11897950134,https://creativecommons.org/licenses/by/2.0/
+417b9dc8061ac7c7,train,Sandals,0.058,0.499,0.552,0.979,Blake Handley,https://www.flickr.com/photos/56705607@N00/13013288243,https://creativecommons.org/licenses/by/2.0/
+618ae3f46597513c,train,Sandals,0.099,0.025,0.677,0.67,Mohamed,https://www.flickr.com/photos/11306116@N00/448110971,https://creativecommons.org/licenses/by/2.0/
+73a6e10736a9695e,train,High heels,0.005,0.062,0.642,0.465,Zaneology,https://www.flickr.com/photos/zaneology/15489048657,https://creativecommons.org/licenses/by/2.0/
+49150b51736980a1,train,Necklace,0,0.457,0.696,1,Örlygur Hnefill,https://www.flickr.com/photos/hnefill/383683983,https://creativecommons.org/licenses/by/2.0/
+273f9be24862a97c,train,Necklace,0.172,0,0.795,1,Beshr Abdulhadi,https://www.flickr.com/photos/beshro/7684716624,https://creativecommons.org/licenses/by/2.0/
+5d50ec92e70ca996,train,Necklace,0,0.125,1,0.789,normanack,https://www.flickr.com/photos/29278394@N00/4809474498,https://creativecommons.org/licenses/by/2.0/
+0075e5ecd0728123,test,Boots,0.24,0,0.824,1,bobbi vie,https://www.flickr.com/photos/bobbivie/14950681478,https://creativecommons.org/licenses/by/2.0/
+ca74cbfd82bea79f,train,Sandals,0.46,0.55,0.9,1,Michela Simoncini,https://www.flickr.com/photos/comunicati/11706718193,https://creativecommons.org/licenses/by/2.0/
+c19a787e0b4f13d8,train,High heels,0.14,0,0.894,0.803,Lupus Photo,https://www.flickr.com/photos/lupus_photo/17293295141,https://creativecommons.org/licenses/by/2.0/
+4f2266428d496e16,train,High heels,0,0.142,0.985,0.808,adrigu,https://www.flickr.com/photos/97793800@N00/6961372231,https://creativecommons.org/licenses/by/2.0/
+0f0589f3e300a818,train,Necklace,0,0,1,1,dbgg1979,https://www.flickr.com/photos/dbgg1979/3769484918,https://creativecommons.org/licenses/by/2.0/
+3f1fe99c2549e212,train,Boots,0.067,0.081,0.379,0.732,Danumurthi Mahendra,https://www.flickr.com/photos/dmahendra/2124989121,https://creativecommons.org/licenses/by/2.0/
+5b32a00435af89ac,train,Necklace,0,0,0.979,0.909,Daniel Novta,https://www.flickr.com/photos/vanf/5919504603,https://creativecommons.org/licenses/by/2.0/
+4508de3432ff8735,test,Boots,0,0,1,0.961,futurestreet,https://www.flickr.com/photos/futurestreet/2733939638,https://creativecommons.org/licenses/by/2.0/
+9e8080a638993c49,validation,Necklace,0,0.06,1,0.885,elif ayse,https://www.flickr.com/photos/elifayse/42473842,https://creativecommons.org/licenses/by/2.0/
+4c2cff018ef87b04,train,Necklace,0.249,0,0.734,0.747,noura,https://www.flickr.com/photos/26844134@N02/12221633145,https://creativecommons.org/licenses/by/2.0/
+a5fe11ded3889b75,train,High heels,0.302,0.234,1,1,Sacheverelle,https://www.flickr.com/photos/sacheverelle/2666936030,https://creativecommons.org/licenses/by/2.0/
+231b805c8b228321,train,Necklace,0.019,0,1,1,osamayy,https://www.flickr.com/photos/osamayy/9048017988,https://creativecommons.org/licenses/by/2.0/
+931eb64ba5bbd566,train,Necklace,0,0,1,1,Fondo Antiguo de la Universidad de Sevilla,https://www.flickr.com/photos/fdctsevilla/4614384857,https://creativecommons.org/licenses/by/2.0/
+2242276fef68eb08,train,Sandals,0.067,0.181,0.994,0.832,william,https://www.flickr.com/photos/25165317@N02/16098679457,https://creativecommons.org/licenses/by/2.0/
+0d6965c0067e915f,train,Necklace,0.303,0,0.68,0.645,niceness,https://www.flickr.com/photos/niceness/2405197356,https://creativecommons.org/licenses/by/2.0/
+3e7da2ce808ffbbd,train,High heels,0.405,0,0.943,0.575,sapex,https://www.flickr.com/photos/sapexoxo/10604169935,https://creativecommons.org/licenses/by/2.0/
+9caa5331c2646c46,train,Necklace,0.12,0.059,0.908,0.919,Tengriana,https://www.flickr.com/photos/aproizeaparnan/5385596456,https://creativecommons.org/licenses/by/2.0/
+7792e0ef05cb915e,train,High heels,0.31,0.637,1,0.933,ptxdview,https://www.flickr.com/photos/30708162@N04/9331388429,https://creativecommons.org/licenses/by/2.0/
+02af87cc98c758bb,train,Necklace,0.027,0.234,0.715,0.923,Noodles and Beef,https://www.flickr.com/photos/ekigyuu/9386326889,https://creativecommons.org/licenses/by/2.0/
+8fa493a95f53b40b,train,Necklace,0.387,0.476,0.715,1,discutivo,https://www.flickr.com/photos/75818171@N02/6811398273/,https://creativecommons.org/licenses/by/2.0/
+20f2071189cc22f0,train,Necklace,0.094,0.523,0.77,0.905,Ashley Webb,https://www.flickr.com/photos/xlordashx/16047700233,https://creativecommons.org/licenses/by/2.0/
+e4d2fef1b2f3ca2c,test,Necklace,0.159,0,0.949,0.74,Brian Mount,https://www.flickr.com/photos/79112603@N00/2057617057,https://creativecommons.org/licenses/by/2.0/
+13661c9bacc2ee42,train,Necklace,0.191,0.453,0.601,0.887,Angel Schatz,https://www.flickr.com/photos/glamourschatz/143467534,https://creativecommons.org/licenses/by/2.0/
+76b2d48f992673ae,validation,Boots,0.175,0,0.825,1,SITS Girls,https://www.flickr.com/photos/sitsgirls/10877058854,https://creativecommons.org/licenses/by/2.0/
+a7a1ab02b7d74513,train,Boots,0.505,0.523,1,0.821,Richard Craig,https://www.flickr.com/photos/richard_craig/7823412542,https://creativecommons.org/licenses/by/2.0/
+454c669b8e025dfb,train,Necklace,0.043,0,0.953,1,J.H. Fearless,https://www.flickr.com/photos/jessicareeder/3123439860,https://creativecommons.org/licenses/by/2.0/
+15b6ae1c103358cf,train,Necklace,0,0,1,1,Joe Crawford,https://www.flickr.com/photos/artlung/10652820303,https://creativecommons.org/licenses/by/2.0/
+5787a1776ce6b990,train,Necklace,0.296,0.231,0.727,0.677,Zoe,https://www.flickr.com/photos/_lovenothing/4133359299,https://creativecommons.org/licenses/by/2.0/
+86eed7c1527b1718,train,Boots,0.545,0.047,0.992,1,Max  Penn,https://www.flickr.com/photos/37094770@N04/4076730867,https://creativecommons.org/licenses/by/2.0/
+bd82a1269dca9688,train,Boots,0.057,0.031,0.419,0.931,tanakawho,https://www.flickr.com/photos/28481088@N00/2641816595,https://creativecommons.org/licenses/by/2.0/
+eb391ff85f404102,train,Necklace,0.158,0.632,0.567,0.995,Alan Weybourne,https://www.flickr.com/photos/20962719@N00/358421430,https://creativecommons.org/licenses/by/2.0/
+915fb0b50236de35,train,Boots,0,0.064,0.999,0.951,jmawork,https://www.flickr.com/photos/illuminated_photography/3379804548,https://creativecommons.org/licenses/by/2.0/
+2bf76824f103245b,train,Boots,0.569,0.228,0.855,0.911,Kenny Louie,https://www.flickr.com/photos/kwl/3432168515,https://creativecommons.org/licenses/by/2.0/
+f988f7690c65eeca,train,Necklace,0,0,1,1,Zoe,https://www.flickr.com/photos/_lovenothing/4133361601,https://creativecommons.org/licenses/by/2.0/
+653baaaa7e334349,train,Necklace,0.541,0.488,0.931,0.95,francesca frakokot,https://www.flickr.com/photos/frakkola/2407815380,https://creativecommons.org/licenses/by/2.0/
+5b580d92afbd4db2,train,Boots,0.233,0.115,0.726,0.97,Dubi Kaufmann,https://www.flickr.com/photos/dubster/4273621317,https://creativecommons.org/licenses/by/2.0/
+0e6ed16766ea50e1,train,Boots,0.036,0,0.897,1,andy carter,https://www.flickr.com/photos/salsaboy/14534537115,https://creativecommons.org/licenses/by/2.0/
+b70248736bdd9100,test,High heels,0.236,0.494,0.982,1,cheb. odegaard,https://www.flickr.com/photos/odegaard/254819824,https://creativecommons.org/licenses/by/2.0/
+74810a4d9dcebfff,train,Boots,0.137,0.249,0.591,0.78,stellahyc910,https://www.flickr.com/photos/stellahyc/10251774424,https://creativecommons.org/licenses/by/2.0/
+08a5ef9201473076,test,Necklace,0,0,1,0.731,Ali from Riyadh : ),https://www.flickr.com/photos/rainsong/7717570264,https://creativecommons.org/licenses/by/2.0/
+e7b2eb44c2fd0ec5,validation,Boots,0.355,0.336,0.62,1,Jeremy Weate,https://www.flickr.com/photos/73542590@N00/6298777160,https://creativecommons.org/licenses/by/2.0/
+df05578401213769,validation,Sandals,0.144,0.354,0.916,0.808,DietrichLiao,https://www.flickr.com/photos/mitmensch0812/4862713404,https://creativecommons.org/licenses/by/2.0/
+1ba7e2ba4b9cc26d,train,Necklace,0,0,1,1,Ryan Lackey,https://www.flickr.com/photos/octal/8155687685,https://creativecommons.org/licenses/by/2.0/
+353a9f4b0a1e8120,train,High heels,0.433,0,0.97,1,Mirymah ~✿,https://www.flickr.com/photos/all7lwa/6056071765,https://creativecommons.org/licenses/by/2.0/
+ba6e05be0111b5ce,train,Sandals,0.032,0.306,0.344,0.911,Phalinn Ooi,https://www.flickr.com/photos/phalinn/8365143228,https://creativecommons.org/licenses/by/2.0/
+fbfbb5a475b275f2,train,Boots,0.62,0.138,0.921,0.798,Synergos Institute,https://www.flickr.com/photos/synergosinstitute/16637941396,https://creativecommons.org/licenses/by/2.0/
+2f035680b139ff09,train,Necklace,0.547,0.345,0.85,0.845,UNED Universidad Nacional de Educación a Distancia,https://www.flickr.com/photos/uned/13058611684,https://creativecommons.org/licenses/by/2.0/
+580c53f3e0ee0dce,test,Necklace,0,0,0.999,1,Pam&#x27;s Touch Art Jewelry,https://www.flickr.com/photos/peachesartisthtml/18219943163,https://creativecommons.org/licenses/by/2.0/
+4266e1e8eb5c2ba4,train,High heels,0.331,0.313,0.972,1,Kārlis Dambrāns,https://www.flickr.com/photos/janitors/20054856941,https://creativecommons.org/licenses/by/2.0/
+2e567b371450794f,train,High heels,0.262,0.283,0.562,0.875,crizeel ong,https://www.flickr.com/photos/crizeelong/8898428545,https://creativecommons.org/licenses/by/2.0/
+0c815cb233552121,train,Necklace,0,0.138,1,0.756,Karen,https://www.flickr.com/photos/56832361@N00/5129435022,https://creativecommons.org/licenses/by/2.0/
+5efee53861593314,train,Sandals,0.027,0,0.67,0.914,La Sequencia,https://www.flickr.com/photos/sequencia/563189280,https://creativecommons.org/licenses/by/2.0/
+af1d54a12b0f0446,train,Necklace,0,0.158,0.731,0.984,Beth,https://www.flickr.com/photos/laundry/4277495154/,https://creativecommons.org/licenses/by/2.0/
+1bada42531961df3,train,Necklace,0.058,0,0.938,0.963,Lorenzo Tlacaelel,https://www.flickr.com/photos/queerdood/2270243818,https://creativecommons.org/licenses/by/2.0/
+1c363dda79103c17,train,Necklace,0.014,0,1,1,LaLa Ortiz,https://www.flickr.com/photos/sirenaluna/8561932076,https://creativecommons.org/licenses/by/2.0/
+56d27ea106ea5a1d,train,Necklace,0.534,0.268,0.935,0.715,OER Africa,https://www.flickr.com/photos/oerafrica/8164386090,https://creativecommons.org/licenses/by/2.0/
+5b2dcd82ae3e6745,train,Necklace,0,0,0.96,1,Luna Staple,https://www.flickr.com/photos/moon_and_magic/5344308816,https://creativecommons.org/licenses/by/2.0/
+a07b34b5879de346,train,Necklace,0.285,0.445,0.807,0.854,caroline.apollo,https://www.flickr.com/photos/carolineapollo/19564021334,https://creativecommons.org/licenses/by/2.0/
+04e012c885d5a464,train,Sandals,0.313,0.217,0.634,0.719,Katelyn Fay,https://www.flickr.com/photos/ktktphotography/4524038129,https://creativecommons.org/licenses/by/2.0/
+95dae57d06ffb739,train,High heels,0.366,0,0.759,0.79,Callum Hopkins,https://www.flickr.com/photos/caleuanhopkins/6238174443,https://creativecommons.org/licenses/by/2.0/
+6b56e7a1b0331925,train,Sandals,0.309,0.21,0.766,1,Maurizio Taartarini,https://www.flickr.com/photos/71357385@N05/15697538719,https://creativecommons.org/licenses/by/2.0/
+c800490aa3772bfd,train,Necklace,0.25,0.349,0.714,0.905,ndhe.only,https://www.flickr.com/photos/ndhe-only/5660066818,https://creativecommons.org/licenses/by/2.0/
+325acef67d816c7f,train,Boots,0.135,0.35,0.567,1,Dawn Scranton,https://www.flickr.com/photos/68782989@N03/7869409560,https://creativecommons.org/licenses/by/2.0/
+4496a3ad612b9597,train,High heels,0.331,0.262,0.86,0.938,jencu,https://www.flickr.com/photos/jennycu/8473011846,https://creativecommons.org/licenses/by/2.0/
+bed77ef0655af85b,validation,Sandals,0.019,0.027,0.964,1,yunguyen666,https://www.flickr.com/photos/12716052@N04/4730370189,https://creativecommons.org/licenses/by/2.0/
+2501c635a18df9ae,test,Sandals,0.42,0,0.894,1,Yvette Ilagan,https://www.flickr.com/photos/yri/545353944,https://creativecommons.org/licenses/by/2.0/
+264bc87179e099fc,train,Boots,0.4,0,0.729,1,cutesparkliez90210,https://www.flickr.com/photos/34062031@N02/5472055373,https://creativecommons.org/licenses/by/2.0/
+390527a06ed5dff5,test,Sandals,0.044,0,0.551,1,AngryJulieMonday,https://www.flickr.com/photos/angryjuliemonday/9403479008,https://creativecommons.org/licenses/by/2.0/
+518e5dbe18ba3da9,train,Necklace,0.005,0.209,0.715,1,Meghan Wilker,https://www.flickr.com/photos/irishgirl/15159337095,https://creativecommons.org/licenses/by/2.0/
+be2553bf588153bf,train,Boots,0.223,0.223,0.55,0.758,poirpom,https://www.flickr.com/photos/poirpom/7640708460,https://creativecommons.org/licenses/by/2.0/
+e548606911f9906c,train,Necklace,0,0,1,1,Meg Dunfee,https://www.flickr.com/photos/megdunfee/5506966705,https://creativecommons.org/licenses/by/2.0/
+30657f955b2f169b,train,Sandals,0.01,0,0.644,1,Mervi Eskelinen,https://www.flickr.com/photos/tasselflower/5769106971,https://creativecommons.org/licenses/by/2.0/
+55d7688296ff0afb,train,Boots,0.003,0.551,0.383,0.975,Julie Maloney,https://www.flickr.com/photos/97613091@N04/11377530113,https://creativecommons.org/licenses/by/2.0/
+c39e52e96e0930c9,train,Necklace,0.295,0.384,0.603,0.971,Senado Federal,https://www.flickr.com/photos/agenciasenado/15951709091,https://creativecommons.org/licenses/by/2.0/
+f691b3fafa1bd821,train,Necklace,0.347,0.346,0.656,0.939,Laurent,https://www.flickr.com/photos/torchepot/6504873837,https://creativecommons.org/licenses/by/2.0/
+c72fb1d2a01cab45,train,Boots,0.028,0,0.374,0.404,Alan,https://www.flickr.com/photos/34202774@N07/6203105543,https://creativecommons.org/licenses/by/2.0/
+b05609116e0dfe99,train,Boots,0.302,0.13,0.528,0.873,U.S. Army Alaska (USARAK),https://www.flickr.com/photos/usarak/5239101254,https://creativecommons.org/licenses/by/2.0/
+bcf79635cbe6f813,test,High heels,0.081,0.236,0.949,0.866,Nola Fetish,https://www.flickr.com/photos/fetishnola/8215485889,https://creativecommons.org/licenses/by/2.0/
+358125762cf5661b,validation,Boots,0.099,0.403,0.856,0.701,Corners of Europe,https://www.flickr.com/photos/cornersofeurope/6061858892,https://creativecommons.org/licenses/by/2.0/
+c76b8181c8933d33,train,Sandals,0.389,0.546,0.888,0.865,Candida.Performa,https://www.flickr.com/photos/40006794@N02/6063635986,https://creativecommons.org/licenses/by/2.0/
+c3c3ccbf02ce71d7,train,Sandals,0.308,0.504,0.83,1.0,Chobist,https://www.flickr.com/photos/chobis/8496635843,https://creativecommons.org/licenses/by/2.0/
+98ccebeeecb453d0,train,Necklace,0.8,0.155,1,0.865,Hey Paul Studios,https://www.flickr.com/photos/hey__paul/8525688878,https://creativecommons.org/licenses/by/2.0/
+ec7a227124d5246c,train,Boots,0.307,0,1,1,Ashley Linh Trann ♥,https://www.flickr.com/photos/kidkaitou/8201234309,https://creativecommons.org/licenses/by/2.0/
+f3182eda45fb8eeb,train,Necklace,0.34,0.266,0.698,0.878,A. M. Bulk,https://www.flickr.com/photos/134047155@N06/21134069693,https://creativecommons.org/licenses/by/2.0/
+da1e4415e66f741e,train,High heels,0.118,0.358,0.643,0.966,.imelda,https://www.flickr.com/photos/imelda/3226242155,https://creativecommons.org/licenses/by/2.0/
+69ff42ca5fbe5431,train,Necklace,0,0,0.939,0.966,70s Van lover,https://www.flickr.com/photos/porkchoprules/438167978,https://creativecommons.org/licenses/by/2.0/
+bd0a7ad45509cb0f,test,Boots,0.46,0.033,0.941,0.976,Thomas Leuthard,https://www.flickr.com/photos/thomasleuthard/14089554435,https://creativecommons.org/licenses/by/2.0/
+203cf7ea55248f23,test,Boots,0.168,0.348,0.512,0.922,LollyKnit,https://www.flickr.com/photos/lollyknit/388531953,https://creativecommons.org/licenses/by/2.0/
+5e9dd4332f792018,train,Necklace,0.236,0.651,0.835,0.957,News Oresund,https://www.flickr.com/photos/newsoresund/10209230023,https://creativecommons.org/licenses/by/2.0/
+6f70557e81a2b8cf,train,Necklace,0.324,0.414,0.722,0.917,Hotlanta Voyeur,https://www.flickr.com/photos/hotlantavoyeur/15584600875,https://creativecommons.org/licenses/by/2.0/
+215e6420e273f08b,train,Necklace,0.076,0.111,0.963,0.926,mksouthmayd aka GrandmaMarilyns,https://www.flickr.com/photos/grandmamarilyns/928909628,https://creativecommons.org/licenses/by/2.0/
+4f202787493b5640,validation,High heels,0.05,0,1,0.967,Inchka,https://www.flickr.com/photos/inchka/2510083584,https://creativecommons.org/licenses/by/2.0/
+ede2b58bf61ed6a0,train,Necklace,0.104,0.019,0.845,1,Choon Hong Yap,https://www.flickr.com/photos/angelinascloset/8599346447,https://creativecommons.org/licenses/by/2.0/
+2ffe606b7013471d,validation,Necklace,0,0.155,1,0.953,Prayitno / Thank you for (9 millions +) views,https://www.flickr.com/photos/prayitnophotography/8126361958,https://creativecommons.org/licenses/by/2.0/
+0fbe8fd41d92cc81,train,Necklace,0,0,1,0.982,Lisa Garcia,https://www.flickr.com/photos/47374547@N06/5165338330,https://creativecommons.org/licenses/by/2.0/
+2ef1d043f0316369,train,Necklace,0.264,0,0.729,0.937,elise ramsey,https://www.flickr.com/photos/glassblower/2903657038,https://creativecommons.org/licenses/by/2.0/
+a4330b648ce7c1fd,train,Necklace,0,0.103,0.266,0.825,Purple Crow,https://www.flickr.com/photos/purplecrow/5613036261,https://creativecommons.org/licenses/by/2.0/
+3984a61d47b359e3,train,Sandals,0.141,0.442,0.725,0.803,Dan Queiroz,https://www.flickr.com/photos/nyllows/3846099545,https://creativecommons.org/licenses/by/2.0/
+060d633875ce24d8,test,Necklace,0.212,0.025,0.918,0.983,準建築人手札網站 Forgemind ArchiMedia,https://www.flickr.com/photos/eager/15899060579/,https://creativecommons.org/licenses/by/2.0/
+215ec7f62bc3065c,train,Necklace,0.018,0,0.895,1,Rita Hutcheson Cobbs,https://www.flickr.com/photos/ritahcobbs/5320792777,https://creativecommons.org/licenses/by/2.0/
+6015e2dc336daf65,train,Necklace,0.264,0,0.775,0.964,Regina Rioux,https://www.flickr.com/photos/87739302@N00/8158738562,https://creativecommons.org/licenses/by/2.0/
+4c206d7c89bca082,train,Necklace,0.25,0.048,0.861,0.991,Renee V,https://www.flickr.com/photos/reneeviehmann/4835889751,https://creativecommons.org/licenses/by/2.0/
+e12d5713932192c5,train,Necklace,0.34,0.544,0.791,0.94,andy carter,https://www.flickr.com/photos/salsaboy/6069668702/,https://creativecommons.org/licenses/by/2.0/
+0719e2f7384acacc,train,Necklace,0.175,0,0.909,0.792,starsunflower,https://www.flickr.com/photos/starsunflower/2414749207,https://creativecommons.org/licenses/by/2.0/
+eccae107219dab6d,train,Necklace,0,0.469,0.535,1,Duru...,https://www.flickr.com/photos/sevilaydurul/3556941909,https://creativecommons.org/licenses/by/2.0/
+451befe12969aeb3,train,Necklace,0.208,0.527,0.702,1,David Shankbone,https://www.flickr.com/photos/shankbone/6974321994,https://creativecommons.org/licenses/by/2.0/
+5f3e51a3aaed4621,test,Necklace,0,0.054,1,0.881,Syed Ikhwan,https://www.flickr.com/photos/syedikhwan/9115074860,https://creativecommons.org/licenses/by/2.0/
+eed16b72a32ec319,train,Sandals,0.22,0,1,0.887,Claudia Loreto,https://www.flickr.com/photos/claudialoreto-acessorios/3539934281,https://creativecommons.org/licenses/by/2.0/
+652116eb1cb96133,test,High heels,0,0,1,0.829,Andrea Rinaldi,https://www.flickr.com/photos/rinaldi/133030762,https://creativecommons.org/licenses/by/2.0/
+6a07d5786f657028,train,Necklace,0.061,0,1,1,christopher goodband,https://www.flickr.com/photos/agwagon/6993180204,https://creativecommons.org/licenses/by/2.0/
+0eae474d1a5a876c,train,Necklace,0.11,0,0.854,0.958,Vehement Romantic,https://www.flickr.com/photos/vehementromantic/7155422545,https://creativecommons.org/licenses/by/2.0/
+c5bd703a8d466b91,train,High heels,0.361,0.136,0.849,0.783,Tim Kretschmann,https://www.flickr.com/photos/pageantcast/7423793352,https://creativecommons.org/licenses/by/2.0/
+6f76b38e57fda36e,train,Necklace,0,0,1,1,BitchBuzz,https://www.flickr.com/photos/bitchbuzz/4125391849/,https://creativecommons.org/licenses/by/2.0/
+8f761db64f8f8a36,train,High heels,0.084,0.019,0.483,0.854,Francisco Huguenin Uhlfelder,https://www.flickr.com/photos/franciscouhlfelder/5435962267,https://creativecommons.org/licenses/by/2.0/
+ace5c763f3c66ea4,train,Necklace,0.548,0.385,1,0.906,earthlydelights,https://www.flickr.com/photos/earthlydelights/4442559842,https://creativecommons.org/licenses/by/2.0/
+04d270c67af78eb6,train,Necklace,0.161,0.609,1,1,Denise Mahoney,https://www.flickr.com/photos/colourauthority/6922590209,https://creativecommons.org/licenses/by/2.0/
+4fbf695cf7aa4c68,test,High heels,0.076,0,0.983,0.951,tiffany terry,https://www.flickr.com/photos/35168673@N03/3647355121,https://creativecommons.org/licenses/by/2.0/
+418ba617bd6acd34,train,Necklace,0.376,0,0.627,0.812,Shrie Bradford Spangler,https://www.flickr.com/photos/lo_and_behold/6342348751,https://creativecommons.org/licenses/by/2.0/
+fb2f4a4f9154f2c2,train,Necklace,0.146,0.59,0.781,0.972,Alisa,https://www.flickr.com/photos/thumbbook/5722364992,https://creativecommons.org/licenses/by/2.0/
+c699442177a8e136,test,Sandals,0,0.086,1,0.916,Jamie,https://www.flickr.com/photos/jamiesrabbits/3682220210,https://creativecommons.org/licenses/by/2.0/
+748b3077e5a61395,train,Necklace,0.333,0,0.675,1,tuhfe,https://www.flickr.com/photos/tuhfe001/184048174,https://creativecommons.org/licenses/by/2.0/
+1c48db2566c7e2d4,train,Necklace,0,0,1,0.92,Bradley Gordon,https://www.flickr.com/photos/icanchangethisright/4100390984,https://creativecommons.org/licenses/by/2.0/
+0710d8f6baca759c,train,High heels,0.555,0.291,0.963,0.837,Guillaume Cassou,https://www.flickr.com/photos/cassou/19085825450,https://creativecommons.org/licenses/by/2.0/
+61d629ea007d97e0,test,High heels,0.049,0,0.829,1,yunguyen666,https://www.flickr.com/photos/12716052@N04/4730370083,https://creativecommons.org/licenses/by/2.0/
+2183055229acee83,train,Necklace,0,0,1,1,codepinkphoenix,https://www.flickr.com/photos/codepinkarizona/6779642318,https://creativecommons.org/licenses/by/2.0/
+8b9b0628823e6800,train,Necklace,0,0,0.976,0.988,Kevin Jarrett,https://www.flickr.com/photos/kjarrett/8307016177,https://creativecommons.org/licenses/by/2.0/
+c564a032597f961b,train,Necklace,0.23,0,0.71,0.718,New Media Consortium,https://www.flickr.com/photos/nmc-campus/186977843,https://creativecommons.org/licenses/by/2.0/
+2ff7d1f1eab97864,train,Necklace,0.063,0,0.974,0.95,Grannies Kitchen,https://www.flickr.com/photos/grannieskitchen/6020939078,https://creativecommons.org/licenses/by/2.0/
+29be8e0b19d2f315,train,Necklace,0.247,0.457,0.562,0.939,GSK,https://www.flickr.com/photos/glaxosmithkline/8702044428,https://creativecommons.org/licenses/by/2.0/
+837f796d1913c04e,train,Sandals,0.661,0.304,1,0.893,David Amsler,https://www.flickr.com/photos/amslerpix/15331700822,https://creativecommons.org/licenses/by/2.0/
+0a7757adaf3f8dd2,train,High heels,0,0.19,0.63,0.697,Dana Lookadoo,https://www.flickr.com/photos/pixelposition/3423785545,https://creativecommons.org/licenses/by/2.0/
+9c37128fdf0d6d22,train,Necklace,0.019,0.001,1,1,INDISKA,https://www.flickr.com/photos/indiskaofficial/21839368895,https://creativecommons.org/licenses/by/2.0/
+e50c769af776998c,train,Necklace,0,0,1,0.979,Iqbal Osman,https://www.flickr.com/photos/82066314@N06/14063182450,https://creativecommons.org/licenses/by/2.0/
+609461eb0c45cd08,train,High heels,0.056,0.238,0.692,0.914,dennis crowley,https://www.flickr.com/photos/dpstyles/5550138991,https://creativecommons.org/licenses/by/2.0/
+15765ce152415df5,train,High heels,0.419,0,1,0.912,Fiona Henderson,https://www.flickr.com/photos/fifikins/5766787175,https://creativecommons.org/licenses/by/2.0/
+410c3a2b8ef4c266,train,Necklace,0,0,1,0.726,LaLa Ortiz,https://www.flickr.com/photos/sirenaluna/8562016784,https://creativecommons.org/licenses/by/2.0/
+06213adc478805d1,train,Necklace,0.028,0.347,0.745,0.912,Jedimentat44,https://www.flickr.com/photos/jedimentat/16512952059,https://creativecommons.org/licenses/by/2.0/
+079d641bef715161,train,Sandals,0.24,0.387,0.517,0.975,AngryJulieMonday,https://www.flickr.com/photos/angryjuliemonday/8703662172,https://creativecommons.org/licenses/by/2.0/
+503c058b9b73a5c4,train,Necklace,0.239,0,0.647,0.739,Georgia Peanut Commission,https://www.flickr.com/photos/georgiapeanuts/14072126023,https://creativecommons.org/licenses/by/2.0/
+4c8fbf18d1d0f9d1,train,Necklace,0.234,0,0.753,0.901,Reciclado Creativo,https://www.flickr.com/photos/99012508@N06/15145588024,https://creativecommons.org/licenses/by/2.0/
+59da9db80188fc1f,test,High heels,0,0.064,0.97,0.864,Rósa  Svavarsdóttir,https://www.flickr.com/photos/rosasvavars/8113782179,https://creativecommons.org/licenses/by/2.0/
+ef2320ee76b51c44,train,Sandals,0,0,1,1,而立 王,https://www.flickr.com/photos/earlywang/21814969831,https://creativecommons.org/licenses/by/2.0/
+0e5b5c867c3e6ada,train,Necklace,0,0.636,0.771,0.972,Rich,https://www.flickr.com/photos/rakh1/6062718942,https://creativecommons.org/licenses/by/2.0/
+a72617533dd0520d,test,High heels,0.298,0.573,0.877,0.981,John  Ferguson,https://www.flickr.com/photos/19107136@N02/8399565333,https://creativecommons.org/licenses/by/2.0/
+a517cbd3e7c66dc8,train,Necklace,0,0,0.822,0.766,Charmaine Porgie,https://www.flickr.com/photos/theporgiepig/7596628112,https://creativecommons.org/licenses/by/2.0/
+01c0c64d3d852bce,train,High heels,0.011,0.059,0.527,0.841,ellevalentine,https://www.flickr.com/photos/ellevalentine/6205753471,https://creativecommons.org/licenses/by/2.0/
+047d6443ddec3df7,train,High heels,0.345,0.172,0.755,0.606,Stuart Caie,https://www.flickr.com/photos/kyz/2813483185,https://creativecommons.org/licenses/by/2.0/
+0052decf25d56611,train,Necklace,0.42,0.506,0.738,1,Yaiza Martinez,https://www.flickr.com/photos/29388713@N04/9468102887,https://creativecommons.org/licenses/by/2.0/
+4564e5eb2814070f,train,Necklace,0.156,0.389,0.49,0.875,Northern Ireland Office,https://www.flickr.com/photos/niogovuk/9713813079,https://creativecommons.org/licenses/by/2.0/
+20a5d7d863eefdaf,train,Necklace,0.219,0.328,0.842,0.642,heartbeaz,https://www.flickr.com/photos/martl/5871076906,https://creativecommons.org/licenses/by/2.0/
+60854ae38aa4b07c,validation,Sandals,0.158,0.083,0.938,1,Steven Depolo,https://www.flickr.com/photos/stevendepolo/3670318270,https://creativecommons.org/licenses/by/2.0/
+e3cc3ffa1e0b2370,train,Sandals,0.159,0.151,0.933,0.793,utahwildflowers,https://www.flickr.com/photos/utahwildflowers/8084416545,https://creativecommons.org/licenses/by/2.0/
+54f49aff46fcf6a5,train,Necklace,0.107,0.602,0.521,1,Conor Lawless,https://www.flickr.com/photos/conchur/2816855427,https://creativecommons.org/licenses/by/2.0/
+6002792a45ebbfbe,train,Necklace,0.293,0.563,0.696,0.994,Purple Slog,https://www.flickr.com/photos/purpleslog/3751650091,https://creativecommons.org/licenses/by/2.0/
+1aea873f44ab3d6c,train,Necklace,0.035,0.063,0.645,1,Mai Le,https://www.flickr.com/photos/maile/274400769,https://creativecommons.org/licenses/by/2.0/
+2b3edb5227ac50ea,test,High heels,0.028,0.107,0.871,0.867,Amaury Cabrera,https://www.flickr.com/photos/papelbit/2917537867/,https://creativecommons.org/licenses/by/2.0/
+f88de839884435a8,train,Necklace,0.228,0.116,0.832,0.875,Ojo De Tigre accesorios,https://www.flickr.com/photos/accesoriosodt/15926570148,https://creativecommons.org/licenses/by/2.0/
+e748acec90ab9b48,train,Sandals,0.168,0.104,0.868,0.823,utahwildflowers,https://www.flickr.com/photos/utahwildflowers/8084412666,https://creativecommons.org/licenses/by/2.0/
+b68bdb6c0dd24671,train,Necklace,0.369,0.102,0.622,0.674,Sarah Andrea Royce,https://www.flickr.com/photos/essarah/6431269933,https://creativecommons.org/licenses/by/2.0/
+5e88fd1ea0c7ef3f,train,Necklace,0.301,0.521,0.767,0.995,Vince Smith,https://www.flickr.com/photos/vsmithuk/5717397,https://creativecommons.org/licenses/by/2.0/
+2f485a666d5f4bbf,train,High heels,0.447,0.417,0.948,0.91,ptxdview,https://www.flickr.com/photos/30708162@N04/9277179463,https://creativecommons.org/licenses/by/2.0/
+8e2d727f85766236,train,Sandals,0.438,0.363,0.867,1,Damian Gadal,https://www.flickr.com/photos/23024164@N06/9299604665,https://creativecommons.org/licenses/by/2.0/
+6d2633b4d0198464,test,High heels,0.039,0,0.959,1,Maurina Rara,https://www.flickr.com/photos/maurina/9133995240,https://creativecommons.org/licenses/by/2.0/
+730f31c2845ec5a8,train,Sandals,0.385,0.104,0.949,0.894,Alexander Plushev,https://www.flickr.com/photos/plushev/513008414,https://creativecommons.org/licenses/by/2.0/
+8541a30f39c03e83,train,Sandals,0.299,0.287,0.579,0.809,brava_67,https://www.flickr.com/photos/32633488@N02/3049995776,https://creativecommons.org/licenses/by/2.0/
+383e029498b5a277,train,High heels,0.189,0.155,0.605,1,Lieve Dreesen,https://www.flickr.com/photos/96540890@N07/15303193256,https://creativecommons.org/licenses/by/2.0/
+aa28bd84b0dfa7ef,train,High heels,0.057,0,1,1,ivana,https://www.flickr.com/photos/kalamita/5899291122,https://creativecommons.org/licenses/by/2.0/
+0907eebc33becb7c,train,Necklace,0.168,0,0.804,0.789,Deidre Woollard,https://www.flickr.com/photos/deidrew/5245497442,https://creativecommons.org/licenses/by/2.0/
+b8d36219d5067535,test,High heels,0.166,0.019,1,0.963,Evil Erin,https://www.flickr.com/photos/evilerin/4321784600,https://creativecommons.org/licenses/by/2.0/
+0d942d9c9e8a4447,train,Necklace,0.178,0,0.807,0.717,Enzo Marinari,https://www.flickr.com/photos/133191363@N08/18597481591,https://creativecommons.org/licenses/by/2.0/
+249639d94bc79a1e,train,Necklace,0.271,0.393,0.744,0.822,Marcos André,https://www.flickr.com/photos/marcodede/78752492,https://creativecommons.org/licenses/by/2.0/
+7d5bfc4a900fc960,train,Necklace,0.509,0.339,0.737,1,Tom Holland Photos,https://www.flickr.com/photos/xltel/4367044310,https://creativecommons.org/licenses/by/2.0/
+4904255b92028a5a,train,Necklace,0.163,0.454,0.679,1,Mike Russell,https://www.flickr.com/photos/nullawar/5925677949,https://creativecommons.org/licenses/by/2.0/
+2fff121f58c5ef25,train,Necklace,0.038,0,1,1,viviannedraper,https://www.flickr.com/photos/8143264@N08/5050079286,https://creativecommons.org/licenses/by/2.0/
+c74c6f6a0bcf4103,train,Necklace,0.195,0,0.649,0.415,cezzie901,https://www.flickr.com/photos/cezzie901/8419810943,https://creativecommons.org/licenses/by/2.0/
+9fdd8b76fba01909,validation,Sandals,0,0.258,1,0.808,Betty Snake,https://www.flickr.com/photos/bettysnake/2456869240,https://creativecommons.org/licenses/by/2.0/
+823f88529b8bc525,test,Sandals,0.615,0.464,0.955,0.95,DieselDemon,https://www.flickr.com/photos/28096801@N05/2910830878,https://creativecommons.org/licenses/by/2.0/
+4afcc8061c47632f,train,High heels,0.018,0.255,0.39,0.699,jewell willett,https://www.flickr.com/photos/jewellshoots/4243200803,https://creativecommons.org/licenses/by/2.0/
+a8084c4eb41f59dc,train,Necklace,0.163,0,0.978,0.887,Aleksey Gnilenkov,https://www.flickr.com/photos/gnilenkov/8423002442,https://creativecommons.org/licenses/by/2.0/
+3af9875f8db050b8,validation,Necklace,0.296,0.569,0.686,1,Bengt Nyman,https://www.flickr.com/photos/bnsd/3267546052,https://creativecommons.org/licenses/by/2.0/
+1a87f1d78f53cbaa,train,High heels,0.21,0,0.956,0.979,Bit Boy,https://www.flickr.com/photos/bitboy/10077949143,https://creativecommons.org/licenses/by/2.0/
+fb5ce9f7f76598da,train,Necklace,0.294,0.646,0.782,1,Centerpartiet i Tjust,https://www.flickr.com/photos/51573814@N02/4745397759,https://creativecommons.org/licenses/by/2.0/
+43f5385d0495affb,train,High heels,0.235,0.065,0.828,0.919,idreamlikecrazy,https://www.flickr.com/photos/purple-lover/7271642296,https://creativecommons.org/licenses/by/2.0/
+485fe321c26a9990,train,Necklace,0.066,0.405,0.445,0.952,Rach,https://www.flickr.com/photos/balancedcrafts/5480293076,https://creativecommons.org/licenses/by/2.0/
+04d7ba4797f37df9,train,Necklace,0.605,0,0.998,1,Karl-IPOD,https://www.flickr.com/photos/kardilla/124517607,https://creativecommons.org/licenses/by/2.0/
+a80161409df23a1d,test,High heels,0.362,0,0.819,0.981,Paul J Everett,https://www.flickr.com/photos/paul_everett82/4654915142,https://creativecommons.org/licenses/by/2.0/
+91aa5804e8807b9c,train,High heels,0.376,0.287,0.759,0.861,Chris Michaels,https://www.flickr.com/photos/chrisamichaels/3427589917,https://creativecommons.org/licenses/by/2.0/
+70fac43560f251dc,validation,Sandals,0.117,0.051,0.855,0.949,Mark Guim,https://www.flickr.com/photos/mackarus/4816033323,https://creativecommons.org/licenses/by/2.0/
+01c72c524021a9eb,train,Necklace,0.009,0,0.957,0.669,Mandy Goldberg,https://www.flickr.com/photos/viewfrom52/3637928202,https://creativecommons.org/licenses/by/2.0/
+c39eaa0b5a1edaa1,train,Necklace,0.177,0.522,0.799,1,Senia L,https://www.flickr.com/photos/sam-_-/6964396110,https://creativecommons.org/licenses/by/2.0/
+f4c152472483f6de,train,High heels,0,0.365,0.839,0.936,^ Missi ^,https://www.flickr.com/photos/15481483@N06/6125656249,https://creativecommons.org/licenses/by/2.0/
+6f563c946c7a52ea,train,Necklace,0.249,0.549,0.791,0.948,Åsen Museum og Historielag,https://www.flickr.com/photos/aasenhistorie/14275134152,https://creativecommons.org/licenses/by/2.0/
+a7f90e64d35642b3,train,Necklace,0.235,0.333,0.718,1,TheArches,https://www.flickr.com/photos/thearches/8223071269,https://creativecommons.org/licenses/by/2.0/
+69a01cb4c1fc5887,train,Necklace,0.131,0,0.761,0.736,cherryblossom in japan,https://www.flickr.com/photos/cherryblossom_in_japan/201737002,https://creativecommons.org/licenses/by/2.0/
+1cc621b8b1c9f470,train,High heels,0.016,0,0.922,1,Dominic Alves,https://www.flickr.com/photos/dominicspics/5947553977,https://creativecommons.org/licenses/by/2.0/
+f54f3fcc9333bc15,train,Necklace,0,0,0.54,1,Melissa Hillier,https://www.flickr.com/photos/77423179@N02/7185525911,https://creativecommons.org/licenses/by/2.0/
+aeef0b4c8087cdd5,test,High heels,0,0.485,0.969,0.994,Lisa Yarost,https://www.flickr.com/photos/lisa_yarost/553210343,https://creativecommons.org/licenses/by/2.0/
+d29b8ad852504d2b,train,Necklace,0.202,0.559,0.775,1,Partij van de Arbeid,https://www.flickr.com/photos/pvdanl/13921810923,https://creativecommons.org/licenses/by/2.0/
+495cae863d9956de,train,High heels,0,0,1,0.999,izzyplante,https://www.flickr.com/photos/izzyplante/2278454152/,https://creativecommons.org/licenses/by/2.0/
+69970c00104b6ac9,train,Necklace,0,0,1,0.745,Emma Royle,https://www.flickr.com/photos/batgirlbob/4263088658,https://creativecommons.org/licenses/by/2.0/
+e208162e943b462a,train,Sandals,0.635,0.074,0.878,0.89,Melanie Tata,https://www.flickr.com/photos/melloveschallah/19785273009,https://creativecommons.org/licenses/by/2.0/
+85ca96ba10a48690,train,Necklace,0.515,0.489,0.855,1,Sinn Féin,https://www.flickr.com/photos/sinnfeinireland/19290187512,https://creativecommons.org/licenses/by/2.0/
+6a33380035f7adbf,train,Necklace,0.386,0.426,0.805,0.941,Dallas Floer Photography,https://www.flickr.com/photos/dallasfloerphotography/16489265634,https://creativecommons.org/licenses/by/2.0/
+4ced0a2cd1d2672a,test,High heels,0,0.039,0.791,1,Ines Hegedus-Garcia,https://www.flickr.com/photos/miamism/6164304348,https://creativecommons.org/licenses/by/2.0/
+3904a57bb781d260,train,Necklace,0.081,0,0.976,0.925,Nazareth College,https://www.flickr.com/photos/nazareth_college/5550336571,https://creativecommons.org/licenses/by/2.0/
+89f03d05008c5ee5,test,High heels,0.189,0.716,0.884,0.997,gagaboy2010,https://www.flickr.com/photos/only_boy_in_the_world/5081617441,https://creativecommons.org/licenses/by/2.0/
+b5cf02133527503b,train,Necklace,0.043,0.464,0.665,0.798,Joseph Kranak,https://www.flickr.com/photos/94215313@N00/2813729125,https://creativecommons.org/licenses/by/2.0/
+1dbf60d23e24bef5,train,Necklace,0.31,0.618,0.768,0.968,Lancaster Litfest,https://www.flickr.com/photos/litfest/4976712434,https://creativecommons.org/licenses/by/2.0/
+015f977821770d4e,train,Necklace,0.148,0.104,0.876,0.99,Hans Ollermann,https://www.flickr.com/photos/menesje/1117405005,https://creativecommons.org/licenses/by/2.0/
+83e4615a05f44f38,train,Necklace,0.311,0.42,0.74,1,jennalex,https://www.flickr.com/photos/jwajennalex/4294142366,https://creativecommons.org/licenses/by/2.0/
+1ea83ea37fe9ba0d,train,High heels,0.119,0,0.946,1,Travis Wise,https://www.flickr.com/photos/photographingtravis/16226288041,https://creativecommons.org/licenses/by/2.0/
+622a0c7196cca030,train,Necklace,0.134,0,0.847,1,The ChainMaille Lady Andersen,https://www.flickr.com/photos/thechainmaillelady/3452935978,https://creativecommons.org/licenses/by/2.0/
+def2ea1751cd2dc6,validation,Sandals,0.051,0,0.435,0.969,gezelle rivera,https://www.flickr.com/photos/gezelle/224710473,https://creativecommons.org/licenses/by/2.0/
+bf1b7e0516c74113,train,Necklace,0.21,0,0.99,0.717,Craig Hatfield,https://www.flickr.com/photos/craighatfield/7902761436,https://creativecommons.org/licenses/by/2.0/
+92840e925123ec26,train,Necklace,0.02,0,0.864,1,brehan  todd,https://www.flickr.com/photos/brehantoddjewelry/5623140002,https://creativecommons.org/licenses/by/2.0/
+2a9ab9421a6beceb,train,High heels,0.006,0,1,1,Dainis Matisons,https://www.flickr.com/photos/dainismatisons/8015460796,https://creativecommons.org/licenses/by/2.0/
+5fcd3addc1d8ae2f,train,Sandals,0.355,0.279,0.868,0.72,Neeta Lind,https://www.flickr.com/photos/neeta_lind/7180965393,https://creativecommons.org/licenses/by/2.0/
+9bbe82c02451b2de,train,Necklace,0.478,0.206,0.696,1,Faylyne,https://www.flickr.com/photos/bellafaye8/16504734435,https://creativecommons.org/licenses/by/2.0/
+15539f321cd79299,train,Necklace,0.205,0,1,0.844,Evelyn,https://www.flickr.com/photos/sumikoshop/5157620043,https://creativecommons.org/licenses/by/2.0/
+d69c351c04c721f4,validation,Sandals,0.241,0.201,0.777,1,ɢᴏʀғᴀɴᴛᴀ ʟᴀssᴏ ʙʟᴀʏʟᴏᴄᴋ - [̲̲̅̅B̲̲̅̅l̲̲̅̅o̲̲̅̅g̲̲̅̅g̲̲̅̅e̲̲̅̅r̲̲̅̅],https://www.flickr.com/photos/lauritacb/8994345980,https://creativecommons.org/licenses/by/2.0/
+289a1baf052c6acd,test,Necklace,0,0.001,1,0.893,Irenka Kudlicki,https://www.flickr.com/photos/flintjewelry/5565822111,https://creativecommons.org/licenses/by/2.0/
+003d369788269bb2,train,Necklace,0.236,0.574,0.662,1,Britt Reints,https://www.flickr.com/photos/emmandevin/11803982186,https://creativecommons.org/licenses/by/2.0/
+c80a6b18ca0ec2ab,test,High heels,0.0,0.078,0.981,0.939,Brandon Baunach,https://www.flickr.com/photos/bbaunach/495118281,https://creativecommons.org/licenses/by/2.0/
+cdc4cc6fd6443f2d,train,Sandals,0.53,0.262,0.812,0.807,Kyle MacDonald,https://www.flickr.com/photos/kylemacdonald/65934441/,https://creativecommons.org/licenses/by/2.0/
+ff25bd6655d801db,test,Sandals,0,0.285,0.703,0.735,Duncan Hull,https://www.flickr.com/photos/dullhunk/3491433079,https://creativecommons.org/licenses/by/2.0/
+2fb8407003db6139,train,High heels,0.121,0.432,0.993,0.988,NatalieMaynor,https://www.flickr.com/photos/nataliemaynor/2321671445,https://creativecommons.org/licenses/by/2.0/
+242819c8c048d493,train,Necklace,0.077,0.57,0.549,0.932,Erica Firment,https://www.flickr.com/photos/librarianavengers/511888352/,https://creativecommons.org/licenses/by/2.0/
+83f0779c48de4576,train,Necklace,0,0,0.99,1,allison.hare,https://www.flickr.com/photos/allisonhare/5502726041,https://creativecommons.org/licenses/by/2.0/
+9e67fac2752f8f82,train,Necklace,0,0,1,1,Mandy Goldberg,https://www.flickr.com/photos/viewfrom52/3637925612,https://creativecommons.org/licenses/by/2.0/
+7087a327bf20abee,train,Necklace,0.496,0.558,0.832,0.998,Eva Cristescu,https://www.flickr.com/photos/ecristescu/7185221493,https://creativecommons.org/licenses/by/2.0/
+1e735ad2c02e6a72,train,Necklace,0.088,0.077,0.909,1,Jenn Durfey,https://www.flickr.com/photos/dottiemae/5396894931,https://creativecommons.org/licenses/by/2.0/
+f34985b02b0df534,train,Necklace,0.427,0.152,0.756,0.823,Blake Handley,https://www.flickr.com/photos/56705607@N00/12584327313,https://creativecommons.org/licenses/by/2.0/
+dd4006de95335150,test,High heels,0.037,0.127,0.992,0.951,Marita,https://www.flickr.com/photos/marikoiv/6672663493,https://creativecommons.org/licenses/by/2.0/
+00fc6bcf5d9731fd,train,Necklace,0.216,0.567,0.551,1,Marcela  Pez,https://www.flickr.com/photos/quenotedomestiquen/12867212484,https://creativecommons.org/licenses/by/2.0/
+344ce9fc2641680f,train,Necklace,0.331,0.386,0.665,0.996,Inessa Akhmedova,https://www.flickr.com/photos/kooklanekookla/2371971533,https://creativecommons.org/licenses/by/2.0/
+663b002ca1da7dff,train,Necklace,0.341,0.478,0.807,0.97,U.S. Fish and Wildlife Service Northeast Region,https://www.flickr.com/photos/usfwsnortheast/16251903194,https://creativecommons.org/licenses/by/2.0/
+1ebc81ec4a379c4f,train,Necklace,0.33,0.382,0.674,0.871,ABQ MUSEUM PHOTOARCHIVES,https://www.flickr.com/photos/abqmuseumphotoarchives/3062414176,https://creativecommons.org/licenses/by/2.0/
+07ff96031b408180,test,Sandals,0.531,0.495,0.86,0.966,roger architect,https://www.flickr.com/photos/roger-architect/816823502,https://creativecommons.org/licenses/by/2.0/
+05ccce3065438c6a,train,Necklace,0.023,0,0.858,0.936,Mark Somma,https://www.flickr.com/photos/somma/474183560,https://creativecommons.org/licenses/by/2.0/
+10a639cccef9b240,train,Necklace,0.163,0,0.488,1,digital cat,https://www.flickr.com/photos/14646075@N03/2625050737,https://creativecommons.org/licenses/by/2.0/
+93d6ef5f7f4c42d2,train,Necklace,0,0.132,0.986,0.981,Chie,https://www.flickr.com/photos/purplbutrfly/2806685981,https://creativecommons.org/licenses/by/2.0/
+d70db30a2db2da40,train,High heels,0.048,0.427,0.631,0.96,Bengt Nyman,https://www.flickr.com/photos/bnsd/931670028,https://creativecommons.org/licenses/by/2.0/
+c70e4bd39499fcfe,train,Sandals,0.448,0.033,0.793,0.761,Julie,https://www.flickr.com/photos/julesschroom/6401930019,https://creativecommons.org/licenses/by/2.0/
+ba499701fe2df718,test,Sandals,0.396,0.296,0.796,0.714,tendencias elegantes,https://www.flickr.com/photos/tendenciaselegantes/8301612874,https://creativecommons.org/licenses/by/2.0/
+d9bde766f9d0c36e,train,High heels,0.355,0,0.787,1,Reedz Malik,https://www.flickr.com/photos/anakbrunei/3680599582/,https://creativecommons.org/licenses/by/2.0/
+3c94d96e71c3a18b,train,High heels,0.014,0.509,0.644,0.943,Hvnly,https://www.flickr.com/photos/hvnlydlite/372860229,https://creativecommons.org/licenses/by/2.0/
+00e6e8a1ac0c0029,train,Sandals,0.276,0.07,0.687,0.907,Cambodia4kids.org Beth Kanter,https://www.flickr.com/photos/cambodia4kidsorg/200384875,https://creativecommons.org/licenses/by/2.0/
+1906f12892ac9614,train,High heels,0.012,0,1,0.667,tiffany terry,https://www.flickr.com/photos/35168673@N03/5696307218,https://creativecommons.org/licenses/by/2.0/
+919ca73599dc51b1,train,High heels,0.343,0.111,0.888,0.507,Carolyn Coles,https://www.flickr.com/photos/carolyncoles/3536780559,https://creativecommons.org/licenses/by/2.0/
+04b397fd5035b9b2,test,Sandals,0,0,0.614,1,Joanne Saige Lee,https://www.flickr.com/photos/crystalliferous/2475260623,https://creativecommons.org/licenses/by/2.0/
+8aa4292a05323845,train,Sandals,0.18,0.11,0.633,0.975,Jason Meredith,https://www.flickr.com/photos/merfam/3475612642,https://creativecommons.org/licenses/by/2.0/
+0cf1f4b90aa0b686,train,Sandals,0,0.284,0.416,1,Bramblewood Fashion,https://www.flickr.com/photos/bramblewoodfashion/7310361358,https://creativecommons.org/licenses/by/2.0/
+2a83b4fefcbca69e,test,Sandals,0,0.327,0.953,0.884,the Italian voice,https://www.flickr.com/photos/desiitaly/1560092116,https://creativecommons.org/licenses/by/2.0/
+4dece0968060be2e,validation,Sandals,0.707,0.288,0.932,0.975,Tiffany Wu,https://www.flickr.com/photos/twuphotography/19744073618,https://creativecommons.org/licenses/by/2.0/
+8e02410ceda9b809,validation,Sandals,0.107,0.107,1,1,Shinji,https://www.flickr.com/photos/cinz/6909881058/,https://creativecommons.org/licenses/by/2.0/
+92f5beb073b0b2bf,train,Sandals,0.022,0.09,0.567,0.958,lizasperling,https://www.flickr.com/photos/lizasperling/14883095113,https://creativecommons.org/licenses/by/2.0/
+c4c00cd47d419eff,test,Sandals,0.153,0,0.904,0.647,Maddie Photography~,https://www.flickr.com/photos/64790922@N07/5931955862,https://creativecommons.org/licenses/by/2.0/
+30b4e464f41bb3f9,train,Sandals,0,0.407,1,0.905,Deb Nystrom,https://www.flickr.com/photos/stella12/4820511594,https://creativecommons.org/licenses/by/2.0/
+c2c683ad12daeab9,test,Sandals,0.397,0,1,1,yamakk,https://www.flickr.com/photos/yamakk/739567052,https://creativecommons.org/licenses/by/2.0/
+fb7731d2bf65340f,test,Sandals,0.245,0.268,0.882,1,Walt Stoneburner,https://www.flickr.com/photos/waltstoneburner/2334431492,https://creativecommons.org/licenses/by/2.0/
+e74a1850d99fee8b,train,Sandals,0.349,0.394,0.656,0.988,David Kernohan,https://www.flickr.com/photos/113326457@N03/13244996694,https://creativecommons.org/licenses/by/2.0/
+2c45739245799a6b,test,Sandals,0.47,0.118,0.761,0.954,Graça Lima &amp; Mariana Sampaio,https://www.flickr.com/photos/bacondog/242627529,https://creativecommons.org/licenses/by/2.0/
+afe6eb2f6c11f6c0,test,Sandals,0.045,0.123,0.251,0.833,Codevasf,https://www.flickr.com/photos/codevasf/17057162882,https://creativecommons.org/licenses/by/2.0/
+470753d71bd3992e,test,Sandals,0.167,0.262,0.951,1,Justin See (coming back),https://www.flickr.com/photos/koalazymonkey/2890862821,https://creativecommons.org/licenses/by/2.0/
+0003303ed4ab6a42,train,Sandals,0.25,0.012,0.663,0.942,Jeremy  Board,https://www.flickr.com/photos/jeremyboard/16180484565,https://creativecommons.org/licenses/by/2.0/
+7d42ebdb960e2d2c,test,Sandals,0.238,0.368,0.762,0.831,Mae Catherine Melchor,https://www.flickr.com/photos/43584526@N06/16107597525,https://creativecommons.org/licenses/by/2.0/
+5f73910bd9284b84,validation,Sandals,0,0,0.916,0.727,Jason Graham,https://www.flickr.com/photos/jasongraham99/7168659407,https://creativecommons.org/licenses/by/2.0/
+08732f8f8ce3c87e,train,Sandals,0.308,0.278,0.798,0.859,Sara Cimino,https://www.flickr.com/photos/saracimino/5023527420/,https://creativecommons.org/licenses/by/2.0/
+ff0e371294e71678,train,Sandals,0.178,0.1,0.49,0.596,Thomas Leuthard,https://www.flickr.com/photos/thomasleuthard/5187722686,https://creativecommons.org/licenses/by/2.0/
