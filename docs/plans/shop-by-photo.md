@@ -93,7 +93,7 @@ ABO images (small set) ─┼─► 1. select subset ─► 2. normalise ─► 
 | User action | Server work | LLM call? | Notes |
 |---|---|---|---|
 | **Upload photo** | 1 Fashion SigLIP embedding (CPU) → the agent calls `search_by_photo` → 1 Qdrant query | Yes | Changed 29 Dec 2026: the agent explains what each product shares with the photo. The cards appear before the text |
-| **Unclear photo** (cut off, blurred, only a sole) | The agent sees it before searching, says what is wrong and how to take it again | Yes | One Gemini call instead of two; no search |
+| **Unclear photo** (cut off, blurred, only a sole) | The agent sees it before searching, says what is wrong and how to take it again | Yes | No search. `search_by_photo` makes the agent say what the photo shows, and returns no products unless it is one whole item |
 | **"Find similar"** on a card | The agent calls `search_similar` → 1 Qdrant query with the stored photo vector | Yes | No embedding. The agent explains the results compared with that product |
 | **Photo + text** ("this, but in blue") | The same, with a filter; later messages reuse the photo's vector | Yes | |
 
@@ -162,7 +162,7 @@ Each phase adds the libraries it needs to `pyproject.toml` (for example
 | **Model comparison** | Same evals for CLIP-B/32, SigLIP2-base, Marqo Fashion SigLIP | Recall@5 vs latency vs image size | The chart for LinkedIn |
 | **Latency and cost** | All of the above | p50 / p95 ms, LLM calls per search | Time until the cards appear |
 
-Text-search, grounding and multi-turn evals from the earlier plan run in the same `evals/` suite. CI runs a 100-case smoke set on each PR; the full set runs nightly or by hand.
+The agent has its own evals (`evals/agent.py`): 35 chats through the real chat endpoint, for text search, photos, follow-ups and honesty. Ten of them run on GitHub when a pull request is opened.
 
 ---
 

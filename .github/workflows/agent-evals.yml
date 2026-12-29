@@ -1,0 +1,47 @@
+# Test chats with the real Gemini, Qdrant and Shopify (evals/agent.py). They cost a few cents, so they
+# run when a pull request is opened and by hand, not on every push. Needs the repository secrets
+# below; without them it is skipped, also for pull requests from forks.
+name: Agent evals
+
+on:
+  pull_request:
+    types: [opened, reopened]
+    paths: ["backend/**", "evals/agent.py", ".github/workflows/agent-evals.yml"]
+  workflow_dispatch:
+    inputs:
+      all:
+        description: Run all chats, not just the smoke test
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-evals-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  chats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      SHOPIFY_STORE_URL: ${{ secrets.SHOPIFY_STORE_URL }}
+      SHOPIFY_CLIENT_ID: ${{ secrets.SHOPIFY_CLIENT_ID }}
+      SHOPIFY_CLIENT_SECRET: ${{ secrets.SHOPIFY_CLIENT_SECRET }}
+      QDRANT_URL: ${{ secrets.QDRANT_URL }}
+      QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
+      SMOKE: ${{ inputs.all && ' ' || '--smoke' }}
+    steps:
+      - if: env.GEMINI_API_KEY == ''
+        run: echo "Skipped, the secrets are not set. See docs/setup/03-evals.md." >> "$GITHUB_STEP_SUMMARY"
+      - if: env.GEMINI_API_KEY != ''
+        uses: actions/checkout@v7
+      - if: env.GEMINI_API_KEY != ''
+        run: |
+          pipx install uv
+          uv sync --locked
+          uv run python -m evals.agent $SMOKE --minimum 0.8
+      - if: always() && env.GEMINI_API_KEY != ''
+        run: cat data/evals/agent.md >> "$GITHUB_STEP_SUMMARY" || true

@@ -37,11 +37,19 @@ async def test_unknown_filter_is_dropped_and_reported():
     assert len(products) == 3 and "color=Purple" in note and products[0]["filters_dropped"]
 
 
+async def test_color_and_size_outlast_the_other_filters(store):
+    """No red one of that type: better another red one than any product of that type."""
+    boots = make_product(9, "Red boot", "Red", productType="Boots")
+    await catalog.index_products(store.add(boots))
+    products, note = await search("gold", Filters(color="Red", product_type="Necklace"), 8)
+    assert titles((products, note)) == ["Red boot"] and "left out: product_type=Necklace." in note
+
+
 async def test_sold_out_products_are_hidden(store):
     store.products["gid://shopify/Product/1"]["variants"]["nodes"][0]["availableForSale"] = False
     assert "Gold chain" not in titles(await search("gold", None, 8))
     products, note = await search("gold", Filters(color="Gold"), 8)
-    assert len(products) == 2 and "closest without them" in note
+    assert len(products) == 2 and "left out: color=Gold" in note
 
 
 async def test_shopify_down_falls_back_to_last_known_price(store):
@@ -64,4 +72,4 @@ async def test_size_filter_needs_that_size_in_stock(store):
     products, note = await search("loafer", Filters(size="eu 41"), 8)
     assert titles((products, note)) == ["Loafer"] and products[0]["inventory_quantity"] == 3
     products, note = await search("loafer", Filters(size="UK 8"), 8)
-    assert "No in-stock product matches" in note
+    assert "left out: size=UK 8" in note

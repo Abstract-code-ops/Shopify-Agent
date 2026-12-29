@@ -60,7 +60,7 @@ class FakeGemini:
 @pytest.fixture
 def model(monkeypatch, tmp_path):
     fake = FakeGemini()
-    monkeypatch.setattr(describe, "gemini_model", lambda: FunctionModel(fake.answer))
+    monkeypatch.setattr(describe, "gemini_model", lambda name: FunctionModel(fake.answer))
     monkeypatch.setattr(ModelResponse, "cost", lambda self: SimpleNamespace(total_price=fake.cost))
     monkeypatch.setattr(describe, "DESCRIBED", tmp_path / "described.jsonl")
 

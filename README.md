@@ -56,6 +56,7 @@ uv run python -m pipelines.ingest    # Shopify → Qdrant (loading the demo cata
 | Command | What it does |
 |---|---|
 | `uv run pytest` | Tests; no keys or network needed |
+| `uv run python -m evals.agent` | Tests the agent with 35 real chats: right search, true claims, real links and prices ([guide](docs/setup/03-evals.md)) |
 | `uv run python -m evals.run` | Scores the photo search and compares three photo models ([guide](docs/setup/03-evals.md)) |
 | `uv run pre-commit install` | Lint, format and secret scan before each commit |
 | `docker compose up` | The app as in production, on http://localhost:8080 |

@@ -15,7 +15,7 @@ interface SSEEvent {
   input?: number;
   output?: number;
   tool?: string;
-  args?: { query?: string; filters?: Record<string, string | null>; limit?: number };
+  args?: { query?: string; photo_shows?: string; filters?: Record<string, string | null>; limit?: number };
   message?: string;
 }
 

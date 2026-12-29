@@ -63,11 +63,15 @@ async def search(
             unknown.append(f"{field}={wanted}")
 
     [vector] = await embed([query]) if isinstance(query, str) else [query]
-    products = await _find(vector, using, chosen, limit)
     note = f"Not in the catalog, so not applied: {', '.join(unknown)}." if unknown else ""
-    if not products and chosen:
-        products = await _find(vector, using, {}, limit)
-        note = "No in-stock product matches those filters; these are the closest without them."
+    # Nothing in stock with all filters: keep the color, size and material before giving up on all.
+    options = {f: v for f, v in chosen.items() if f in OPTION_FILTERS}
+    for kept in (chosen, options, {}):
+        products = await _find(vector, using, kept, limit)
+        if products:
+            break
+    if dropped := [f"{f}={v}" for f, v in chosen.items() if f not in kept]:
+        note += f" Nothing in stock matches all filters, so left out: {', '.join(dropped)}."
     if note:
         for product in products:
             product["filters_dropped"] = True

@@ -99,9 +99,10 @@ def credits() -> list[dict]:
         return list(csv.DictReader(f))
 
 
-async def download_real() -> None:
+async def download_real(only: set[str] | None = None) -> None:
     """Each photo, cut to the shoe or necklace: a shopper points the camera at the item."""
-    rows = {REAL / f"{row['id']}.jpg": row for row in credits()}
+    chosen = [row for row in credits() if only is None or row["id"] in only]
+    rows = {REAL / f"{row['id']}.jpg": row for row in chosen}
 
     def cut(path: Path, content: bytes) -> bytes:
         with Image.open(BytesIO(content)) as image:
@@ -115,7 +116,7 @@ async def download_real() -> None:
 
     host = "https://open-images-dataset.s3.amazonaws.com"
     await download({f: f"{host}/{row['split']}/{row['id']}.jpg" for f, row in rows.items()}, cut)
-    print(f"{len(real_photos())} of {len(rows)} real photos are here")
+    print(f"{sum(file.exists() for file in rows)} of {len(rows)} real photos are here")
 
 
 # ── The catalog, and photos of its products that the app has never seen ─
