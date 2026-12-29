@@ -98,8 +98,8 @@ To see what went wrong, start `evals.judge` again and add `/misses` to its addre
 ## 6. Test the agent
 
 ```bash
-uv run python -m evals.agent             # all 36 chats, about $0.25
-uv run python -m evals.agent --smoke     # the 10 most important, about $0.07
+uv run python -m evals.agent             # all 35 chats, about $0.14
+uv run python -m evals.agent --smoke     # the 10 most important, about $0.04
 uv run python -m evals.agent --only sole # chats with "sole" in their name
 ```
 

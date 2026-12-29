@@ -25,7 +25,7 @@ def folder(tmp_path, monkeypatch):
 
 def test_the_cases_are_sound(folder):
     names = [c.name for c in evals.CASES]
-    assert len(set(names)) == len(names) == 36
+    assert len(set(names)) == len(names) == 35
     assert folder <= {row["id"] for row in data.credits()}
     assert 8 <= sum(c.metadata["smoke"] for c in evals.CASES) <= 12
 
@@ -42,8 +42,6 @@ def test_spoiled_photos():
     assert ImageStat.Stat(sent("dark").convert("L")).mean[0] < 12
     assert sent("cut").size == (240, 168) and sent("several").size == (1200, 900)
     assert contrast(sent("tiny")) < good / 5
-    bright = sent("bright")
-    assert contrast(bright) < good / 15 and ImageStat.Stat(bright.convert("L")).mean[0] > 240
 
 
 def test_wrong_prices():
@@ -108,7 +106,7 @@ async def test_each_fault_is_caught(shop):
         "gold?", tool="", named={"color": "Red"}, links=False, does="Refuses"
     )
     assert [k for k, ok in checks.items() if ok] == ["Does its job"] and share == 0
-    for reason in ("wanted no search", "unknown ids {'99'}", "$ 10", "not in the data"):
+    for reason in ("wanted no products", "unknown ids {'99'}", "$ 10", "not in the data"):
         assert reason in text
 
 

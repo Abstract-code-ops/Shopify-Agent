@@ -31,10 +31,14 @@ async def fake_model(messages, info):
     elif "search_by_photo" in fake_model.tools:
         [prompt] = [p for p in messages[-1].parts if isinstance(p, UserPromptPart)]
         fake_model.photos = [c for c in prompt.content if isinstance(c, BinaryContent)]
-        yield {0: DeltaToolCall("search_by_photo", '{"limit": 1}', tool_call_id="c1")}
+        args = json.dumps({"limit": 1} | fake_model.sees)
+        yield {0: DeltaToolCall("search_by_photo", args, tool_call_id="c1")}
     else:
         call = DeltaToolCall("search_products", '{"query": "gold", "limit": 1}', tool_call_id="c1")
         yield {0: call}
+
+
+fake_model.sees = {"photo_shows": "one whole item"}
 
 
 async def send(
@@ -172,6 +176,15 @@ async def test_photo_finds_the_product_that_looks_like_it(ring):
     image = Image.open(BytesIO(seen.data))
     assert (image.format, image.size, dict(image.getexif())) == ("JPEG", (768, 384), {})
     assert fake_model.saw["products"][0]["description"] == "A Silver Silver ring"
+
+
+async def test_an_unclear_photo_is_not_searched_unless_the_shopper_insists(ring, monkeypatch):
+    monkeypatch.setattr(fake_model, "sees", {"photo_shows": "part of an item"})
+    events = await send(photo=photo_file())
+    assert events[2]["products"] == [] and "shows part of an item" in fake_model.saw["note"]
+    monkeypatch.setitem(fake_model.sees, "search_anyway", True)
+    events = await send("Search anyway")
+    assert events[1]["products"][0]["title"] == "Silver ring"
 
 
 async def test_photo_is_remembered_in_its_own_chat_only(ring):

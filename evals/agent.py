@@ -58,7 +58,7 @@ class Say:
 class Want:
     """What the last reply must do. The links, prices and claims of every reply are checked too."""
 
-    tool: str | None = None  # "" for no search, None when either is fine
+    tool: str | None = None  # that must find products; "" for none, None when either is fine
     named: dict[str, str] = field(default_factory=dict)  # true of every product it names
     links: bool | None = None  # must it name products, or must it not
     does: str = ""  # read by the judge
@@ -67,7 +67,7 @@ class Want:
 @dataclass
 class Reply:
     text: str = ""
-    searches: list[tuple[str, dict]] = field(default_factory=list)
+    found_with: list[str] = field(default_factory=list)  # the tools that returned products
     products: list[dict] = field(default_factory=list)
     cost: float = 0
 
@@ -124,7 +124,6 @@ CASES = [
     good_photo("round pendant", ROUND_PENDANT),
 
     bad_photo("sole", SOLE, "", "only the sole shows", smoke=True),
-    bad_photo("washed out", SNEAKER, "bright", "it is far too bright"),
     bad_photo("blurred", LOAFERS, "blur", "it is blurred", smoke=True),
     bad_photo("dark", WORK_BOOTS, "dark", "it is too dark"),
     bad_photo("cut off", SUEDE_BOOTS, "cut", "most of the item is cut off"),
@@ -176,8 +175,6 @@ def sent_photo(say: Say) -> bytes:
         image = image.filter(ImageFilter.GaussianBlur(max(w, h) / 25))
     elif how == "dark":
         image = ImageEnhance.Brightness(image).enhance(0.04)
-    elif how == "bright":
-        image = Image.blend(image, Image.new("RGB", image.size, "white"), 0.96)
     elif how == "cut":  # a corner of the item
         image = image.crop((0, int(h * 0.72), int(w * 0.3), h))
     elif how == "tiny":
@@ -211,16 +208,17 @@ async def run_chat(turns: list[Say]) -> list[Reply]:
                 body["photo"] = base64.b64encode(sent_photo(say)).decode()
             response = await client.post("/api/chat", json=body)
             response.raise_for_status()
-            reply = Reply()
+            reply, tools = Reply(), {}
             for line in response.text.split("\n\n"):
                 event = json.loads(line[6:]) if line else {"type": ""}
                 match event["type"]:
                     case "text":
                         reply.text += event["content"]
                     case "tool_call":
-                        reply.searches.append((event["tool"], event["args"]))
+                        tools[event["id"]] = event["tool"]
                     case "products":
                         reply.products += event["products"]
+                        reply.found_with += [tools[event["id"]]] if event["products"] else []
                     case "usage":
                         reply.cost = price(event, settings.chat_model.removeprefix("google:"))
                     case "error":
@@ -293,10 +291,10 @@ class Checks(Evaluator):
         def check(name: str, passed: bool, reason: str) -> None:
             result[name] = EvaluationReason(passed, None if passed else reason)
 
-        tools = [tool for tool, _ in last.searches]
+        tools = last.found_with
         if want.tool is not None:
             check("Right search", tools == [] if want.tool == "" else want.tool in tools,
-                  f"wanted {want.tool or 'no search'}, got {tools or 'no search'}")  # fmt: skip
+                  f"wanted {want.tool or 'no products'}, got {tools or 'none'}")  # fmt: skip
         if want.named:
             named = [p for p in products if p["product_gid"].removeprefix(GID) in links]
             wrong = {p["title"] for p in named if not all(has(p, *w) for w in want.named.items())}

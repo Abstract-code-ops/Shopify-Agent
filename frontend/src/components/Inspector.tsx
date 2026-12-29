@@ -6,6 +6,7 @@ export interface Search {
   id?: string;
   ms?: number;
   product_id?: string;
+  photo_shows?: string;
   tool: string;
   query?: string;
   filters?: Record<string, string | null>;
@@ -29,7 +30,7 @@ export interface Turn {
 
 /** What was searched with: words, the shopper's photo, or one of the products shown. */
 function searchedWith(s: Search, turns: Turn[]) {
-  if (s.tool === 'search_by_photo') return 'the photo';
+  if (s.tool === 'search_by_photo') return `the photo, showing ${s.photo_shows}`;
   if (s.tool !== 'search_similar') return s.query ? `“${s.query}”` : '—';
   const id = (s.product_id || '').replace('#', '');
   const product = turns.flatMap((t) => t.products || []).find((p) => productId(p) === id);
