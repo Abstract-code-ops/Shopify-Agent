@@ -380,6 +380,6 @@ loads the 3,000 products.
 | Qdrant cluster shows *Suspended* | Resume it in the Qdrant Cloud console — data is kept for 4 weeks |
 | Fewer than 3,000 products selected | The summary shows a ⚠ line. Lower `--total`, or add another type from `stats.csv`, e.g. `--types FINENECKLACEBRACELETANKLET,SHOES,EARRING` |
 
-**Data licence:** ABO is CC BY-NC 4.0 — non-commercial use with attribution.
-The app shows "Product data and images: Amazon Berkeley Objects (CC BY-NC 4.0).
+**Data licence:** ABO is [CC BY 4.0](https://amazon-berkeley-objects.s3.amazonaws.com/index.html), which asks for attribution.
+The app shows "Product data and images: Amazon Berkeley Objects (CC BY 4.0).
 Prices are synthetic." in its footer.

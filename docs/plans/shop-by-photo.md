@@ -84,7 +84,7 @@ ABO images (small set) ─┼─► 1. select subset ─► 2. normalise ─► 
 5. **Embed:** `pipelines/ingest.py` stores a text vector (Gemini) and a photo vector (Fashion SigLIP, main photo only) per product. The other photos stay out of the index so the evals can use them as unseen queries.
 6. **Webhooks** (`pipelines/register_webhooks.py`) keep it in sync; a changed text or photo re-embeds only that product.
 
-**Licence:** ABO is CC BY-NC 4.0 — portfolio and demo use only. Attribution goes in the README and the UI footer.
+**Licence:** ABO is CC BY 4.0. Attribution goes in the README and the UI footer.
 
 ---
 
@@ -173,7 +173,7 @@ The agent has its own evals (`evals/agent.py`): 35 chats through the real chat e
 - Each product card gets **"Find similar"**.
 - Optional text with the photo; if present the agent answers, otherwise results only.
 - Inspector shows: model used, embedding ms, Qdrant ms, cache hit, LLM called yes/no.
-- Footer: "Product data and images: Amazon Berkeley Objects (CC BY-NC 4.0). Prices are synthetic."
+- Footer: "Product data and images: Amazon Berkeley Objects (CC BY 4.0). Prices are synthetic."
 
 ---
 
