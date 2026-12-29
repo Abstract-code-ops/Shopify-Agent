@@ -7,7 +7,7 @@ from cachetools import TTLCache
 from pydantic import BaseModel, Field
 from qdrant_client import models
 
-from backend.catalog import all_options, split_option
+from backend.catalog import all_options, point_id, split_option
 from backend.config import settings
 from backend.shopify import live_prices
 from backend.vectors import COLLECTION, FILTER_FIELDS, OPTION_FILTERS, embed, match, qdrant
@@ -44,8 +44,15 @@ async def filter_values() -> dict[str, list[str]]:
     return _values_cache["values"]
 
 
-async def search(query: str, filters: Filters | None, limit: int) -> tuple[list[dict], str]:
-    """Return up to `limit` in-stock products and a note about any filter not applied."""
+async def search(
+    query: str | list[float], filters: Filters | None, limit: int
+) -> tuple[list[dict], str]:
+    """Return up to `limit` in-stock products and a note about any filter not applied.
+
+    The query is a text, compared with the products' texts, or the vector of a photo,
+    compared with their photos.
+    """
+    using = "text" if isinstance(query, str) else "image"
     available = await filter_values()
     chosen, unknown = {}, []
     for field, wanted in (filters.model_dump(exclude_none=True) if filters else {}).items():
@@ -55,11 +62,11 @@ async def search(query: str, filters: Filters | None, limit: int) -> tuple[list[
         else:
             unknown.append(f"{field}={wanted}")
 
-    [vector] = await embed([query])
-    products = await _find(vector, chosen, limit)
+    [vector] = await embed([query]) if isinstance(query, str) else [query]
+    products = await _find(vector, using, chosen, limit)
     note = f"Not in the catalog, so not applied: {', '.join(unknown)}." if unknown else ""
     if not products and chosen:
-        products = await _find(vector, {}, limit)
+        products = await _find(vector, using, {}, limit)
         note = "No in-stock product matches those filters; these are the closest without them."
     if note:
         for product in products:
@@ -67,11 +74,26 @@ async def search(query: str, filters: Filters | None, limit: int) -> tuple[list[
     return products, note
 
 
-async def _find(vector: list[float], filters: dict[str, str], limit: int) -> list[dict]:
+async def similar(
+    product_gid: str, filters: Filters | None, limit: int
+) -> tuple[list[dict], str, dict | None]:
+    """The products that look most like this one, a note, and the product itself.
+
+    Its photo was embedded during the ingest, so this costs no embedding.
+    """
+    found = await qdrant.retrieve(COLLECTION, [point_id(product_gid)], with_vectors=["image"])
+    if not found or not found[0].vector:
+        return [], "The store no longer has that product, or it has no photo.", None
+    products, note = await search(found[0].vector["image"], filters, limit + 1)
+    others = [p for p in products if p["product_gid"] != product_gid]
+    return others[:limit], note, found[0].payload
+
+
+async def _find(vector: list[float], using: str, filters: dict[str, str], limit: int) -> list[dict]:
     result = await qdrant.query_points(
         COLLECTION,
         query=vector,
-        using="text",
+        using=using,
         query_filter=models.Filter(must=[match(f, v) for f, v in filters.items()]),
         limit=limit * 2,  # spare results, because sold-out ones are dropped below
     )

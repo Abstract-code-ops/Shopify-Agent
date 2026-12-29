@@ -1,32 +1,47 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react';
-import ProductCard, { type Product } from './ProductCard';
+import ProductCard, { productId, type Product } from './ProductCard';
 import Inspector, { type Turn } from './Inspector';
-import FormattedText from './FormattedText';
+import FormattedText, { inline, plain, productLink } from './FormattedText';
+import { readPhoto } from './photo';
 
 interface SSEEvent {
   type: string;
   content?: string;
   products?: Product[];
+  id?: string;
+  ms?: number;
+  calls?: number;
+  input?: number;
+  output?: number;
   tool?: string;
   args?: { query?: string; filters?: Record<string, string | null>; limit?: number };
   message?: string;
 }
 
 type ChatItem =
-  | { kind: 'user'; text: string }
+  | { kind: 'user'; text: string; photo?: string }
   | { kind: 'assistant'; text: string; turnId: number; products?: Product[]; error?: string; searching?: string };
 
 const COPY = {
   en: {
     title: 'Product assistant',
-    intro: 'Ask about anything in the store — a style, a color, a size. Prices and stock come live from Shopify.',
+    intro: 'Describe what you want, or add a photo to find something like it. Prices and stock come live from Shopify.',
     placeholder: 'What are you looking for?',
     send: 'Send',
     stop: 'Stop',
     newChat: 'New chat',
     inspector: 'Inspector',
     searching: 'Searching',
+    addPhoto: 'Add a photo',
+    removePhoto: 'Remove the photo',
+    yourPhoto: 'Your photo',
+    findLikeThis: 'Find products like this',
+    enlarge: 'Enlarge the photo',
+    close: 'Close',
+    similar: 'Find similar',
+    similarTo: 'Find products similar to',
+    badPhoto: 'That file could not be read as a photo. Try a JPEG or PNG.',
     suggestions: ['A thin gold necklace', 'Black running shoes', 'A silver bracelet as a gift'],
     stopped: 'Stopped.',
     unreachable: 'The assistant could not be reached. Please try again in a moment.',
@@ -35,13 +50,22 @@ const COPY = {
   },
   ar: {
     title: 'مساعد المنتجات',
-    intro: 'اسأل عن أي منتج في المتجر — نمط أو لون أو مقاس. الأسعار والمخزون مباشرة من Shopify.',
+    intro: 'صف ما تريده، أو أضف صورة لنجد لك ما يشبهها. الأسعار والمخزون مباشرة من Shopify.',
     placeholder: 'عمّ تبحث؟',
     send: 'إرسال',
     stop: 'إيقاف',
     newChat: 'محادثة جديدة',
     inspector: 'الفاحص',
     searching: 'جارٍ البحث',
+    addPhoto: 'أضف صورة',
+    removePhoto: 'أزل الصورة',
+    yourPhoto: 'صورتك',
+    findLikeThis: 'ابحث عن منتجات تشبه هذه',
+    enlarge: 'تكبير الصورة',
+    close: 'إغلاق',
+    similar: 'منتجات مشابهة',
+    similarTo: 'ابحث عن منتجات تشبه',
+    badPhoto: 'تعذّرت قراءة الملف كصورة. جرّب JPEG أو PNG.',
     suggestions: ['عقد ذهبي رفيع', 'حذاء جري أسود', 'سوار فضي كهدية'],
     stopped: 'تم الإيقاف.',
     unreachable: 'تعذّر الوصول إلى المساعد. حاول مرة أخرى بعد قليل.',
@@ -61,17 +85,22 @@ export default function Chat() {
   const [items, setItems] = useState<ChatItem[]>([]);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState('');
+  const [photo, setPhoto] = useState('');
+  const [photoError, setPhotoError] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [showInspector, setShowInspector] = useState(true);
+  const [showInspector, setShowInspector] = useState(false);
   const sessionIdRef = useRef<string>('');
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const stickToBottom = useRef(true);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  const fileRef = useRef<HTMLInputElement | null>(null);
+  const spotlightRef = useRef<HTMLDialogElement | null>(null);
+  const [spotlight, setSpotlight] = useState('');
 
   useEffect(() => {
     sessionIdRef.current = newSessionId();
-    if (window.matchMedia('(max-width: 1023px)').matches) setShowInspector(false);
+    setShowInspector(window.matchMedia('(min-width: 1024px)').matches);
     return () => abortRef.current?.abort();
   }, []);
 
@@ -94,20 +123,58 @@ export default function Chat() {
     abortRef.current?.abort();
     setItems([]);
     setTurns([]);
+    setPhoto('');
+    setPhotoError(false);
     sessionIdRef.current = newSessionId();
     inputRef.current?.focus();
   }
 
-  async function send(prompt: string) {
-    const text = prompt.trim();
+  function enlarge(src: string) {
+    setSpotlight(src);
+    spotlightRef.current?.showModal();
+  }
+
+  /** For a product's id or full name: a function that scrolls to its card. */
+  function cardLink(nameOrId: string, turnId?: number) {
+    const shown = items.flatMap((m) => (m.kind === 'assistant' && m.products) || []);
+    const name = nameOrId.toLowerCase();
+    const product = shown.find((p) => productId(p) === nameOrId || p.title.toLowerCase() === name);
+    if (!product) return undefined;
+    return () => {
+      const cards = [...document.querySelectorAll<HTMLElement>(`[data-product="${productId(product)}"]`)];
+      // The card in the same answer, or else the latest one.
+      const card = cards.find((c) => c.dataset.turn === String(turnId)) ?? cards[cards.length - 1];
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      card.scrollIntoView({ block: 'center', inline: 'center', behavior: still ? 'auto' : 'smooth' });
+      card.querySelector<HTMLElement>('a')?.focus({ preventScroll: true });
+      const ring = '0 0 0 4px var(--focus)';
+      card.animate([{ boxShadow: ring }, { boxShadow: ring, offset: 0.7 }, { boxShadow: '0 0 0 4px transparent' }], 2200);
+    };
+  }
+
+  async function addPhoto(files?: FileList | null) {
+    if (!files?.length) return;
+    try {
+      setPhoto(await readPhoto(files[0]));
+      setPhotoError(false);
+      inputRef.current?.focus();
+    } catch {
+      setPhotoError(true);
+    }
+  }
+
+  async function send(prompt: string, picture = photo) {
+    const text = prompt.trim() || (picture && t.findLikeThis);
     if (!text || busy) return;
 
     const turnId = Date.now();
     const started = performance.now();
     stickToBottom.current = true;
-    setItems((prev) => [...prev, { kind: 'user', text }, { kind: 'assistant', text: '', turnId }]);
-    setTurns((prev) => [...prev, { id: turnId, prompt: text, searches: [], status: 'running' }]);
+    setItems((prev) => [...prev, { kind: 'user', text, photo: picture }, { kind: 'assistant', text: '', turnId }]);
+    setTurns((prev) => [...prev, { id: turnId, prompt: plain(text), searches: [], status: 'running' }]);
     setInput('');
+    setPhoto('');
+    setPhotoError(false);
     setBusy(true);
 
     const controller = new AbortController();
@@ -117,7 +184,11 @@ export default function Chat() {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text, session_id: sessionIdRef.current }),
+        body: JSON.stringify({
+          message: text,
+          session_id: sessionIdRef.current,
+          photo: picture.split(',')[1],
+        }),
         signal: controller.signal,
       });
       if (!res.ok || !res.body) {
@@ -154,16 +225,30 @@ export default function Chat() {
               }
               updateAssistant(turnId, (m) => ({ text: m.text + (ev.content || ''), searching: undefined }));
               break;
+            case 'photo':
+              updateTurn(turnId, { photoMs: ev.ms });
+              break;
+            case 'usage':
+              updateTurn(turnId, { calls: ev.calls, inputTokens: ev.input, outputTokens: ev.output });
+              break;
             case 'tool_call': {
-              const search = { tool: ev.tool || 'tool', ...ev.args };
+              const search = { id: ev.id, tool: ev.tool || 'tool', ...ev.args };
               setTurns((prev) =>
                 prev.map((x) => (x.id === turnId ? { ...x, searches: [...x.searches, search] } : x)),
               );
               break;
             }
             case 'products':
+              setTurns((prev) =>
+                prev.map((x) =>
+                  x.id === turnId
+                    ? { ...x, searches: x.searches.map((s) => (s.id === ev.id ? { ...s, ms: ev.ms } : s)) }
+                    : x,
+                ),
+              );
+              if (!ev.products?.length) break;
               // A turn can hold several searches: add to what is already shown.
-              for (const p of ev.products || []) {
+              for (const p of ev.products) {
                 if (!products.some((x) => x.product_gid === p.product_gid)) products.push(p);
               }
               updateAssistant(turnId, () => ({ products: [...products] }));
@@ -203,7 +288,16 @@ export default function Chat() {
   const dir = lang === 'ar' ? 'rtl' : 'ltr';
 
   return (
-    <div dir={dir} lang={lang} className="sa-shell">
+    <div
+      dir={dir}
+      lang={lang}
+      className="sa-shell"
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => {
+        e.preventDefault();
+        addPhoto(e.dataTransfer.files);
+      }}
+    >
       <header className="sa-topbar">
         <h1 className="sa-brand">{t.title}</h1>
         <div className="sa-actions">
@@ -239,6 +333,9 @@ export default function Chat() {
                 <section className="sa-empty">
                   <p className="sa-intro">{t.intro}</p>
                   <div className="sa-suggestions">
+                    <button type="button" className="sa-chip" onClick={() => fileRef.current?.click()}>
+                      {t.addPhoto}
+                    </button>
                     {t.suggestions.map((s) => (
                       <button key={s} type="button" className="sa-chip" onClick={() => send(s)}>
                         {s}
@@ -250,12 +347,18 @@ export default function Chat() {
                 items.map((m, i) =>
                   m.kind === 'user' ? (
                     <div key={i} className="sa-user">
-                      <p dir="auto">{m.text}</p>
+                      {m.photo && (
+                        <button type="button" className="sa-thumb" aria-label={t.enlarge} onClick={() => enlarge(m.photo!)}>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={m.photo} alt={t.yourPhoto} />
+                        </button>
+                      )}
+                      <p dir="auto">{inline(m.text, cardLink)}</p>
                     </div>
                   ) : (
                     <div key={i} className="sa-assistant">
                       {m.text ? (
-                        <FormattedText text={m.text} />
+                        <FormattedText text={m.text} cardLink={(x) => cardLink(x, m.turnId)} />
                       ) : !m.error && busy && i === items.length - 1 ? (
                         <p className="sa-pending" aria-live="polite">
                           <span className="sa-dot" />
@@ -266,7 +369,13 @@ export default function Chat() {
                       {m.products && (
                         <div className="sa-shelf" role="list">
                           {m.products.map((p, idx) => (
-                            <ProductCard key={p.product_gid || idx} product={p} />
+                            <ProductCard
+                              key={p.product_gid || idx}
+                              product={p}
+                              turnId={m.turnId}
+                              similar={t.similar}
+                              onSimilar={busy ? undefined : () => send(`${t.similarTo} ${productLink(p.title, productId(p))}`, '')}
+                            />
                           ))}
                         </div>
                       )}
@@ -277,6 +386,18 @@ export default function Chat() {
             </div>
           </div>
 
+          {photoError && <p className="sa-error sa-photo-error" role="alert">{t.badPhoto}</p>}
+          {photo && (
+            <div className="sa-photo">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <button type="button" className="sa-thumb" aria-label={t.enlarge} onClick={() => enlarge(photo)}>
+                <img src={photo} alt={t.yourPhoto} />
+              </button>
+              <button type="button" className="sa-btn-quiet" onClick={() => setPhoto('')}>
+                {t.removePhoto}
+              </button>
+            </div>
+          )}
           <form
             className="sa-composer"
             onSubmit={(e) => {
@@ -284,13 +405,36 @@ export default function Chat() {
               send(input);
             }}
           >
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              hidden
+              onChange={(e) => {
+                addPhoto(e.target.files);
+                e.target.value = ''; // so the same photo can be picked again
+              }}
+            />
+            <button
+              type="button"
+              className="sa-btn-photo"
+              aria-label={t.addPhoto}
+              title={t.addPhoto}
+              onClick={() => fileRef.current?.click()}
+            >
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3.5 8h4l1.6-2.5h5.8L16.5 8h4v11h-17z" />
+                <circle cx="12" cy="13" r="3.4" />
+              </svg>
+            </button>
             <textarea
               ref={inputRef}
               aria-label={t.placeholder}
               value={input}
               rows={1}
               maxLength={2000}
-              placeholder={t.placeholder}
+              placeholder={photo ? t.findLikeThis : t.placeholder}
+              onPaste={(e) => addPhoto(e.clipboardData.files)}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
@@ -304,7 +448,7 @@ export default function Chat() {
                 {t.stop}
               </button>
             ) : (
-              <button type="submit" className="sa-btn-primary" disabled={!input.trim()}>
+              <button type="submit" className="sa-btn-primary" disabled={!input.trim() && !photo}>
                 {t.send}
               </button>
             )}
@@ -313,6 +457,13 @@ export default function Chat() {
             Demo store. Product data and images: Amazon Berkeley Objects (CC BY-NC 4.0). Prices and stock are made up.
           </p>
         </main>
+
+        {/* The browser closes it on Escape; a click anywhere does too. */}
+        <dialog ref={spotlightRef} className="sa-spotlight" aria-label={t.yourPhoto} onClick={() => spotlightRef.current?.close()}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {spotlight && <img src={spotlight} alt={t.yourPhoto} />}
+          <button type="button" className="sa-btn-quiet">{t.close}</button>
+        </dialog>
 
         {showInspector && <Inspector turns={turns} sessionId={sessionIdRef.current} onClose={() => setShowInspector(false)} />}
       </div>

@@ -1,28 +1,63 @@
-"""The chat agent and its one tool."""
+"""The chat agent and its tools: search by words, by photo, or by a product's looks."""
 
+from dataclasses import dataclass, field
 from typing import Annotated
 
 from pydantic import Field
-from pydantic_ai import Agent, ToolReturn
+from pydantic_ai import Agent, RunContext, ToolDefinition, ToolReturn
+from pydantic_ai.messages import ModelMessage, ToolReturnPart
 from pydantic_ai.models.google import GoogleModel
 from pydantic_ai.providers.google import GoogleProvider
 
 from backend.config import settings
-from backend.search import Filters, filter_values, search
+from backend.search import Filters, filter_values, search, similar
 from backend.vectors import gemini
+
+Limit = Annotated[int, Field(ge=1, le=20)]
+GID = "gid://shopify/Product/"
+
+
+@dataclass
+class Session:
+    """What the app remembers of one chat."""
+
+    messages: list[ModelMessage] = field(default_factory=list)
+    photo: list[float] | None = None  # vector of the last photo; the photo itself is in messages
+
 
 agent = Agent(
     GoogleModel(
         settings.chat_model.removeprefix("google:"), provider=GoogleProvider(client=gemini)
     ),
+    deps_type=Session,
     instructions="""\
 You are a concise, helpful assistant for a Shopify store. You help shoppers find products.
 
 - Use search_products for anything about products. Never invent a product or a price.
+- Write every product name as a link with the product's id: [Red Denim Sneakers](#1234567890). It
+  takes the shopper to the product's card in this chat. Do it every time you name a product, also
+  one from earlier. Copy the id exactly, and never show an id in any other way.
+- When the shopper asks for a product that is already in this chat, don't search and don't explain
+  it again: point to it in one short line with its link. Search again only for today's price or
+  stock, or for other products.
 - When the shopper names a brand, type, color, size or material, pass it as a filter.
 - A jewelry product's color is its metal. Put a stone's color in the query, not in the filter.
 - The shopper sees product cards with photos next to your answer, so keep it short: one line
   per product with name, price and availability. Give more detail only when asked.
+- When the shopper sends a photo, use search_by_photo. Then say in a few words what item the photo
+  shows, and explain up to five of the closest products, one line each: name, price, what it shares
+  with the item in the photo, and the clearest difference. Be specific about shape, color, material
+  look and details, never just "similar style". Take the product's side only from its title,
+  options and description. None of them is known to be the very same item, so don't say it is, and
+  say it plainly when none comes close.
+- When the shopper wants something like a product in this chat, use search_similar with its id, and
+  explain the results in the same way, compared with that product.
+- Products marked already_explained were described earlier in this chat. Don't explain them again:
+  name them together in one short sentence. Only when the shopper asks about one, or has sent a new
+  photo since, go back to its earlier description.
+- For "the same in blue" and the like, repeat the last photo or similar search with a filter.
+- In a photo, talk about the item only, never about the person wearing it. If it shows nothing the
+  store sells, say what you see and don't search.
 - If nothing fits, say so plainly and suggest another search.
 - You cannot add to cart or take orders.
 - Answer in the shopper's language.""",
@@ -35,9 +70,9 @@ async def available_filters() -> str:
     return "Available filters:\n" + "\n".join(lines) if lines else "No filters are available."
 
 
-@agent.tool_plain
+@agent.tool
 async def search_products(
-    query: str, filters: Filters | None = None, limit: Annotated[int, Field(ge=1, le=20)] = 8
+    ctx: RunContext[Session], query: str, filters: Filters | None = None, limit: Limit = 8
 ) -> ToolReturn:
     """Search the store's products by meaning, with live prices and stock.
 
@@ -46,22 +81,76 @@ async def search_products(
         filters: Exact-match filters, only for attributes the shopper asked for.
         limit: How many products to return.
     """
-    products, note = await search(query, filters, limit)
-    # The model gets the short version; the UI gets the full products as metadata.
+    return answer(ctx.messages, *await search(query, filters, limit))
+
+
+async def if_photo(ctx: RunContext[Session], tool: ToolDefinition) -> ToolDefinition | None:
+    return tool if ctx.deps.photo else None
+
+
+@agent.tool(prepare=if_photo)
+async def search_by_photo(
+    ctx: RunContext[Session], filters: Filters | None = None, limit: Limit = 8
+) -> ToolReturn:
+    """Find the store's products that look most like the shopper's last photo, closest first.
+
+    Args:
+        filters: Exact-match filters, only for what the shopper asked for in words.
+        limit: How many products to return.
+    """
+    return answer(ctx.messages, *await search(ctx.deps.photo, filters, limit))
+
+
+@agent.tool
+async def search_similar(
+    ctx: RunContext[Session], product_id: str, filters: Filters | None = None, limit: Limit = 8
+) -> ToolReturn:
+    """Find products that look most like one of the store's own products, closest first.
+
+    Args:
+        product_id: The product's id, as in its link.
+        filters: Exact-match filters, only for what the shopper asked for in words.
+        limit: How many products to return.
+    """
+    gid = GID + product_id.removeprefix("#")
+    products, note, original = await similar(gid, filters, limit)
+    if original and gid not in explained(ctx.messages):
+        note += f" The product they are compared with: {original['description']}"
+    return answer(ctx.messages, products, note)
+
+
+def explained(messages: list[ModelMessage]) -> set[str]:
+    """The products whose description is still in these messages."""
+    returns = [p for m in messages for p in m.parts if isinstance(p, ToolReturnPart)]
+    return {p["product_gid"] for r in returns for p in r.metadata or [] if not p["repeat"]}
+
+
+def answer(messages: list[ModelMessage], products: list[dict], note: str) -> ToolReturn:
+    """The model gets the short version; the UI gets the full products as metadata.
+
+    A product the model has read in this chat is not sent in full again. The messages are the ones
+    the model sees, so once the first description is trimmed away, it is sent again.
+    """
+    known = explained(messages)
+    products = [p | {"repeat": p["product_gid"] in known} for p in products]
     return ToolReturn(
-        return_value={
-            "note": note,
-            "products": [
-                {
-                    "title": p["title"],
-                    "brand": p["vendor"],
-                    "price": p["price"],
-                    "stock": p["inventory_quantity"],
-                    "options_in_stock": p["options"],
-                    "description": p["description"],
-                }
-                for p in products
-            ],
-        },
+        return_value={"note": note, "products": [for_model(p) for p in products]},
         metadata=products,
     )
+
+
+def for_model(p: dict) -> dict:
+    # Price and stock are live, so they may have changed since the first time.
+    now = {
+        "id": p["product_gid"].removeprefix(GID),
+        "title": p["title"],
+        "price": p["price"],
+        "stock": p["inventory_quantity"],
+    }
+    if p["repeat"]:
+        return now | {"already_explained": True}
+    return now | {
+        "brand": p["vendor"],
+        "options_in_stock": p["options"],
+        "description": p["description"],
+    }

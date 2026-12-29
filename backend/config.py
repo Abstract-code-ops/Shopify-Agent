@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     qdrant_api_key: str | None = None
 
     rate_limit_chat: str = "20/minute"
+    photo_max_bytes: int = 5_000_000  # the chat page sends about 100 kB
     session_max: int = 1000
     session_ttl: int = 3600
     session_max_messages: int = 20

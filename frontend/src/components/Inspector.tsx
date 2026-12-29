@@ -1,8 +1,11 @@
 import React from 'react';
 import type { Product } from './ProductCard';
-import { formatPrice } from './ProductCard';
+import { formatPrice, productId } from './ProductCard';
 
 export interface Search {
+  id?: string;
+  ms?: number;
+  product_id?: string;
   tool: string;
   query?: string;
   filters?: Record<string, string | null>;
@@ -15,9 +18,22 @@ export interface Turn {
   searches: Search[];
   products?: Product[];
   status: 'running' | 'done' | 'stopped' | 'error';
+  photoMs?: number;
+  calls?: number;
+  inputTokens?: number;
+  outputTokens?: number;
   firstTokenMs?: number;
   totalMs?: number;
   error?: string;
+}
+
+/** What was searched with: words, the shopper's photo, or one of the products shown. */
+function searchedWith(s: Search, turns: Turn[]) {
+  if (s.tool === 'search_by_photo') return 'the photo';
+  if (s.tool !== 'search_similar') return s.query ? `“${s.query}”` : '—';
+  const id = (s.product_id || '').replace('#', '');
+  const product = turns.flatMap((t) => t.products || []).find((p) => productId(p) === id);
+  return `the photo of ${product?.title ?? `product ${id}`}`;
 }
 
 function ms(v?: number) {
@@ -55,8 +71,17 @@ export default function Inspector({
             <p className="sa-insp-prompt">{turn.prompt}</p>
 
             <dl className="sa-insp-timing">
+              {turn.photoMs !== undefined && <div><dt>Read photo</dt><dd>{ms(turn.photoMs)}</dd></div>}
               <div><dt>First word</dt><dd>{ms(turn.firstTokenMs)}</dd></div>
               <div><dt>Total</dt><dd>{turn.status === 'running' ? 'running' : ms(turn.totalMs)}</dd></div>
+              {turn.calls !== undefined && (
+                <div>
+                  <dt>Gemini</dt>
+                  <dd>
+                    {turn.calls} {turn.calls === 1 ? 'call' : 'calls'}, {turn.inputTokens?.toLocaleString('en')} tokens in, {turn.outputTokens?.toLocaleString('en')} out
+                  </dd>
+                </div>
+              )}
             </dl>
 
             {turn.error && <p className="sa-error">{turn.error}</p>}
@@ -68,7 +93,8 @@ export default function Inspector({
             {turn.searches.map((s, i) => (
               <div key={i} className="sa-insp-search">
                 <p>
-                  <span className="sa-insp-k">Query</span> {s.query ? `“${s.query}”` : '—'}
+                  <span className="sa-insp-k">Query</span>{' '}
+                  {searchedWith(s, turns)}
                 </p>
                 <p>
                   <span className="sa-insp-k">Filters</span>{' '}
@@ -80,6 +106,9 @@ export default function Inspector({
                     'none'
                   )}
                 </p>
+                <p>
+                  <span className="sa-insp-k">Took</span> {ms(s.ms)}
+                </p>
               </div>
             ))}
 
@@ -87,6 +116,11 @@ export default function Inspector({
               <>
                 {turn.products.some((p) => p.filters_dropped) && (
                   <p className="sa-insp-warn">Some filters could not be applied — these are the closest results.</p>
+                )}
+                {turn.products.some((p) => p.repeat) && (
+                  <p className="sa-insp-note">
+                    {turn.products.filter((p) => p.repeat).length} of {turn.products.length} already explained in this chat, so not sent to Gemini in full again.
+                  </p>
                 )}
                 <table className="sa-insp-table">
                   <thead>

@@ -14,11 +14,9 @@ import json
 import random
 import re
 from collections import Counter
-from io import BytesIO
 from pathlib import Path
 from typing import Literal
 
-from PIL import Image
 from pydantic import BaseModel, Field
 from pydantic_ai import Agent, BinaryContent, ModelHTTPError, NativeOutput
 from pydantic_ai.models import Model
@@ -158,14 +156,6 @@ def gemini_model() -> Model:
     return GoogleModel(MODEL, provider=GoogleProvider(client=gemini))
 
 
-async def small_photo(url: str) -> bytes:
-    image = Image.open(BytesIO(await photos.fetch(url))).convert("RGB")
-    image.thumbnail((768, 768))
-    small = BytesIO()
-    image.save(small, "JPEG", quality=85)
-    return small.getvalue()
-
-
 class DailyLimitReached(Exception):
     pass
 
@@ -241,7 +231,9 @@ async def run(selected: list[dict], limit: int | None) -> None:
             if stop:
                 return
             try:
-                result, cost = await describe(abo, await small_photo(abo["images"][0]))
+                result, cost = await describe(
+                    abo, photos.shrink(await photos.fetch(abo["images"][0]))
+                )
             except DailyLimitReached:
                 stop = "Gemini's daily limit is reached. Run this again tomorrow to carry on."
                 return

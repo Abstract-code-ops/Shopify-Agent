@@ -38,7 +38,7 @@ worth publishing.
 | Data prep (offline only) | **Polars** | Fast reading of ABO's gzipped JSON listings; kept out of the server image |
 | CLI for pipelines | **Typer** | `uv run shop ingest`, `uv run shop evals` with `--help` for free |
 | HTTP + retries | **httpx** (already used) + **tenacity** | Shopify rate limits and flaky downloads handled by a decorator |
-| Rate limiting | **slowapi** | Per-IP limits on `/search/image` and `/chat` in a few lines |
+| Rate limiting | **slowapi** | Per-IP limits on the chat in a few lines |
 | Evals | **pydantic-evals** | Same team as Pydantic AI; datasets, evaluators, LLM judge and reports in code |
 | Tracing | **Pydantic Logfire** (free Personal plan) | Replaces `backend/tracing.py` and the JSONL trace file; Pydantic AI and FastAPI instrument with one call each |
 | Lint and format | **Ruff** | One fast tool for lint + format |
@@ -92,16 +92,14 @@ ABO images (small set) ─┼─► 1. select subset ─► 2. normalise ─► 
 
 | User action | Server work | LLM call? | Notes |
 |---|---|---|---|
-| **Upload photo** | Resize check → 1 CLIP embedding (CPU, ~tens of ms) → 1 Qdrant query | **No** | Results render as product cards straight away |
-| **"Find similar"** on a card | 1 Qdrant query by point ID | **No** | **Zero inference** — reuses the stored vector |
-| **Photo + text** ("this, but in blue") | 1 CLIP embedding + 1 Qdrant query with filter, then the agent | Yes, once | Agent receives the top results as context instead of searching again |
-| Same photo again | Cache hit on SHA-256 of the resized image | No | In-process LRU; Redis only if we run more than one worker |
+| **Upload photo** | 1 SigLIP 2 embedding (CPU) → the agent calls `search_by_photo` → 1 Qdrant query | Yes | Changed 29 Dec 2026: the agent explains what each product shares with the photo. The cards appear before the text |
+| **"Find similar"** on a card | The agent calls `search_similar` → 1 Qdrant query with the stored photo vector | Yes | No embedding. The agent explains the results compared with that product |
+| **Photo + text** ("this, but in blue") | The same, with a filter; later messages reuse the photo's vector | Yes | |
 
 **What keeps the server light**
 
-- Photo is resized **in the browser** to ~512 px before upload; server rejects anything over `MAX_UPLOAD_MB`.
+- Photo is resized **in the browser** to 768 px before upload; the server refuses anything over 5 MB.
 - Photos are processed **in memory and discarded** — no storage, no privacy burden.
-- Photo search **skips the LLM** unless the shopper adds words. The LLM is the most expensive part of every request.
 - Catalog embeddings are **precomputed offline**; the server holds one small ONNX model.
 - Product images come from **Shopify's CDN**, not our server.
 - **Rate limits** per IP on photo search and chat (`slowapi`).
@@ -160,7 +158,7 @@ Each phase adds the libraries it needs to `pyproject.toml` (for example
 | **Phone-photo realism** | 50 photos you take of real furniture at home / in shops, labelled by hand | Recall@5 against nearest-category products | The honest "real world" number |
 | **Text → photo** | Product titles as queries against image vectors | Recall@5 | Proves cross-modal search |
 | **Model comparison** | Same evals for CLIP-B/32, SigLIP2-base, Marqo-Ecommerce-B | Recall@5 vs latency vs image size | The chart for LinkedIn |
-| **Latency and cost** | All of the above | p50 / p95 ms, LLM calls per search | "0 LLM calls for photo search" |
+| **Latency and cost** | All of the above | p50 / p95 ms, LLM calls per search | Time until the cards appear |
 
 Text-search, grounding and multi-turn evals from the earlier plan run in the same `evals/` suite. CI runs a 100-case smoke set on each PR; the full set runs nightly or by hand.
 
@@ -183,8 +181,8 @@ Text-search, grounding and multi-turn evals from the earlier plan run in the sam
 |---|---|---|
 | 0. Foundation | uv, one settings file, Shopify token refresh, live event streaming, one container, `scripts/deploy.sh`, Qdrant keep-alive, Logfire, clean-up | `scripts/deploy.sh` prints a working address |
 | 1. Data | Load the 3,000 ABO products into Shopify, register the webhooks, ingest text + image vectors, check for near-identical photos | 3,000 products live in the dev store and Qdrant |
-| 2. Photo search API | `POST /search/image`, `GET /search/similar/{id}`, cache, rate limits | p95 < 1 s on a 2-CPU box |
-| 3. UI | Upload/camera, thumbnails, "Find similar", Inspector timings | Works on phone and desktop |
+| 2. Photo search | A `search_by_photo` tool for the agent, photo upload in the chat, explained matches | A phone photo gets sensible, explained matches |
+| 3. UI | "Find similar" on the product cards, Inspector timings | Works on phone and desktop |
 | 4. Evals | `evals/` suite + CI smoke run + results table in README | Model comparison chart produced |
 | 5. CI | Lint, tests and a small eval on every pull request, once the GitHub Actions quota resets | Checks run on pull requests |
 
