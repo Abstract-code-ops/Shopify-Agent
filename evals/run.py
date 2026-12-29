@@ -4,7 +4,7 @@
     uv run python -m evals.run --only-live     # just the one the app uses
 
 Three tests:
-- Other angle: a second photo of a product, which the app has never seen. Is that product found?
+- Other angle: another photo of a product, which the app has never seen. Is that product found?
 - Real photos from Open Images, judged by Gemini with `python -m evals.gemini`: good results?
 - Your own photos: the same, judged by you with `python -m evals.judge`.
 
@@ -128,6 +128,7 @@ async def main(count: int, names: list[str]) -> None:
             rows.append([angle_rows[-1][0], *scores])
 
     print(f"\n### Other angle: {len(cases)} unseen photos, {len(products)} products\n")
+    print(f"{shoes[row].sum()} are shoes and {(~shoes[row]).sum()} jewelry.\n")
     if copies.any():
         print(f"{copies.sum()} more left out: the same picture as the main photo.\n")
     header = ["Model", "Right product first", f"In the top {TOP}", f"Same design in the top {TOP}"]
@@ -139,7 +140,8 @@ async def main(count: int, names: list[str]) -> None:
         if nothing := sum(not said[f.name]["good"] for f in files):
             print(f"For {nothing} of them no model found a good match.\n")
         print(table(header, rows))
-    print(f"\n{agreement()}")
+    if text := agreement():
+        print(f"\n{text}")
     print("\nIn brackets: the range the true number is in, 95 times out of 100.")
     print(f"Written: {DATA / 'misses.html'}")
 
@@ -172,7 +174,9 @@ def write_misses(products: list[dict], cases: list[dict], place: np.ndarray, top
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--count", type=int, default=1000, help="other-angle photos to test")
+    parser.add_argument(
+        "--count", type=int, default=1000, help="products to test with another photo"
+    )
     parser.add_argument("--only-live", action="store_true")
     args = parser.parse_args()
     asyncio.run(main(args.count, [LIVE] if args.only_live else list(MODELS)))

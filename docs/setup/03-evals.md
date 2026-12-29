@@ -4,7 +4,7 @@
 
 | Photos | How they are scored | Cost |
 |---|---|---|
-| 1,000 second photos of our own products | Automatic: is that product found? | Free |
+| Another photo of 1,000 of our own products | Automatic: is that product found? | Free |
 | 1,000 real photos from the internet | Gemini says which results are good matches, after a check against you | About $1.10 |
 | Your own photos | You say which results are good matches | Free |
 
@@ -87,7 +87,8 @@ uv run python -m evals.run               # the full score
 
 ## Reading the score
 
-- **Other angle:** how often the right product is first, and in the top 5.
+- **Other angle:** how often the right product is first, and in the top 5. Amazon's grey size figures,
+  on which jewelry is a few pixels, are skipped. A product with no other photo is left out.
 - **Real photos** and **my own photos:** how often a good match is first, and in the top 5. When no
   model found a good match, the store may simply not sell anything like it. It still counts as a miss.
 - **In brackets:** the range the true number is in, 95 times out of 100. With few photos it is wide.

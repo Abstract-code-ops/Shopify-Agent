@@ -162,18 +162,33 @@ async def catalog() -> tuple[list[dict], np.ndarray]:
 
 
 async def other_angles(products: list[dict], count: int) -> list[dict]:
-    """Products with a second photo in ABO: that photo is the question, the product the answer."""
+    """Another photo of a product is the question, the product itself the answer."""
     row = {p["handle"]: i for i, p in enumerate(products)}
-    cases = [
-        {"row": row[handle], "url": abo["images"][1], "small": abo["images_small"][1]}
+    chosen = [
+        (handle, abo)
         for abo in selected()
         if (handle := f"abo-{abo['abo_id'].lower()}") in row and len(abo["images"]) > 1
     ]
-    cases = random.Random(7).sample(cases, min(count, len(cases)))
-    for case in cases:
-        case["file"] = DATA / "angles" / f"{products[case['row']]['handle']}.jpg"
+    chosen = random.Random(7).sample(chosen, min(count, len(chosen)))
+    cases = [
+        {"row": row[handle], "file": DATA / "angles" / f"{handle}-{n}.jpg"}
+        | {"url": abo["images"][n], "small": abo["images_small"][n]}
+        for handle, abo in chosen
+        for n in range(1, min(len(abo["images"]), 4))
+    ]
     await download({c["file"]: c["url"] for c in cases}, lambda _, photo: photos.shrink(photo))
-    return [case for case in cases if case["file"].exists()]
+    usable = {}  # the first good photo of each product
+    for case in cases:
+        if case["row"] not in usable and case["file"].exists() and not silhouette(case["file"]):
+            usable[case["row"]] = case
+    return list(usable.values())
+
+
+def silhouette(file: Path) -> bool:
+    """Amazon shows the size of jewelry on a flat grey figure, where it is only a few pixels."""
+    with Image.open(file) as image:
+        pixels = np.asarray(image.convert("RGB"))
+    return bool((abs(pixels.astype(int) - 98) <= 3).all(axis=2).mean() > 0.2)
 
 
 async def download(files: dict[Path, str], change: Callable[[Path, bytes], bytes], **params):

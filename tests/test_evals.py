@@ -146,6 +146,27 @@ async def test_run_finds_other_angles(store_with_photos, monkeypatch, capsys):
     await run.main(10, [data.LIVE])
 
 
+async def test_a_silhouette_is_not_a_test_photo(store_with_photos, monkeypatch):
+    """Amazon's grey figure is skipped for the next photo; a product with only that is left out."""
+    grey = "rgb(98, 98, 98)"
+    abo = [
+        {"abo_id": "red", "images": ["main", grey, "crimson"], "images_small": ["", "", "third"]},
+        {"abo_id": "green", "images": ["main", grey], "images_small": ["", ""]},
+    ]
+
+    async def fetch(url, **params):
+        figure = Image.new("RGB", (400, 400), "white")
+        figure.paste(Image.new("RGB", (400, 200), url))
+        file = BytesIO()
+        figure.save(file, "JPEG")
+        return file.getvalue()
+
+    monkeypatch.setattr(data, "selected", lambda: abo)
+    monkeypatch.setattr(data.photos, "fetch", fetch)
+    [case] = await data.other_angles((await data.catalog())[0], 10)
+    assert case["small"] == "third"
+
+
 async def test_judging_my_own_photos(page, monkeypatch, capsys):
     monkeypatch.setattr(data, "TOP", 2)
     content = zipped(**{"a.jpg": photo("red"), "b.jpg": photo("blue"), "c.txt": b"x"})
