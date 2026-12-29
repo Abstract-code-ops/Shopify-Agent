@@ -29,7 +29,7 @@ export function formatPrice(value?: string | null): string | null {
 }
 
 function stockLabel(p: Product): { text: string; tone: 'ok' | 'low' | 'unknown' } {
-  if (p.price_is_stale) return { text: 'Stock not confirmed', tone: 'unknown' };
+  if (p.price_is_stale) return { text: 'Price and stock not confirmed', tone: 'unknown' };
   const q = p.inventory_quantity;
   // Untracked items report 0 but are still for sale — availability decides.
   if (typeof q === 'number' && q > 0 && q <= 5) return { text: `Only ${q} left`, tone: 'low' };
@@ -53,6 +53,9 @@ export default function ProductCard({
   const { Size: sizes = [], ...others } = p.options || {};
   const variant = Object.values(others).map((values) => values.join(', ')).join(' / ');
   const stock = stockLabel(p);
+  // Many titles begin with the brand, which has its own line on the card.
+  const branded = p.vendor && p.title.toLowerCase().startsWith(`${p.vendor.toLowerCase()} `);
+  const name = branded ? p.title.slice(p.vendor!.length + 1) : p.title;
   const Wrapper = p.storefront_url ? 'a' : 'div';
 
   return (
@@ -68,22 +71,19 @@ export default function ProductCard({
           ) : (
             <span className="sa-card-noimg" aria-hidden="true">{p.title.slice(0, 1)}</span>
           )}
-          {price && (
-            <span className={`sa-tag ${onSale ? 'is-sale' : ''}`} title={p.price_is_stale ? 'Price from last sync — live price unavailable' : undefined}>
-              <span className="sa-tag-hole" aria-hidden="true" />
-              <span className="sa-tag-price">{price}</span>
-              {onSale && <s className="sa-tag-was">{was}</s>}
-              {p.price_is_stale && <span className="sa-tag-stale">last sync</span>}
-            </span>
-          )}
         </div>
         <div className="sa-card-body">
           {p.vendor && <p className="sa-card-vendor">{p.vendor}</p>}
-          <h3 className="sa-card-title">{p.title}</h3>
+          <h3 className="sa-card-title">{name}</h3>
           {variant && <p className="sa-card-variant">{variant}</p>}
           {sizes.length > 0 && (
             <p className="sa-card-variant">
               {sizes.length > 1 ? `${sizes.length} sizes, ${sizes[0]} to ${sizes[sizes.length - 1]}` : sizes[0]}
+            </p>
+          )}
+          {price && (
+            <p className={`sa-price ${onSale ? 'is-sale' : ''}`}>
+              {price} {onSale && <s>{was}</s>}
             </p>
           )}
           <p className={`sa-stock tone-${stock.tone}`}>{stock.text}</p>

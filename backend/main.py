@@ -36,7 +36,7 @@ app.include_router(webhooks.router)
 @app.get("/health")
 async def health() -> dict:
     """Also called on a schedule so Qdrant's free cluster isn't suspended for being idle."""
-    return {"status": "ok", "collection_exists": await qdrant.collection_exists(COLLECTION)}
+    return {"status": "ok", "products": (await qdrant.count(COLLECTION)).count}
 
 
 if UI.exists():  # built by the Dockerfile; in development Next.js serves it

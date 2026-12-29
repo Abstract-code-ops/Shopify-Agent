@@ -65,6 +65,19 @@ async def model(store):
         yield
 
 
+async def test_each_reply_reports_its_cost(monkeypatch):
+    [usage] = [e for e in await send() if e["type"] == "usage"]
+    assert usage["model"] == chat.settings.chat_model and 0 < usage["cost"] < 0.01
+    monkeypatch.setattr(chat.settings, "chat_model", "not-in-the-price-list")
+    [usage] = [e for e in await send() if e["type"] == "usage"]
+    assert usage["cost"] is None
+
+
+async def test_health_counts_the_products():
+    async with AsyncClient(transport=ASGITransport(app), base_url="http://test") as client:
+        assert (await client.get("/health")).json() == {"status": "ok", "products": 1}
+
+
 async def test_events_arrive_in_the_order_things_happen():
     events = await send()
     assert [e["type"] for e in events] == [

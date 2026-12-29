@@ -14,6 +14,8 @@ interface SSEEvent {
   calls?: number;
   input?: number;
   output?: number;
+  cost?: number;
+  model?: string;
   tool?: string;
   args?: { query?: string; photo_shows?: string; filters?: Record<string, string | null>; limit?: number };
   message?: string;
@@ -23,10 +25,12 @@ type ChatItem =
   | { kind: 'user'; text: string; photo?: string }
   | { kind: 'assistant'; text: string; turnId: number; products?: Product[]; error?: string; searching?: string };
 
+const EXAMPLES = ['boots', 'loafers', 'necklace'] as const;
+
 const COPY = {
   en: {
     title: 'Product assistant',
-    intro: 'Describe what you want, or add a photo to find something like it. Prices and stock come live from Shopify.',
+    intro: 'Find shoes and jewelry from a photo',
     placeholder: 'What are you looking for?',
     send: 'Send',
     stop: 'Stop',
@@ -35,6 +39,9 @@ const COPY = {
     searching: 'Searching',
     addPhoto: 'Add a photo',
     photoTip: 'Best photo: one item, whole and close up. Show a shoe from the side, and jewelry from the front.',
+    tryExample: 'No photo ready? Pick one of these.',
+    examples: { boots: 'Brown lace-up boots', loafers: 'Woven loafers', necklace: 'Silver necklace' },
+    describe: 'Or say what you want',
     removePhoto: 'Remove the photo',
     yourPhoto: 'Your photo',
     findLikeThis: 'Find products like this',
@@ -51,7 +58,7 @@ const COPY = {
   },
   ar: {
     title: 'مساعد المنتجات',
-    intro: 'صف ما تريده، أو أضف صورة لنجد لك ما يشبهها. الأسعار والمخزون مباشرة من Shopify.',
+    intro: 'اعثر على الأحذية والمجوهرات من صورة',
     placeholder: 'عمّ تبحث؟',
     send: 'إرسال',
     stop: 'إيقاف',
@@ -60,6 +67,9 @@ const COPY = {
     searching: 'جارٍ البحث',
     addPhoto: 'أضف صورة',
     photoTip: 'أفضل صورة: قطعة واحدة كاملة وعن قرب. صوّر الحذاء من الجانب والمجوهرات من الأمام.',
+    tryExample: 'لا توجد لديك صورة؟ اختر واحدة من هذه.',
+    examples: { boots: 'حذاء بني برباط', loafers: 'حذاء منسوج', necklace: 'عقد فضي' },
+    describe: 'أو صف ما تريده',
     removePhoto: 'أزل الصورة',
     yourPhoto: 'صورتك',
     findLikeThis: 'ابحث عن منتجات تشبه هذه',
@@ -79,6 +89,15 @@ const COPY = {
 function newSessionId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+function Camera({ size }: { size: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3.5 8h4l1.6-2.5h5.8L16.5 8h4v11h-17z" />
+      <circle cx="12" cy="13" r="3.4" />
+    </svg>
+  );
 }
 
 export default function Chat() {
@@ -108,7 +127,7 @@ export default function Chat() {
 
   useEffect(() => {
     const el = scrollRef.current;
-    if (el && stickToBottom.current) el.scrollTop = el.scrollHeight;
+    if (el && stickToBottom.current) el.scrollTop = items.length ? el.scrollHeight : 0;
   }, [items]);
 
   function updateAssistant(turnId: number, patch: (m: Extract<ChatItem, { kind: 'assistant' }>) => Partial<Extract<ChatItem, { kind: 'assistant' }>>) {
@@ -165,6 +184,11 @@ export default function Chat() {
     }
   }
 
+  async function tryExample(name: string) {
+    const response = await fetch(`/examples/${name}.jpg`);
+    send('', await readPhoto(await response.blob()));
+  }
+
   async function send(prompt: string, picture = photo) {
     const text = prompt.trim() || (picture && t.findLikeThis);
     if (!text || busy) return;
@@ -173,7 +197,7 @@ export default function Chat() {
     const started = performance.now();
     stickToBottom.current = true;
     setItems((prev) => [...prev, { kind: 'user', text, photo: picture }, { kind: 'assistant', text: '', turnId }]);
-    setTurns((prev) => [...prev, { id: turnId, prompt: plain(text), searches: [], status: 'running' }]);
+    setTurns((prev) => [...prev, { id: turnId, prompt: plain(text), photo: picture, searches: [], status: 'running' }]);
     setInput('');
     setPhoto('');
     setPhotoError(false);
@@ -231,10 +255,10 @@ export default function Chat() {
               updateTurn(turnId, { photoMs: ev.ms });
               break;
             case 'usage':
-              updateTurn(turnId, { calls: ev.calls, inputTokens: ev.input, outputTokens: ev.output });
+              updateTurn(turnId, { calls: ev.calls, inputTokens: ev.input, outputTokens: ev.output, cost: ev.cost, model: ev.model });
               break;
             case 'tool_call': {
-              const search = { id: ev.id, tool: ev.tool || 'tool', ...ev.args };
+              const search = { id: ev.id, tool: ev.tool || 'tool', at: Math.round(performance.now() - started), ...ev.args };
               setTurns((prev) =>
                 prev.map((x) => (x.id === turnId ? { ...x, searches: [...x.searches, search] } : x)),
               );
@@ -244,7 +268,7 @@ export default function Chat() {
               setTurns((prev) =>
                 prev.map((x) =>
                   x.id === turnId
-                    ? { ...x, searches: x.searches.map((s) => (s.id === ev.id ? { ...s, ms: ev.ms } : s)) }
+                    ? { ...x, searches: x.searches.map((s) => (s.id === ev.id ? { ...s, ms: ev.ms, found: ev.products?.length ?? 0 } : s)) }
                     : x,
                 ),
               );
@@ -293,7 +317,7 @@ export default function Chat() {
     <div
       dir={dir}
       lang={lang}
-      className="sa-shell"
+      className={`sa-shell ${busy ? 'is-working' : ''}`}
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault();
@@ -301,7 +325,10 @@ export default function Chat() {
       }}
     >
       <header className="sa-topbar">
-        <h1 className="sa-brand">{t.title}</h1>
+        <h1 className="sa-brand">
+          <span className="sa-orb" aria-hidden="true" />
+          {t.title}
+        </h1>
         <div className="sa-actions">
           <button type="button" className="sa-btn-quiet" onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}>
             {t.lang}
@@ -333,12 +360,23 @@ export default function Chat() {
             <div className="sa-column">
               {items.length === 0 ? (
                 <section className="sa-empty">
-                  <p className="sa-intro">{t.intro}</p>
+                  <h2 className="sa-intro">{t.intro}</h2>
                   <p className="sa-tip">{t.photoTip}</p>
-                  <div className="sa-suggestions">
-                    <button type="button" className="sa-chip" onClick={() => fileRef.current?.click()}>
+                  <div className="sa-start">
+                    <button type="button" className="sa-add" onClick={() => fileRef.current?.click()}>
+                      <Camera size={30} />
                       {t.addPhoto}
                     </button>
+                    {EXAMPLES.map((name) => (
+                      <button key={name} type="button" className="sa-example" onClick={() => tryExample(name)}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={`/examples/${name}.jpg`} alt={t.examples[name]} />
+                      </button>
+                    ))}
+                  </div>
+                  <p className="sa-tip">{t.tryExample}</p>
+                  <p className="sa-or">{t.describe}</p>
+                  <div className="sa-suggestions">
                     {t.suggestions.map((s) => (
                       <button key={s} type="button" className="sa-chip" onClick={() => send(s)}>
                         {s}
@@ -425,10 +463,7 @@ export default function Chat() {
               title={t.addPhoto}
               onClick={() => fileRef.current?.click()}
             >
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
-                <path d="M3.5 8h4l1.6-2.5h5.8L16.5 8h4v11h-17z" />
-                <circle cx="12" cy="13" r="3.4" />
-              </svg>
+              <Camera size={22} />
             </button>
             <textarea
               ref={inputRef}
@@ -457,7 +492,8 @@ export default function Chat() {
             )}
           </form>
           <p className="sa-credit" dir="ltr">
-            Demo store. Product data and images: Amazon Berkeley Objects (CC BY-NC 4.0). Prices and stock are made up.
+            Demo store. Product data and images: Amazon Berkeley Objects (CC BY-NC 4.0). Prices and stock are made up.{' '}
+            <a href="https://github.com/Abstract-code-ops/Shopify-Agent#photo-credits">Example photo credits</a>
           </p>
         </main>
 
@@ -468,7 +504,8 @@ export default function Chat() {
           <button type="button" className="sa-btn-quiet">{t.close}</button>
         </dialog>
 
-        {showInspector && <Inspector turns={turns} sessionId={sessionIdRef.current} onClose={() => setShowInspector(false)} />}
+        {/* A new message starts on its own trace. */}
+        {showInspector && <Inspector key={turns.length} turns={turns} sessionId={sessionIdRef.current} onClose={() => setShowInspector(false)} />}
       </div>
     </div>
   );

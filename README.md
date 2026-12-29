@@ -39,8 +39,8 @@ Shopify ── webhook when a product changes ──► re-index that product
   down, the last synced price is shown and marked.
 - **Only changes are embedded.** Each product stores a hash of its text, so a price change or a
   second ingest costs no embedding calls.
-- **The Inspector** beside the chat shows each search, its filters, match scores and timings, and how
-  many tokens Gemini read and wrote. Full traces are in Logfire.
+- **The Inspector** beside the chat follows the agent live: each search, its filters, match scores and
+  timings, and what the reply cost in tokens and dollars. Full traces are in Logfire.
 
 ## Run it
 
@@ -70,5 +70,12 @@ To show the chat on a Shopify storefront, paste `frontend/embed/shopify-agent.li
 - Read-only: it can't add to cart or take orders.
 - Chat memory lives in the server's memory, so the app runs as one instance.
 
+## Photo credits
+
 Demo data and images: Amazon Berkeley Objects (CC BY-NC 4.0). Prices and stock are made up. Real test
 photos: Open Images, by the Flickr photographers named in `evals/real_photos.csv` (CC BY 2.0).
+
+The example photos on the start page are cropped or resized, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/):
+[boots](https://www.flickr.com/photos/56883654@N04/6933057609) by Eli Naeher,
+[loafers](https://www.flickr.com/photos/wicker-furniture/8448869250) by Wicker Paradise and
+[necklace](https://www.flickr.com/photos/133191363@N08/18597481591) by Enzo Marinari.
