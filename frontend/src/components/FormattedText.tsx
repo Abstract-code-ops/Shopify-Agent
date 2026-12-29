@@ -34,9 +34,16 @@ export function inline(text: string, cardLink: CardLink): React.ReactNode[] {
 
 function Name({ text, go }: { text: string; go?: () => void }) {
   return go ? (
-    <button type="button" className="sa-link" onClick={go}>
+    // A button can't wrap with the sentence around it, a link can.
+    <a
+      href="#"
+      onClick={(e) => {
+        e.preventDefault();
+        go();
+      }}
+    >
       {text}
-    </button>
+    </a>
   ) : (
     <>{text}</>
   );

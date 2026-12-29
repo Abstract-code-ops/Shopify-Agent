@@ -1,7 +1,7 @@
 const MAX_SIDE = 768;
 
 /** A small JPEG as a data URL: about 100 kB to upload instead of 3 to 8 MB. */
-export async function readPhoto(file: File): Promise<string> {
+export async function readPhoto(file: Blob): Promise<string> {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement('canvas');
