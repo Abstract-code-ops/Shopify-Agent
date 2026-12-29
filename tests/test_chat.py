@@ -183,7 +183,23 @@ async def test_photo_is_remembered_in_its_own_chat_only(ring):
     assert "search_by_photo" not in fake_model.tools
 
 
-async def test_bad_photos_are_refused(monkeypatch):
+async def test_after_an_unclear_photo_the_next_one_is_searched(ring, monkeypatch):
+    async def asks_for_a_better_photo(messages, info):
+        yield "I only see the sole. Please photograph the shoe from the side."
+
+    async def unclear(files):
+        return [[1.0] + [0.0] * 767 for _ in files]
+
+    with monkeypatch.context() as patch:
+        patch.setattr(photos, "embed_photos", unclear)
+        with agent.override(model=FunctionModel(stream_function=asks_for_a_better_photo)):
+            events = await send(photo=photo_file())
+    assert [e["type"] for e in events] == ["photo", "text", "usage", "done"]
+    events = await send(photo=photo_file())
+    assert [p["title"] for p in events[2]["products"]] == ["Silver ring"]
+
+
+async def test_unreadable_files_are_refused(monkeypatch):
     assert await send(photo=b"not a photo") == 422
     assert await send(photo=photo_file()[:60]) == 422
     monkeypatch.setattr(Image, "MAX_IMAGE_PIXELS", 1000)

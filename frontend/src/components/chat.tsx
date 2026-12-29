@@ -34,6 +34,7 @@ const COPY = {
     inspector: 'Inspector',
     searching: 'Searching',
     addPhoto: 'Add a photo',
+    photoTip: 'Best photo: one item, whole and close up. Show a shoe from the side, and jewelry from the front.',
     removePhoto: 'Remove the photo',
     yourPhoto: 'Your photo',
     findLikeThis: 'Find products like this',
@@ -58,6 +59,7 @@ const COPY = {
     inspector: 'الفاحص',
     searching: 'جارٍ البحث',
     addPhoto: 'أضف صورة',
+    photoTip: 'أفضل صورة: قطعة واحدة كاملة وعن قرب. صوّر الحذاء من الجانب والمجوهرات من الأمام.',
     removePhoto: 'أزل الصورة',
     yourPhoto: 'صورتك',
     findLikeThis: 'ابحث عن منتجات تشبه هذه',
@@ -332,6 +334,7 @@ export default function Chat() {
               {items.length === 0 ? (
                 <section className="sa-empty">
                   <p className="sa-intro">{t.intro}</p>
+                  <p className="sa-tip">{t.photoTip}</p>
                   <div className="sa-suggestions">
                     <button type="button" className="sa-chip" onClick={() => fileRef.current?.click()}>
                       {t.addPhoto}

@@ -31,8 +31,8 @@ worth publishing.
 |---|---|---|
 | Package and Python management | **uv** (`pyproject.toml` + `uv.lock`) | One tool replaces pip, venv and pip-tools; lockfile gives identical installs in CI, Docker and laptops |
 | Config and secrets | **pydantic-settings** (already a dependency) | One `Settings` class replaces the three hand-written `.env` parsers in the code today |
-| Image embeddings | **FastEmbed** (Qdrant) with `google/siglip2-base-patch16-224` | ONNX on CPU — no PyTorch, model loaded once; CLIP ViT-B/32 kept as the eval baseline |
-| Stronger image model (eval candidate) | **Marqo-Ecommerce-B** (Apache 2.0, OpenCLIP) and `google/siglip2-base-patch16-224` (in FastEmbed) | Compared in the evals; we switch only if the gain is worth the extra weight |
+| Image embeddings | **FastEmbed** (Qdrant) with **Marqo Fashion SigLIP** (Apache 2.0, 768-dim) | ONNX on CPU — no PyTorch, model loaded once |
+| Compared with | `google/siglip2-base-patch16-224` (used until 29 Dec 2026) and CLIP ViT-B/32 | Right product first on 713 unseen product photos: 75%, 67% and 34% |
 | Vector search | **Qdrant** (already used) — named vectors `text` + `image` on the same point, Query API with prefetch + RRF fusion | Hybrid text+image ranking and "recommend from this product" are built in; no custom ranking code |
 | Image handling | **Pillow** | Validate, strip EXIF, resize server-side as a safety net |
 | Data prep (offline only) | **Polars** | Fast reading of ABO's gzipped JSON listings; kept out of the server image |
@@ -81,7 +81,7 @@ ABO images (small set) ─┼─► 1. select subset ─► 2. normalise ─► 
 2. **Describe:** Gemini writes the title, description and labels (type, color, material, who it is for) from the main photo and ABO's text, in fixed vocabularies. Material and stones come only from the text. Gemini 3.1 Flash-Lite with one photo tied with 3.8 Flash in two blind votes, at about a third of the price. Eval questions must not be written from these texts.
 3. **Load into Shopify:** `pipelines/load_store.py` creates products with `productSet`, passing ABO's image links. Shopify downloads the images and serves them from its CDN — we never host product images.
 4. **Prices and stock:** ABO has neither. Both are generated, the same way every time, and the chat page says so.
-5. **Embed:** `pipelines/ingest.py` stores a text vector (Gemini) and a photo vector (SigLIP 2, main photo only) per product. The other photos stay out of the index so the evals can use them as unseen queries.
+5. **Embed:** `pipelines/ingest.py` stores a text vector (Gemini) and a photo vector (Fashion SigLIP, main photo only) per product. The other photos stay out of the index so the evals can use them as unseen queries.
 6. **Webhooks** (`pipelines/register_webhooks.py`) keep it in sync; a changed text or photo re-embeds only that product.
 
 **Licence:** ABO is CC BY-NC 4.0 — portfolio and demo use only. Attribution goes in the README and the UI footer.
@@ -92,7 +92,8 @@ ABO images (small set) ─┼─► 1. select subset ─► 2. normalise ─► 
 
 | User action | Server work | LLM call? | Notes |
 |---|---|---|---|
-| **Upload photo** | 1 SigLIP 2 embedding (CPU) → the agent calls `search_by_photo` → 1 Qdrant query | Yes | Changed 29 Dec 2026: the agent explains what each product shares with the photo. The cards appear before the text |
+| **Upload photo** | 1 Fashion SigLIP embedding (CPU) → the agent calls `search_by_photo` → 1 Qdrant query | Yes | Changed 29 Dec 2026: the agent explains what each product shares with the photo. The cards appear before the text |
+| **Unclear photo** (cut off, blurred, only a sole) | The agent sees it before searching, says what is wrong and how to take it again | Yes | One Gemini call instead of two; no search |
 | **"Find similar"** on a card | The agent calls `search_similar` → 1 Qdrant query with the stored photo vector | Yes | No embedding. The agent explains the results compared with that product |
 | **Photo + text** ("this, but in blue") | The same, with a filter; later messages reuse the photo's vector | Yes | |
 
@@ -125,13 +126,13 @@ backend/                 # the app: ten short files, no sub-folders
 ├── search.py            # filters, vector search, live price merge
 ├── catalog.py           # Shopify product → one Qdrant point
 ├── vectors.py           # Gemini embeddings and the Qdrant collection
-├── photos.py            # photo embeddings (SigLIP 2)
+├── photos.py            # photo embeddings (Fashion SigLIP)
 ├── shopify.py           # access token, GraphQL, live prices
 └── webhooks.py          # POST /webhooks/shopify
 pipelines/               # abo_select, describe, load_store, ingest, lookalikes, register_webhooks
-evals/                   # Phase 4
+evals/                   # run (score table), judge (page to judge by hand), gemini (judges the rest), data
 frontend/                # Next.js, built to static files
-scripts/                 # dev.sh, deploy.sh
+scripts/                 # dev.sh, deploy.sh, real_photos.sh
 tests/
 ```
 
@@ -155,9 +156,10 @@ Each phase adds the libraries it needs to `pyproject.toml` (for example
 |---|---|---|---|
 | **Other-angle match** | ABO products with 2+ images: query = a non-main image, answer = that product | Recall@1, Recall@5, MRR | e.g. "Recall@5 0.9 on 1,000 held-out photos" |
 | **360° spin frames** (hard, optional) | ABO spin images taken from unusual angles — spins are mostly furniture, so likely skipped for jewelry and shoes | Recall@5 | Shows robustness |
-| **Phone-photo realism** | 50 photos you take of real furniture at home / in shops, labelled by hand | Recall@5 against nearest-category products | The honest "real world" number |
+| **Real photos** | 1,000 Flickr photos from Open Images (CC BY 2.0), kept in a private bucket. Gemini judges the mixed top 5 of every model, after its verdicts on 50 photos are compared with ours | A good match first, a good match in the top 5; agreement with us (kappa) | The honest "real world" number |
+| **Your own photos** | Your phone photos, above all bracelets and anklets, judged by hand (`evals/judge.py`) | The same | A second real-world number |
 | **Text → photo** | Product titles as queries against image vectors | Recall@5 | Proves cross-modal search |
-| **Model comparison** | Same evals for CLIP-B/32, SigLIP2-base, Marqo-Ecommerce-B | Recall@5 vs latency vs image size | The chart for LinkedIn |
+| **Model comparison** | Same evals for CLIP-B/32, SigLIP2-base, Marqo Fashion SigLIP | Recall@5 vs latency vs image size | The chart for LinkedIn |
 | **Latency and cost** | All of the above | p50 / p95 ms, LLM calls per search | Time until the cards appear |
 
 Text-search, grounding and multi-turn evals from the earlier plan run in the same `evals/` suite. CI runs a 100-case smoke set on each PR; the full set runs nightly or by hand.
@@ -195,7 +197,7 @@ Each phase is one pull request.
 | Topic | Decision |
 |---|---|
 | Catalog | **3,000 jewelry and shoes**: ABO type `FINENECKLACEBRACELETANKLET` (all ~916) + `SHOES` (the rest); descriptions written by Gemini; listings of one product are combined, with shoe sizes as variants; photos shared by several products left out), selected by `pipelines/abo_select.py` — see `docs/setup/01-accounts-and-data.md`. |
-| Image model | **SigLIP 2 base** (`google/siglip2-base-patch16-224`, FastEmbed, 768-dim) as default; **CLIP ViT-B/32** kept as the eval baseline. FastEmbed also ships the matching text model, so words can search photos directly. |
+| Image model | **Marqo Fashion SigLIP** (FastEmbed, 768-dim) since 29 Dec 2026. It beat SigLIP 2 base on product photos, tied with it on real photos, and is as fast. |
 | Tracing | **Logfire** (free Personal plan) — Pydantic AI instruments itself; no self-hosted Phoenix container. |
 | Text embeddings | Gemini free tier, batched (existing `embed_batch` + token bucket). Estimate for 3,000 products: ~20–30 min, bound by tokens per minute. |
 | Shopify auth | New **dev store** `abo-home-demo` and a **Dev Dashboard app** (admin-created custom apps can no longer be made since 1 Jan 2026). The backend exchanges client ID + secret for a 24-hour token and refreshes it (Phase 0). |

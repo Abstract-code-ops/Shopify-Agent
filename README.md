@@ -5,7 +5,7 @@ searches the catalog by meaning or by look, checks live prices and stock, and an
 cards. For a photo it explains what each product shares with it and what differs
 ([plan](docs/plans/shop-by-photo.md)).
 
-**Built with** FastAPI, Pydantic AI, Gemini, SigLIP 2, Qdrant, Next.js, Logfire. Runs on Google Cloud Run.
+**Built with** FastAPI, Pydantic AI, Gemini, Fashion SigLIP, Qdrant, Next.js, Logfire. Runs on Google Cloud Run.
 
 ## How it works
 
@@ -21,9 +21,13 @@ Shopify ── webhook when a product changes ──► re-index that product
 
 - **Filters come from the catalog.** The agent is told which brands, types, colors and sizes exist.
   A value that doesn't exist is dropped and reported, not guessed.
-- **Photos are compared with photos.** SigLIP 2 turns the shopper's photo into a vector on our own
+- **Photos are compared with photos.** Fashion SigLIP turns the shopper's photo into a vector on our own
   CPU; Qdrant finds the product photos closest to it. Gemini sees the photo too, and explains the
   match from the products' descriptions. "The same in blue" searches again with a filter.
+- **The photo model was chosen by test.** On 713 product photos the app had never seen, Fashion SigLIP
+  put the exact product first for 75%, SigLIP 2 for 67% and CLIP for 34% ([evals](docs/setup/03-evals.md)).
+- **A bad photo gets help, not random products.** Gemini checks the photo first. If the shoe is cut off,
+  blurred or only shows its sole, it says so and explains how to take it again, without searching.
 - **"Find similar" on every card** costs no embedding: the product's photo vector is already stored.
 - **Product names are links to their cards.** Gemini writes each name with the product's id, and the
   chat page scrolls to that card. So a product from earlier needs no new search, only its link.
@@ -52,6 +56,7 @@ uv run python -m pipelines.ingest    # Shopify → Qdrant (loading the demo cata
 | Command | What it does |
 |---|---|
 | `uv run pytest` | Tests; no keys or network needed |
+| `uv run python -m evals.run` | Scores the photo search and compares three photo models ([guide](docs/setup/03-evals.md)) |
 | `uv run pre-commit install` | Lint, format and secret scan before each commit |
 | `docker compose up` | The app as in production, on http://localhost:8080 |
 | `./scripts/deploy.sh` | Release to Cloud Run (from Cloud Shell) |
@@ -64,4 +69,5 @@ To show the chat on a Shopify storefront, paste `frontend/embed/shopify-agent.li
 - Read-only: it can't add to cart or take orders.
 - Chat memory lives in the server's memory, so the app runs as one instance.
 
-Demo data and images: Amazon Berkeley Objects (CC BY-NC 4.0). Prices and stock are made up.
+Demo data and images: Amazon Berkeley Objects (CC BY-NC 4.0). Prices and stock are made up. Real test
+photos: Open Images, by the Flickr photographers named in `evals/real_photos.csv` (CC BY 2.0).

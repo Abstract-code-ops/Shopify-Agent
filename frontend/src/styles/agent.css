@@ -278,6 +278,7 @@ a.sa-card-link:hover .sa-card-title { text-decoration: underline; text-underline
 .sa-photo, .sa-photo-error { width: calc(100% - 2 * var(--gap)); max-width: calc(760px - 2 * var(--gap)); margin: 0.5rem auto 0; }
 .sa-photo { display: flex; align-items: center; gap: 0.5rem; }
 .sa-photo .sa-thumb img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; border: 1px solid var(--rule); }
+.sa-tip { margin: -0.75rem 0 1.5rem; font-size: 0.875rem; color: var(--muted); }
 .sa-credit { margin: 0 auto; padding: 0 1.25rem 0.75rem; font-size: 0.75rem; color: var(--muted); text-align: center; }
 .sa-composer textarea {
   flex: 1;

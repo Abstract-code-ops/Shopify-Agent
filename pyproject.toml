@@ -19,7 +19,14 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pre-commit", "pytest", "pytest-asyncio", "ruff"]
+dev = [
+    "numpy>=2.5.5",
+    "pillow-heif>=1.9.0",
+    "pre-commit",
+    "pytest",
+    "pytest-asyncio",
+    "ruff",
+]
 
 [tool.uv]
 package = false
