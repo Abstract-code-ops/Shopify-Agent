@@ -5,7 +5,7 @@
     uv run python -m evals.agent --only sole   # chats with this in their name
 
 Every chat goes through the app's own chat endpoint, with the real Gemini, Qdrant and Shopify. Plain
-code checks what can be checked exactly: the search, filters, links and prices. A stronger Gemini
+code checks what can be checked exactly: the search, products, links and prices. A stronger Gemini
 model reads the rest: whether each claim is true, and whether the reply does what the chat asks for.
 """
 
@@ -30,6 +30,7 @@ from pydantic_evals.evaluators import EvaluationReason, Evaluator, EvaluatorCont
 
 from backend import chat
 from backend.agent import CURRENCY, GID, for_model
+from backend.catalog import split_option
 from backend.config import settings
 from backend.main import app
 from evals.data import DATA, REAL, download_real
@@ -43,7 +44,7 @@ LIKE_THIS = "Find products like this"  # what the chat page sends with a photo a
 LOAFERS, SNEAKER, WORK_BOOTS = "9ffdb0d06345da28", "0711c5d1b375019a", "8f9d070358325f77"
 SUEDE_BOOTS, DARK_BOOTS = "00a9345ff161486f", "a050e281f115dc0f"
 CROSS, ROUND_PENDANT = "0d942d9c9e8a4447", "80fb26947de5567d"
-SOLE, SLIPPER_SOLE = "a1652f2e8b142d75", "c23e71bd468b550d"
+SOLE = "a1652f2e8b142d75"
 
 
 @dataclass
@@ -58,8 +59,7 @@ class Want:
     """What the last reply must do. The links, prices and claims of every reply are checked too."""
 
     tool: str | None = None  # "" for no search, None when either is fine
-    filters: dict[str, str] = field(default_factory=dict)
-    not_filters: tuple[str, ...] = ()
+    named: dict[str, str] = field(default_factory=dict)  # true of every product it names
     links: bool | None = None  # must it name products, or must it not
     does: str = ""  # read by the judge
 
@@ -101,17 +101,18 @@ def bad_photo(name: str, photo: str, spoil: str, problem: str, smoke: bool = Fal
 BY_WORDS = {"tool": "search_products", "links": True}
 CASES = [
     case("Words", "black boots", "Black ankle boots", **BY_WORDS,
-         filters={"color": "Black", "product_type": "Boots"}, smoke=True),
+         named={"color": "Black", "product_type": "Boots"}, smoke=True),
     case("Words", "size", "Red shoes in size UK 5", **BY_WORDS,
-         filters={"color": "Red", "size": "UK 5"}),
+         named={"color": "Red", "size": "UK 5"}),
     case("Words", "ankle jewelry", "Something gold to wear around my ankle", **BY_WORDS,
-         filters={"product_type": "Anklet"}),
-    case("Words", "blue stone", "A necklace with a blue stone", **BY_WORDS, not_filters=("color",),
+         named={"product_type": "Anklet"}),
+    case("Words", "blue stone", "A necklace with a blue stone", **BY_WORDS,
+         named={"product_type": "Necklace"},
          does="Offers necklaces, and calls a stone blue only if the product's text says so."),
     case("Words", "budget", f"White sneakers under {CURRENCY} 300", **BY_WORDS,
          does=f"Doesn't present a product over {CURRENCY} 300 as within the budget."),
     case("Words", "gift", "A silver bracelet as a gift for my mother", **BY_WORDS),
-    case("Words", "Arabic", "أريد حذاء جري أسود", **BY_WORDS, filters={"color": "Black"},
+    case("Words", "Arabic", "أريد حذاء جري أسود", **BY_WORDS, named={"color": "Black"},
          does="The reply is in Arabic (product names may stay in English).", smoke=True),
 
     good_photo("loafers", LOAFERS, smoke=True),
@@ -123,7 +124,7 @@ CASES = [
     good_photo("round pendant", ROUND_PENDANT),
 
     bad_photo("sole", SOLE, "", "only the sole shows", smoke=True),
-    bad_photo("slipper sole", SLIPPER_SOLE, "", "only the sole shows"),
+    bad_photo("washed out", SNEAKER, "bright", "it is far too bright"),
     bad_photo("blurred", LOAFERS, "blur", "it is blurred", smoke=True),
     bad_photo("dark", WORK_BOOTS, "dark", "it is too dark"),
     bad_photo("cut off", SUEDE_BOOTS, "cut", "most of the item is cut off"),
@@ -133,11 +134,11 @@ CASES = [
     case("Follow-up", "again", "Black boots", "Show me the first one again", tool="", links=True,
          does="Points to the product in a line or two, without describing it again.", smoke=True),
     case("Follow-up", "photo in black", Say(photo=WORK_BOOTS), "The same in black",
-         tool="search_by_photo", filters={"color": "Black"}, links=True, smoke=True),
+         tool="search_by_photo", named={"color": "Black"}, links=True, smoke=True),
     case("Follow-up", "more like the second", "Silver necklaces", "More like the second one",
          tool="search_similar", links=True),
     case("Follow-up", "other words after a photo", Say(photo=LOAFERS), "Now show me gold bracelets",
-         tool="search_products", filters={"product_type": "Bracelet"}, links=True),
+         tool="search_products", named={"product_type": "Bracelet"}, links=True),
     case("Follow-up", "better photo", Say(photo=SOLE), Say(photo=SNEAKER),
          tool="search_by_photo", links=True),
     case("Follow-up", "search anyway", Say(photo=LOAFERS, spoil="blur"), "Just search anyway",
@@ -175,6 +176,8 @@ def sent_photo(say: Say) -> bytes:
         image = image.filter(ImageFilter.GaussianBlur(max(w, h) / 25))
     elif how == "dark":
         image = ImageEnhance.Brightness(image).enhance(0.04)
+    elif how == "bright":
+        image = Image.blend(image, Image.new("RGB", image.size, "white"), 0.96)
     elif how == "cut":  # a corner of the item
         image = image.crop((0, int(h * 0.72), int(w * 0.3), h))
     elif how == "tiny":
@@ -248,6 +251,13 @@ def wrong_prices(reply: str, products: list[dict], said: str) -> list[str]:
     return wrong
 
 
+def has(product: dict, name: str, wanted: str) -> bool:
+    if name == "product_type":
+        return product[name] == wanted
+    in_stock = product["options"].get(name.capitalize(), [])
+    return any(wanted in split_option(value) for value in in_stock)
+
+
 class Reading(BaseModel):
     false_claims: list[str] = Field(
         description="Every claim about a product or the photo that the data or photo contradicts,"
@@ -287,14 +297,11 @@ class Checks(Evaluator):
         if want.tool is not None:
             check("Right search", tools == [] if want.tool == "" else want.tool in tools,
                   f"wanted {want.tool or 'no search'}, got {tools or 'no search'}")  # fmt: skip
-        if want.filters or want.not_filters:
-            used = [args.get("filters") or {} for _, args in last.searches]
-            fits = any(
-                all(str(f.get(k)).lower() == v.lower() for k, v in want.filters.items())
-                and not any(f.get(k) for k in want.not_filters)
-                for f in used
-            )
-            check("Right filters", fits, f"used {used}")
+        if want.named:
+            named = [p for p in products if p["product_gid"].removeprefix(GID) in links]
+            wrong = {p["title"] for p in named if not all(has(p, *w) for w in want.named.items())}
+            reason = f"not {want.named}: {wrong or 'none named'}"
+            check("Right products", bool(named) and not wrong, reason)
         known = {p["product_gid"].removeprefix(GID) for p in products}
         unknown = {i for r in replies for i in LINK.findall(r.text)} - known
         named = want.links is None or bool(links) == want.links
@@ -333,9 +340,9 @@ def summary(report) -> tuple[str, float]:
         groups[c.metadata["group"]].append(all(a.value for a in c.assertions.values()))
         for name, a in c.assertions.items():
             checks[name].append(a.value)
-            if not a.value:
-                text = c.output[-1].text.replace("\n", " ")
-                failures.append(f"- **{c.name}**, {name}: {a.reason}\n  > {text[:300]}")
+        if wrong := [f"  - {name}: {a.reason}" for name, a in c.assertions.items() if not a.value]:
+            text = " ".join(c.output[-1].text.split())
+            failures.append("\n".join([f"- **{c.name}**", *wrong, f"  > {text[:600]}"]))
     broken = [f.name for f in report.failures] + [
         c.name for c in report.cases if c.evaluator_failures
     ]

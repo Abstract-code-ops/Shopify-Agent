@@ -105,9 +105,9 @@ uv run python -m evals.agent --only sole # chats with "sole" in their name
 
 Real chats through the app's own chat endpoint: searches by words, good and bad photos, follow-ups, and
 questions where the honest answer is no. The bad photos are good ones that we blur, darken or cut, plus
-two real soles, so we know exactly what is wrong with each.
+a real sole, so we know exactly what is wrong with each.
 
-- **Checked by code:** the right search and filters, links to products that were really found, and
+- **Checked by code:** the right search, products that have what was asked for, links that work, and
   prices that match a product, in the store's currency.
 - **Checked by a stronger Gemini model:** whether every claim is true according to the product data and
   the photo, and whether the reply does what the chat asks for.

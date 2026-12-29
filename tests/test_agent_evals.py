@@ -42,6 +42,8 @@ def test_spoiled_photos():
     assert ImageStat.Stat(sent("dark").convert("L")).mean[0] < 12
     assert sent("cut").size == (240, 168) and sent("several").size == (1200, 900)
     assert contrast(sent("tiny")) < good / 5
+    bright = sent("bright")
+    assert contrast(bright) < good / 15 and ImageStat.Stat(bright.convert("L")).mean[0] > 240
 
 
 def test_wrong_prices():
@@ -89,7 +91,11 @@ async def results(*turns, **want) -> tuple:
 async def test_a_good_chat_passes(shop):
     shop.says = "[Gold chain](#1), AED 545.00: a gold chain."
     checks, text, share = await results(
-        "gold chain?", tool="search_products", filters={"color": "gold"}, links=True, does="Sells"
+        "gold chain?",
+        tool="search_products",
+        named={"color": "Gold", "product_type": "Necklace"},
+        links=True,
+        does="Sells",
     )
     assert len(checks) == 6 and all(checks.values()) and share == 1
     assert "1 of 1 chats passed" in text and "What failed" not in text
@@ -99,7 +105,7 @@ async def test_a_good_chat_passes(shop):
 async def test_each_fault_is_caught(shop):
     shop.says = "[Ring](#99), $10: a waterproof ring."
     checks, text, share = await results(
-        "gold?", tool="", filters={"color": "Red"}, links=False, does="Refuses"
+        "gold?", tool="", named={"color": "Red"}, links=False, does="Refuses"
     )
     assert [k for k, ok in checks.items() if ok] == ["Does its job"] and share == 0
     for reason in ("wanted no search", "unknown ids {'99'}", "$ 10", "not in the data"):

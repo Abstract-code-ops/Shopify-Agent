@@ -4,8 +4,9 @@ import React from 'react';
 // React elements. No HTML injection: model output can echo user input and
 // product descriptions, so it is never passed to dangerouslySetInnerHTML.
 
-const TOKENS = /(\*\*[^*]+\*\*|\[[^\]]+\]\(#\d+\))/g;
-const PRODUCT = /^\[([^\]]+)\]\(#(\d+)\)$/;
+// A product link is [name](#id). The model sometimes writes (id) or (https://id) instead.
+const TOKENS = /(\*\*[^*]+\*\*|\[[^\]]+\]\((?:#|https?:\/\/)?\d+\/?\))/g;
+const PRODUCT = /^\[([^\]]+)\]\((?:#|https?:\/\/)?(\d+)\/?\)$/;
 
 /** Takes the shopper to a product's card. Undefined when the card isn't in this chat. */
 export type CardLink = (nameOrId: string) => (() => void) | undefined;
