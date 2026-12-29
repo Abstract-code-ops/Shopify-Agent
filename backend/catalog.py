@@ -10,7 +10,7 @@ import uuid
 
 from qdrant_client import models
 
-from backend.photos import embed_urls
+from backend.photos import MODEL, embed_urls
 from backend.shopify import graphql
 from backend.vectors import COLLECTION, OPTION_FILTERS, embed, qdrant
 
@@ -63,9 +63,14 @@ def build_payload(product: dict) -> dict:
     for name, values in all_options(variants).items():
         if name.lower() in OPTION_FILTERS:
             payload[name.lower()] = [part for value in values for part in split_option(value)]
-    embedded = build_text(payload) + str(payload["image_url"])
-    payload["content_hash"] = hashlib.sha256(embedded.encode()).hexdigest()[:16]
+    payload["content_hash"] = content_hash(payload)
     return payload
+
+
+def content_hash(payload: dict) -> str:
+    """Changes with everything the vectors are made from, the photo model included."""
+    embedded = build_text(payload) + str(payload["image_url"]) + MODEL
+    return hashlib.sha256(embedded.encode()).hexdigest()[:16]
 
 
 def all_options(variants: list[dict]) -> dict[str, list[str]]:

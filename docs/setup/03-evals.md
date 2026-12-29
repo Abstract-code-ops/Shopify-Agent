@@ -42,7 +42,7 @@ for bracelets or anklets on their own.
 uv run python -m evals.run
 ```
 
-This compares SigLIP 2, which the app uses, with CLIP and Fashion SigLIP. The other two must first read
+This compares Fashion SigLIP, which the app uses, with SigLIP 2 and CLIP. The other two must first read
 every product photo, so the first time takes much longer.
 
 ## 4. Judge 50 of the real photos, and your own

@@ -1,15 +1,17 @@
-"""Photo embeddings, computed on our own CPU with SigLIP 2."""
+"""Photo embeddings, computed on our own CPU with Fashion SigLIP."""
 
 import asyncio
 from functools import cache
 from io import BytesIO
 
 import httpx
-from fastembed import ImageEmbedding
+from fastembed.common.model_description import DenseModelDescription, ModelSource
+from fastembed.image.onnx_embedding import OnnxImageEmbedding
 from PIL import Image, ImageOps
 from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
 
-MODEL = "google/siglip2-base-patch16-224"
+# Won our comparison with SigLIP 2 and CLIP (evals/run.py). After changing it, run the ingest.
+MODEL = "Marqo/marqo-fashionSigLIP"
 DIM = 768
 
 # A few connections at a time: Cloud Shell's name lookup fails when flooded.
@@ -44,10 +46,30 @@ def shrink(photo: bytes) -> bytes:
     return small.getvalue()
 
 
+class FashionSiglip(OnnxImageEmbedding):
+    """FastEmbed can run this model but doesn't list it."""
+
+    ONNX_OUTPUT_NAMES = ["image_embeds"]
+
+    @classmethod
+    def _list_supported_models(cls) -> list[DenseModelDescription]:
+        return [
+            DenseModelDescription(
+                model=MODEL,
+                sources=ModelSource(hf=MODEL),
+                model_file="onnx/vision_model.onnx",
+                description="",
+                license="apache-2.0",
+                size_in_GB=0.37,
+                dim=DIM,
+            )
+        ]
+
+
 @cache
-def image_model() -> ImageEmbedding:
+def image_model() -> FashionSiglip:
     """Loaded on first use. The Dockerfile downloads the files while building."""
-    return ImageEmbedding(MODEL)
+    return FashionSiglip(MODEL)
 
 
 async def embed_photos(photos: list[bytes]) -> list[list[float]]:

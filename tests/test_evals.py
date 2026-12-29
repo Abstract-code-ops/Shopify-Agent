@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from backend import catalog as products
+from backend import photos
 from evals import data, gemini, judge, run
 
 
@@ -196,8 +197,10 @@ async def test_judging_my_own_photos(page, monkeypatch, capsys):
     assert json.loads(data.JUDGED.read_text()) == data.judged()
 
 
-def test_the_fashion_model_is_known_to_fastembed():
-    assert data.ImageEmbedding.get_embedding_size(data.MODELS["Fashion SigLIP"]) == 768
+def test_fastembed_knows_every_model():
+    others = [name for label, name in data.MODELS.items() if label != data.LIVE]
+    assert all(data.ImageEmbedding.get_embedding_size(name) for name in others)
+    assert photos.FashionSiglip._get_model_description(data.MODELS[data.LIVE]).dim == photos.DIM
 
 
 @pytest.fixture

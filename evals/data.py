@@ -20,8 +20,6 @@ from zipfile import BadZipFile, ZipFile, is_zipfile
 import httpx
 import numpy as np
 from fastembed import ImageEmbedding
-from fastembed.common.model_description import DenseModelDescription, ModelSource
-from fastembed.image.onnx_embedding import OnnxImageEmbedding
 from PIL import Image
 from pillow_heif import register_heif_opener
 
@@ -38,35 +36,12 @@ JUDGED = DATA / "judged.json"
 TOP = 5
 BY_HAND = 50  # of the real photos, to check Gemini's judging against yours
 
-LIVE = "SigLIP 2"  # what the app uses
+LIVE = "Fashion SigLIP"  # what the app uses
 MODELS = {
     LIVE: photos.MODEL,
+    "SigLIP 2": "google/siglip2-base-patch16-224",
     "CLIP": "Qdrant/clip-ViT-B-32-vision",
-    "Fashion SigLIP": "Marqo/marqo-fashionSigLIP",
 }
-
-
-class FashionSiglip(OnnxImageEmbedding):
-    """SigLIP trained further on fashion photos. FastEmbed can run it but doesn't list it."""
-
-    ONNX_OUTPUT_NAMES = ["image_embeds"]
-
-    @classmethod
-    def _list_supported_models(cls) -> list[DenseModelDescription]:
-        return [
-            DenseModelDescription(
-                model=MODELS["Fashion SigLIP"],
-                sources=ModelSource(hf=MODELS["Fashion SigLIP"]),
-                model_file="onnx/vision_model.onnx",
-                description="",
-                license="apache-2.0",
-                size_in_GB=0.37,
-                dim=768,
-            )
-        ]
-
-
-ImageEmbedding.EMBEDDINGS_REGISTRY.append(FashionSiglip)
 
 
 # ── Your own photos ───────────────────────────────────────────────────
