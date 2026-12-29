@@ -7,7 +7,7 @@ from cachetools import TTLCache
 from pydantic import BaseModel, Field
 from qdrant_client import models
 
-from backend.catalog import all_options, split_option
+from backend.catalog import all_options, point_id, split_option
 from backend.config import settings
 from backend.shopify import live_prices
 from backend.vectors import COLLECTION, FILTER_FIELDS, OPTION_FILTERS, embed, match, qdrant
@@ -72,6 +72,21 @@ async def search(
         for product in products:
             product["filters_dropped"] = True
     return products, note
+
+
+async def similar(
+    product_gid: str, filters: Filters | None, limit: int
+) -> tuple[list[dict], str, dict | None]:
+    """The products that look most like this one, a note, and the product itself.
+
+    Its photo was embedded during the ingest, so this costs no embedding.
+    """
+    found = await qdrant.retrieve(COLLECTION, [point_id(product_gid)], with_vectors=["image"])
+    if not found or not found[0].vector:
+        return [], "The store no longer has that product, or it has no photo.", None
+    products, note = await search(found[0].vector["image"], filters, limit + 1)
+    others = [p for p in products if p["product_gid"] != product_gid]
+    return others[:limit], note, found[0].payload
 
 
 async def _find(vector: list[float], using: str, filters: dict[str, str], limit: int) -> list[dict]:

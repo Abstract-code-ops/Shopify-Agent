@@ -93,7 +93,7 @@ ABO images (small set) ─┼─► 1. select subset ─► 2. normalise ─► 
 | User action | Server work | LLM call? | Notes |
 |---|---|---|---|
 | **Upload photo** | 1 SigLIP 2 embedding (CPU) → the agent calls `search_by_photo` → 1 Qdrant query | Yes | Changed 29 Dec 2026: the agent explains what each product shares with the photo. The cards appear before the text |
-| **"Find similar"** on a card | 1 Qdrant query by point ID | **No** | **Zero inference** — reuses the stored vector |
+| **"Find similar"** on a card | The agent calls `search_similar` → 1 Qdrant query with the stored photo vector | Yes | No embedding. The agent explains the results compared with that product |
 | **Photo + text** ("this, but in blue") | The same, with a filter; later messages reuse the photo's vector | Yes | |
 
 **What keeps the server light**

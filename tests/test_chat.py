@@ -19,11 +19,15 @@ from backend.main import app
 async def fake_model(messages, info):
     """Searches once per user message, by photo when it can, then answers."""
     fake_model.tools = [t.name for t in info.function_tools]
+    [text, *_] = [p.content[0] for p in messages[-1].parts if isinstance(p, UserPromptPart)] or [""]
     returns = [p for p in messages[-1].parts if isinstance(p, ToolReturnPart)]
     if returns:
         fake_model.saw = returns[0].content
         yield "Here you "
         yield "go."
+    elif text.startswith("similar to #"):
+        args = json.dumps({"product_id": text.split()[-1]})
+        yield {0: DeltaToolCall("search_similar", args, tool_call_id="c1")}
     elif "search_by_photo" in fake_model.tools:
         [prompt] = [p for p in messages[-1].parts if isinstance(p, UserPromptPart)]
         fake_model.photos = [c for c in prompt.content if isinstance(c, BinaryContent)]
@@ -59,12 +63,16 @@ async def model(store):
 
 async def test_events_arrive_in_the_order_things_happen():
     events = await send()
-    assert [e["type"] for e in events] == ["tool_call", "products", "text", "text", "done"]
+    assert [e["type"] for e in events] == [
+        "tool_call", "products", "text", "text", "usage", "done",
+    ]  # fmt: skip
+    assert events[1]["id"] == events[0]["id"] and events[1]["ms"] >= 0
+    assert events[4]["calls"] == 2 and events[4]["input"] > 0
     assert events[0]["args"]["query"] == "gold"
     assert events[1]["products"][0]["image_url"] == "https://cdn/1.jpg"
     # The model gets the short version, without photos and ids.
     assert set(fake_model.saw["products"][0]) == {
-        "title", "brand", "price", "stock", "options_in_stock", "description",
+        "id", "title", "brand", "price", "stock", "options_in_stock", "description",
     }  # fmt: skip
 
 
@@ -111,7 +119,13 @@ async def test_a_product_is_sent_in_full_once(store):
     for _ in range(2):  # a reminder doesn't count as the explanation, nor as a new product
         events = await send()
         assert fake_model.saw["products"] == [
-            {"title": "Gold chain", "price": "8.00", "stock": 5, "already_explained": True}
+            {
+                "id": "1",
+                "title": "Gold chain",
+                "price": "8.00",
+                "stock": 5,
+                "already_explained": True,
+            }
         ]
         assert events[1]["products"][0]["image_url"]  # the shopper still sees the whole card
     await send(session_id="another chat")
@@ -152,8 +166,8 @@ async def ring(store, monkeypatch):
 
 async def test_photo_finds_the_product_that_looks_like_it(ring):
     events = await send("like this?", photo=photo_file())
-    assert [e["type"] for e in events] == ["tool_call", "products", "text", "text", "done"]
-    assert [p["title"] for p in events[1]["products"]] == ["Silver ring"]
+    assert [e["type"] for e in events][:3] == ["photo", "tool_call", "products"]
+    assert [p["title"] for p in events[2]["products"]] == ["Silver ring"]
     # The model sees a small JPEG without the metadata, and the product's description.
     [seen] = fake_model.photos
     image = Image.open(BytesIO(seen.data))
@@ -166,7 +180,7 @@ async def test_photo_is_remembered_in_its_own_chat_only(ring):
     events = await send("in blue?", session_id="a")
     assert events[1]["products"][0]["title"] == "Silver ring" and fake_model.photos == []
     await send(session_id="b")
-    assert fake_model.tools == ["search_products"]
+    assert "search_by_photo" not in fake_model.tools
 
 
 async def test_bad_photos_are_refused(monkeypatch):
@@ -184,3 +198,19 @@ async def test_photos_stay_out_of_the_traces(ring, capfire):
     assert "like this?" in spans
     for file in (photo, photos.shrink(photo)):
         assert base64.b64encode(file).decode()[:60] not in spans and str(file)[2:60] not in spans
+
+
+async def test_similar_products_without_the_product_itself(store, embedded):
+    await catalog.index_products(store.add(make_product(3, "Gold rope chain", "Gold")))
+    embedded.clear()
+    events = await send("similar to #1")
+    assert [p["title"] for p in events[1]["products"]] == ["Gold rope chain"]
+    assert embedded == []  # the photo's vector is already stored
+    assert "A Gold Gold chain" in fake_model.saw["note"]  # what to compare the results with
+    await send("similar to #3")
+    assert fake_model.saw["note"] == ""  # already described in this chat
+
+
+async def test_similar_to_a_product_that_is_gone():
+    events = await send("similar to #99")
+    assert events[1]["products"] == [] and "no longer has that product" in fake_model.saw["note"]

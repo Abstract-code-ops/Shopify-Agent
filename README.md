@@ -11,7 +11,8 @@ cards. For a photo it explains what each product shares with it and what differs
 
 ```
 chat page ── POST /api/chat ──► agent (Gemini) ── search_products ──► Qdrant: which products fit
-                                              └── search_by_photo
+                                              ├── search_by_photo
+                                              └── search_similar
     ▲                                                                Shopify: price and stock now
     └────────── live events: tool_call, products, text, done ◄──────────────┘
 
@@ -23,6 +24,9 @@ Shopify ── webhook when a product changes ──► re-index that product
 - **Photos are compared with photos.** SigLIP 2 turns the shopper's photo into a vector on our own
   CPU; Qdrant finds the product photos closest to it. Gemini sees the photo too, and explains the
   match from the products' descriptions. "The same in blue" searches again with a filter.
+- **"Find similar" on every card** costs no embedding: the product's photo vector is already stored.
+- **Product names are links to their cards.** Gemini writes each name with the product's id, and the
+  chat page scrolls to that card. So a product from earlier needs no new search, only its link.
 - **No product is explained twice.** If a search brings back a product that Gemini already read in
   this chat, it gets only the name, live price and stock, not the whole description again.
 - **Shoppers' photos aren't kept.** The browser shrinks them, the server drops their metadata, and
@@ -31,8 +35,8 @@ Shopify ── webhook when a product changes ──► re-index that product
   down, the last synced price is shown and marked.
 - **Only changes are embedded.** Each product stores a hash of its text, so a price change or a
   second ingest costs no embedding calls.
-- **The Inspector** beside the chat shows each search, its filters, match scores and timings. Full
-  traces are in Logfire.
+- **The Inspector** beside the chat shows each search, its filters, match scores and timings, and how
+  many tokens Gemini read and wrote. Full traces are in Logfire.
 
 ## Run it
 

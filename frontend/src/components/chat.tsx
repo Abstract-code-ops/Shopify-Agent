@@ -1,14 +1,19 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react';
-import ProductCard, { type Product } from './ProductCard';
+import ProductCard, { productId, type Product } from './ProductCard';
 import Inspector, { type Turn } from './Inspector';
-import FormattedText from './FormattedText';
+import FormattedText, { inline, plain, productLink } from './FormattedText';
 import { readPhoto } from './photo';
 
 interface SSEEvent {
   type: string;
   content?: string;
   products?: Product[];
+  id?: string;
+  ms?: number;
+  calls?: number;
+  input?: number;
+  output?: number;
   tool?: string;
   args?: { query?: string; filters?: Record<string, string | null>; limit?: number };
   message?: string;
@@ -32,6 +37,10 @@ const COPY = {
     removePhoto: 'Remove the photo',
     yourPhoto: 'Your photo',
     findLikeThis: 'Find products like this',
+    enlarge: 'Enlarge the photo',
+    close: 'Close',
+    similar: 'Find similar',
+    similarTo: 'Find products similar to',
     badPhoto: 'That file could not be read as a photo. Try a JPEG or PNG.',
     suggestions: ['A thin gold necklace', 'Black running shoes', 'A silver bracelet as a gift'],
     stopped: 'Stopped.',
@@ -52,6 +61,10 @@ const COPY = {
     removePhoto: 'أزل الصورة',
     yourPhoto: 'صورتك',
     findLikeThis: 'ابحث عن منتجات تشبه هذه',
+    enlarge: 'تكبير الصورة',
+    close: 'إغلاق',
+    similar: 'منتجات مشابهة',
+    similarTo: 'ابحث عن منتجات تشبه',
     badPhoto: 'تعذّرت قراءة الملف كصورة. جرّب JPEG أو PNG.',
     suggestions: ['عقد ذهبي رفيع', 'حذاء جري أسود', 'سوار فضي كهدية'],
     stopped: 'تم الإيقاف.',
@@ -82,6 +95,8 @@ export default function Chat() {
   const stickToBottom = useRef(true);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const spotlightRef = useRef<HTMLDialogElement | null>(null);
+  const [spotlight, setSpotlight] = useState('');
 
   useEffect(() => {
     sessionIdRef.current = newSessionId();
@@ -114,6 +129,29 @@ export default function Chat() {
     inputRef.current?.focus();
   }
 
+  function enlarge(src: string) {
+    setSpotlight(src);
+    spotlightRef.current?.showModal();
+  }
+
+  /** For a product's id or full name: a function that scrolls to its card. */
+  function cardLink(nameOrId: string, turnId?: number) {
+    const shown = items.flatMap((m) => (m.kind === 'assistant' && m.products) || []);
+    const name = nameOrId.toLowerCase();
+    const product = shown.find((p) => productId(p) === nameOrId || p.title.toLowerCase() === name);
+    if (!product) return undefined;
+    return () => {
+      const cards = [...document.querySelectorAll<HTMLElement>(`[data-product="${productId(product)}"]`)];
+      // The card in the same answer, or else the latest one.
+      const card = cards.find((c) => c.dataset.turn === String(turnId)) ?? cards[cards.length - 1];
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      card.scrollIntoView({ block: 'center', inline: 'center', behavior: still ? 'auto' : 'smooth' });
+      card.querySelector<HTMLElement>('a')?.focus({ preventScroll: true });
+      const ring = '0 0 0 4px var(--focus)';
+      card.animate([{ boxShadow: ring }, { boxShadow: ring, offset: 0.7 }, { boxShadow: '0 0 0 4px transparent' }], 2200);
+    };
+  }
+
   async function addPhoto(files?: FileList | null) {
     if (!files?.length) return;
     try {
@@ -125,15 +163,15 @@ export default function Chat() {
     }
   }
 
-  async function send(prompt: string) {
-    const text = prompt.trim() || (photo && t.findLikeThis);
+  async function send(prompt: string, picture = photo) {
+    const text = prompt.trim() || (picture && t.findLikeThis);
     if (!text || busy) return;
 
     const turnId = Date.now();
     const started = performance.now();
     stickToBottom.current = true;
-    setItems((prev) => [...prev, { kind: 'user', text, photo }, { kind: 'assistant', text: '', turnId }]);
-    setTurns((prev) => [...prev, { id: turnId, prompt: text, searches: [], status: 'running' }]);
+    setItems((prev) => [...prev, { kind: 'user', text, photo: picture }, { kind: 'assistant', text: '', turnId }]);
+    setTurns((prev) => [...prev, { id: turnId, prompt: plain(text), searches: [], status: 'running' }]);
     setInput('');
     setPhoto('');
     setPhotoError(false);
@@ -149,7 +187,7 @@ export default function Chat() {
         body: JSON.stringify({
           message: text,
           session_id: sessionIdRef.current,
-          photo: photo.split(',')[1],
+          photo: picture.split(',')[1],
         }),
         signal: controller.signal,
       });
@@ -187,16 +225,30 @@ export default function Chat() {
               }
               updateAssistant(turnId, (m) => ({ text: m.text + (ev.content || ''), searching: undefined }));
               break;
+            case 'photo':
+              updateTurn(turnId, { photoMs: ev.ms });
+              break;
+            case 'usage':
+              updateTurn(turnId, { calls: ev.calls, inputTokens: ev.input, outputTokens: ev.output });
+              break;
             case 'tool_call': {
-              const search = { tool: ev.tool || 'tool', ...ev.args };
+              const search = { id: ev.id, tool: ev.tool || 'tool', ...ev.args };
               setTurns((prev) =>
                 prev.map((x) => (x.id === turnId ? { ...x, searches: [...x.searches, search] } : x)),
               );
               break;
             }
             case 'products':
+              setTurns((prev) =>
+                prev.map((x) =>
+                  x.id === turnId
+                    ? { ...x, searches: x.searches.map((s) => (s.id === ev.id ? { ...s, ms: ev.ms } : s)) }
+                    : x,
+                ),
+              );
+              if (!ev.products?.length) break;
               // A turn can hold several searches: add to what is already shown.
-              for (const p of ev.products || []) {
+              for (const p of ev.products) {
                 if (!products.some((x) => x.product_gid === p.product_gid)) products.push(p);
               }
               updateAssistant(turnId, () => ({ products: [...products] }));
@@ -295,14 +347,18 @@ export default function Chat() {
                 items.map((m, i) =>
                   m.kind === 'user' ? (
                     <div key={i} className="sa-user">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      {m.photo && <img src={m.photo} alt={t.yourPhoto} />}
-                      <p dir="auto">{m.text}</p>
+                      {m.photo && (
+                        <button type="button" className="sa-thumb" aria-label={t.enlarge} onClick={() => enlarge(m.photo!)}>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={m.photo} alt={t.yourPhoto} />
+                        </button>
+                      )}
+                      <p dir="auto">{inline(m.text, cardLink)}</p>
                     </div>
                   ) : (
                     <div key={i} className="sa-assistant">
                       {m.text ? (
-                        <FormattedText text={m.text} />
+                        <FormattedText text={m.text} cardLink={(x) => cardLink(x, m.turnId)} />
                       ) : !m.error && busy && i === items.length - 1 ? (
                         <p className="sa-pending" aria-live="polite">
                           <span className="sa-dot" />
@@ -313,7 +369,13 @@ export default function Chat() {
                       {m.products && (
                         <div className="sa-shelf" role="list">
                           {m.products.map((p, idx) => (
-                            <ProductCard key={p.product_gid || idx} product={p} />
+                            <ProductCard
+                              key={p.product_gid || idx}
+                              product={p}
+                              turnId={m.turnId}
+                              similar={t.similar}
+                              onSimilar={busy ? undefined : () => send(`${t.similarTo} ${productLink(p.title, productId(p))}`, '')}
+                            />
                           ))}
                         </div>
                       )}
@@ -328,7 +390,9 @@ export default function Chat() {
           {photo && (
             <div className="sa-photo">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={photo} alt={t.yourPhoto} />
+              <button type="button" className="sa-thumb" aria-label={t.enlarge} onClick={() => enlarge(photo)}>
+                <img src={photo} alt={t.yourPhoto} />
+              </button>
               <button type="button" className="sa-btn-quiet" onClick={() => setPhoto('')}>
                 {t.removePhoto}
               </button>
@@ -393,6 +457,13 @@ export default function Chat() {
             Demo store. Product data and images: Amazon Berkeley Objects (CC BY-NC 4.0). Prices and stock are made up.
           </p>
         </main>
+
+        {/* The browser closes it on Escape; a click anywhere does too. */}
+        <dialog ref={spotlightRef} className="sa-spotlight" aria-label={t.yourPhoto} onClick={() => spotlightRef.current?.close()}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {spotlight && <img src={spotlight} alt={t.yourPhoto} />}
+          <button type="button" className="sa-btn-quiet">{t.close}</button>
+        </dialog>
 
         {showInspector && <Inspector turns={turns} sessionId={sessionIdRef.current} onClose={() => setShowInspector(false)} />}
       </div>

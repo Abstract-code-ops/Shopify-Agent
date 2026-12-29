@@ -16,6 +16,11 @@ export interface Product {
   repeat?: boolean;
 }
 
+/** The number at the end of gid://shopify/Product/123, used in links. */
+export function productId(p: Product): string {
+  return (p.product_gid || '').split('/').pop() || '';
+}
+
 // The store's currency.
 const PRICE = new Intl.NumberFormat('en', { style: 'currency', currency: 'AED' });
 
@@ -31,7 +36,17 @@ function stockLabel(p: Product): { text: string; tone: 'ok' | 'low' | 'unknown' 
   return { text: 'In stock', tone: 'ok' };
 }
 
-export default function ProductCard({ product: p }: { product: Product }) {
+export default function ProductCard({
+  product: p,
+  turnId,
+  similar,
+  onSimilar,
+}: {
+  product: Product;
+  turnId: number;
+  similar: string;
+  onSimilar?: () => void;
+}) {
   const price = formatPrice(p.price);
   const was = formatPrice(p.compare_at_price);
   const onSale = was !== null && Number(p.compare_at_price) > Number(p.price);
@@ -41,7 +56,7 @@ export default function ProductCard({ product: p }: { product: Product }) {
   const Wrapper = p.storefront_url ? 'a' : 'div';
 
   return (
-    <article className="sa-card" role="listitem">
+    <article className="sa-card" role="listitem" data-product={productId(p)} data-turn={turnId}>
       <Wrapper
         className="sa-card-link"
         {...(p.storefront_url ? { href: p.storefront_url, target: '_blank', rel: 'noopener noreferrer' } : {})}
@@ -74,6 +89,11 @@ export default function ProductCard({ product: p }: { product: Product }) {
           <p className={`sa-stock tone-${stock.tone}`}>{stock.text}</p>
         </div>
       </Wrapper>
+      {p.image_url && (
+        <button type="button" className="sa-similar" onClick={onSimilar} disabled={!onSimilar}>
+          {similar}
+        </button>
+      )}
     </article>
   );
 }
