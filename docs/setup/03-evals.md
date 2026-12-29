@@ -1,4 +1,4 @@
-# Setup guide 3 — Score the photo search
+# Setup guide 3 — Score the photo search and the agent
 
 **Goal:** numbers for how well the photo search works, on three kinds of photos the app has never seen.
 
@@ -94,3 +94,34 @@ uv run python -m evals.run               # the full score
 - **In brackets:** the range the true number is in, 95 times out of 100. With few photos it is wide.
 
 To see what went wrong, start `evals.judge` again and add `/misses` to its address.
+
+## 6. Test the agent
+
+```bash
+uv run python -m evals.agent             # all 36 chats, about $0.25
+uv run python -m evals.agent --smoke     # the 10 most important, about $0.07
+uv run python -m evals.agent --only sole # chats with "sole" in their name
+```
+
+Real chats through the app's own chat endpoint: searches by words, good and bad photos, follow-ups, and
+questions where the honest answer is no. The bad photos are good ones that we blur, darken or cut, plus
+two real soles, so we know exactly what is wrong with each.
+
+- **Checked by code:** the right search and filters, links to products that were really found, and
+  prices that match a product, in the store's currency.
+- **Checked by a stronger Gemini model:** whether every claim is true according to the product data and
+  the photo, and whether the reply does what the chat asks for.
+
+A chat passes only when all its checks pass. Every failure is printed with its reason, and the report is
+kept in `data/evals/agent.md`. Gemini doesn't always answer the same, so one failed chat in a run can be
+chance; the same chat failing twice is a problem.
+
+## 7. On GitHub
+
+`Checks` runs the code checks, the tests and the page build on every pull request. `Agent evals` runs the
+10 chats when a pull request that touches the backend is opened, and fails below 80%. To run it by hand,
+use **Actions → Agent evals → Run workflow**. It needs these repository secrets, with the values from
+`.env`, under **Settings → Secrets and variables → Actions**:
+
+`GEMINI_API_KEY`, `SHOPIFY_STORE_URL`, `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET`, `QDRANT_URL`,
+`QDRANT_API_KEY`

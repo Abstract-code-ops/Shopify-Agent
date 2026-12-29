@@ -122,7 +122,7 @@ async def test_a_product_is_sent_in_full_once(store):
             {
                 "id": "1",
                 "title": "Gold chain",
-                "price": "8.00",
+                "price": "AED 8.00",
                 "stock": 5,
                 "already_explained": True,
             }

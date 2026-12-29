@@ -15,6 +15,7 @@ from backend.vectors import gemini
 
 Limit = Annotated[int, Field(ge=1, le=20)]
 GID = "gid://shopify/Product/"
+CURRENCY = "AED"  # the store's, as on the product cards
 
 
 @dataclass
@@ -153,7 +154,7 @@ def for_model(p: dict) -> dict:
     now = {
         "id": p["product_gid"].removeprefix(GID),
         "title": p["title"],
-        "price": p["price"],
+        "price": f"{CURRENCY} {p['price']}",
         "stock": p["inventory_quantity"],
     }
     if p["repeat"]:

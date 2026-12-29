@@ -46,9 +46,9 @@ def verdicts() -> dict[str, dict]:
     return {row["photo"]: row for row in map(json.loads, lines)}
 
 
-def picture(file: Path, detail: str) -> BinaryContent:
+def picture(photo: Path | bytes, detail: str) -> BinaryContent:
     return BinaryContent(
-        file.read_bytes(),
+        photo.read_bytes() if isinstance(photo, Path) else photo,
         media_type="image/jpeg",
         vendor_metadata={"media_resolution": {"level": f"MEDIA_RESOLUTION_{detail}"}},
     )

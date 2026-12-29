@@ -1869,6 +1869,24 @@ wheels = [
 ]
 
 [[package]]
+name = "pydantic-evals"
+version = "2.84.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "anyio" },
+    { name = "logfire-api" },
+    { name = "opentelemetry-api" },
+    { name = "pydantic" },
+    { name = "pydantic-ai-slim" },
+    { name = "pyyaml" },
+    { name = "rich" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/02/2a/03e7471c249809c9daff9923c04b57e5c6887a1430a11cfbd94ddced85e9/pydantic_evals-2.84.0.tar.gz", hash = "sha256:f98df2644f6bc1e39a23f8c6ebda9ba01285582472e239abaa62684e277847c3", size = 118595, upload-time = "2026-12-23T00:24:07.054Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/22/64/271bd3575ea7453bb00cb3f0ab1932a98a1248fb370d6ff0eb320b075867/pydantic_evals-2.84.0-py3-none-any.whl", hash = "sha256:0a16d12f3b48ad891941f6d38913f93b739658b5f8e2c33be4816716522fab4a", size = 135181, upload-time = "2026-12-23T00:23:55.861Z" },
+]
+
+[[package]]
 name = "pydantic-graph"
 version = "2.84.0"
 source = { registry = "https://pypi.org/simple" }
@@ -2117,6 +2135,7 @@ dev = [
     { name = "numpy" },
     { name = "pillow-heif" },
     { name = "pre-commit" },
+    { name = "pydantic-evals" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
     { name = "ruff" },
@@ -2143,6 +2162,7 @@ dev = [
     { name = "numpy", specifier = ">=2.5.5" },
     { name = "pillow-heif", specifier = ">=1.9.0" },
     { name = "pre-commit" },
+    { name = "pydantic-evals", specifier = ">=2.84.0" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
     { name = "ruff" },

@@ -152,19 +152,19 @@ the text only.""",
 )
 
 
-def gemini_model() -> Model:
-    return GoogleModel(MODEL, provider=GoogleProvider(client=gemini))
+def gemini_model(name: str) -> Model:
+    return GoogleModel(name, provider=GoogleProvider(client=gemini))
 
 
 class DailyLimitReached(Exception):
     pass
 
 
-async def ask(agent: Agent, prompt: str | list) -> tuple:
+async def ask(agent: Agent, prompt: str | list, model: str = MODEL) -> tuple:
     """The answer and what it costs in US dollars at paid prices."""
     while True:
         try:
-            result = await agent.run(prompt, model=gemini_model())
+            result = await agent.run(prompt, model=gemini_model(model))
             break
         except ModelHTTPError as error:
             if error.status_code != 429:
