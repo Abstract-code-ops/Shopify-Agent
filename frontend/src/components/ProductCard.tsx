@@ -2,7 +2,7 @@ import React from 'react';
 
 export interface Product {
   title: string;
-  variant_gid?: string;
+  product_gid?: string;
   vendor?: string;
   price?: string;
   compare_at_price?: string;
@@ -10,7 +10,7 @@ export interface Product {
   image_url?: string;
   storefront_url?: string;
   score?: number;
-  selected_options?: { name: string; value: string }[];
+  options?: Record<string, string[]>;
   price_is_stale?: boolean;
   filters_dropped?: boolean;
 }
@@ -34,7 +34,8 @@ export default function ProductCard({ product: p }: { product: Product }) {
   const price = formatPrice(p.price);
   const was = formatPrice(p.compare_at_price);
   const onSale = was !== null && Number(p.compare_at_price) > Number(p.price);
-  const variant = p.selected_options?.map((o) => o.value).join(' / ');
+  const { Size: sizes = [], ...others } = p.options || {};
+  const variant = Object.values(others).map((values) => values.join(', ')).join(' / ');
   const stock = stockLabel(p);
   const Wrapper = p.storefront_url ? 'a' : 'div';
 
@@ -64,6 +65,11 @@ export default function ProductCard({ product: p }: { product: Product }) {
           {p.vendor && <p className="sa-card-vendor">{p.vendor}</p>}
           <h3 className="sa-card-title">{p.title}</h3>
           {variant && <p className="sa-card-variant">{variant}</p>}
+          {sizes.length > 0 && (
+            <p className="sa-card-variant">
+              {sizes.length > 1 ? `${sizes.length} sizes, ${sizes[0]} to ${sizes[sizes.length - 1]}` : sizes[0]}
+            </p>
+          )}
           <p className={`sa-stock tone-${stock.tone}`}>{stock.text}</p>
         </div>
       </Wrapper>

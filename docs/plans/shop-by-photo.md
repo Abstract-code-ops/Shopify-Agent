@@ -77,12 +77,12 @@ ABO images (small set) ─┼─► 1. select subset ─► 2. normalise ─► 
                                                                        named vectors: text, image
 ```
 
-1. **Select:** 3,000 products — necklaces, bracelets, anklets and shoes — with an English title and a main image, duplicates removed (same brand + title, or same main photo). Done: `pipelines/abo_select.py`.
-2. **Normalise:** map ABO `product_type` and attributes (colour, material, style) to **Shopify's Standard Product Taxonomy** so options and filters use one vocabulary. Fixes the inconsistent-data problem at the source.
-3. **Load into Shopify:** generate a Shopify product CSV with `Image Src` pointing at the ABO S3 URL (admin import), or `productSet` via the Admin API for automation. Shopify downloads each image and serves it from its CDN — we never host product images.
-4. **Prices:** ABO has no prices. Generate them from category price bands and mark every product with a `synthetic-price` tag and a note in the UI footer.
-5. **Embed offline:** image and text vectors are computed once by the CLI, skipped on later runs when unchanged, and upserted. The API server never embeds catalog images.
-6. **Webhooks** (already fixed) keep text and prices in sync; an image change re-embeds only that product.
+1. **Select:** 3,000 jewelry and shoe products with a title and a main photo. Listings of the same product are combined, and shoe sizes become variants. Done: `pipelines/abo_select.py`.
+2. **Describe:** Gemini writes the title, description and labels (type, color, material, who it is for) from the main photo and ABO's text, in fixed vocabularies. Material and stones come only from the text. Gemini 3.1 Flash-Lite with one photo tied with 3.8 Flash in two blind votes, at about a third of the price. Eval questions must not be written from these texts.
+3. **Load into Shopify:** `pipelines/load_store.py` creates products with `productSet`, passing ABO's image links. Shopify downloads the images and serves them from its CDN — we never host product images.
+4. **Prices and stock:** ABO has neither. Both are generated, the same way every time, and the chat page says so.
+5. **Embed:** `pipelines/ingest.py` stores a text vector (Gemini) and a photo vector (SigLIP 2, main photo only) per product. The other photos stay out of the index so the evals can use them as unseen queries.
+6. **Webhooks** (`pipelines/register_webhooks.py`) keep it in sync; a changed text or photo re-embeds only that product.
 
 **Licence:** ABO is CC BY-NC 4.0 — portfolio and demo use only. Attribution goes in the README and the UI footer.
 
@@ -119,17 +119,18 @@ ABO images (small set) ─┼─► 1. select subset ─► 2. normalise ─► 
 ## 5. Project layout
 
 ```
-backend/                 # the app: nine short files, no sub-folders
+backend/                 # the app: ten short files, no sub-folders
 ├── main.py              # FastAPI app, /health, serves the chat page
 ├── config.py            # every setting
 ├── chat.py              # POST /api/chat, live events, sessions
 ├── agent.py             # the agent and its search tool
 ├── search.py            # filters, vector search, live price merge
-├── catalog.py           # Shopify product → Qdrant points
+├── catalog.py           # Shopify product → one Qdrant point
 ├── vectors.py           # Gemini embeddings and the Qdrant collection
+├── photos.py            # photo embeddings (SigLIP 2)
 ├── shopify.py           # access token, GraphQL, live prices
 └── webhooks.py          # POST /webhooks/shopify
-pipelines/               # abo_select.py, ingest.py
+pipelines/               # abo_select, describe, load_store, ingest, lookalikes, register_webhooks
 evals/                   # Phase 4
 frontend/                # Next.js, built to static files
 scripts/                 # dev.sh, deploy.sh
@@ -144,8 +145,8 @@ Each phase adds the libraries it needs to `pyproject.toml` (for example
 ## 6. Docker
 
 - **One Cloud Run image:** stage 1 builds the chat page to static files, stage 2 installs from `uv.lock` and runs FastAPI, which serves both.
-- **Model weights** (Phase 2): downloaded at build time so a cold start never downloads them.
-- **Deploy:** `scripts/deploy.sh` from Cloud Shell. One instance at most, 1 CPU and 1 GB until the photo model needs more.
+- **Model weights:** downloaded at build time so a cold start never downloads them.
+- **Deploy:** `scripts/deploy.sh` from Cloud Shell. One instance at most, 2 CPUs and 2 GB for the photo model.
 - **Secrets:** Secret Manager in production, `.env` locally.
 
 ---
@@ -195,8 +196,8 @@ Each phase is one pull request.
 
 | Topic | Decision |
 |---|---|
-| Catalog | **3,000 jewelry and shoes**: ABO type `FINENECKLACEBRACELETANKLET` (all ~916) + `SHOES` (the rest); duplicates removed by brand + title or main photo; photos shared by 2+ listings left out), selected by `pipelines/abo_select.py` — see `docs/setup/01-accounts-and-data.md`. |
-| Image model | **SigLIP 2 base** (`google/siglip2-base-patch16-224`, FastEmbed, 768-dim) as default; **CLIP ViT-B/32** kept as the eval baseline. Words-to-photo search uses the matching text encoder only if FastEmbed ships it; otherwise words use the existing Gemini text vectors. |
+| Catalog | **3,000 jewelry and shoes**: ABO type `FINENECKLACEBRACELETANKLET` (all ~916) + `SHOES` (the rest); descriptions written by Gemini; listings of one product are combined, with shoe sizes as variants; photos shared by several products left out), selected by `pipelines/abo_select.py` — see `docs/setup/01-accounts-and-data.md`. |
+| Image model | **SigLIP 2 base** (`google/siglip2-base-patch16-224`, FastEmbed, 768-dim) as default; **CLIP ViT-B/32** kept as the eval baseline. FastEmbed also ships the matching text model, so words can search photos directly. |
 | Tracing | **Logfire** (free Personal plan) — Pydantic AI instruments itself; no self-hosted Phoenix container. |
 | Text embeddings | Gemini free tier, batched (existing `embed_batch` + token bucket). Estimate for 3,000 products: ~20–30 min, bound by tokens per minute. |
 | Shopify auth | New **dev store** `abo-home-demo` and a **Dev Dashboard app** (admin-created custom apps can no longer be made since 1 Jan 2026). The backend exchanges client ID + secret for a 24-hour token and refreshes it (Phase 0). |

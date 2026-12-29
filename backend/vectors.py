@@ -4,10 +4,12 @@ from google import genai
 from google.genai import types
 from qdrant_client import AsyncQdrantClient, models
 
+from backend import photos
 from backend.config import settings
 
-COLLECTION = settings.qdrant_collection
-FILTER_FIELDS = ("product_type", "vendor", "category", "tags", "color", "size", "material")
+COLLECTION = "products"
+OPTION_FILTERS = ("color", "size", "material")
+FILTER_FIELDS = ("product_type", "vendor", "category", "tags", *OPTION_FILTERS)
 
 gemini = genai.Client(
     api_key=settings.gemini_api_key,
@@ -37,11 +39,14 @@ async def ensure_collection() -> None:
     if not await qdrant.collection_exists(COLLECTION):
         await qdrant.create_collection(
             COLLECTION,
-            vectors_config=models.VectorParams(
-                size=settings.embedding_dim, distance=models.Distance.COSINE
-            ),
+            vectors_config={
+                "text": models.VectorParams(
+                    size=settings.embedding_dim, distance=models.Distance.COSINE
+                ),
+                "image": models.VectorParams(size=photos.DIM, distance=models.Distance.COSINE),
+            },
         )
-    for field in (*FILTER_FIELDS, "product_gid"):
+    for field in FILTER_FIELDS:
         await qdrant.create_payload_index(
             COLLECTION, field, field_schema=models.PayloadSchemaType.KEYWORD
         )

@@ -32,7 +32,7 @@ Accounts and keys: [setup guide](docs/setup/01-accounts-and-data.md).
 ```bash
 cp .env.example .env                 # fill in the keys
 uv sync && npm --prefix frontend ci
-uv run python -m pipelines.ingest    # Shopify → Qdrant
+uv run python -m pipelines.ingest    # Shopify → Qdrant (loading the demo catalog: docs/setup/02)
 ./scripts/dev.sh                     # chat page on http://localhost:3000
 ```
 
@@ -51,4 +51,4 @@ To show the chat on a Shopify storefront, paste `frontend/embed/shopify-agent.li
 - Read-only: it can't add to cart or take orders.
 - Chat memory lives in the server's memory, so the app runs as one instance.
 
-Demo data and images: Amazon Berkeley Objects (CC BY-NC 4.0). Prices are synthetic.
+Demo data and images: Amazon Berkeley Objects (CC BY-NC 4.0). Prices and stock are made up.

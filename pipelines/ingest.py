@@ -8,12 +8,16 @@ already stored and unchanged are skipped.
 
 import asyncio
 
+import httpx
+import httpx2  # what Gemini's client uses
+from qdrant_client.http.exceptions import ResponseHandlingException
+from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
+
 from backend.catalog import PRODUCT_FIELDS, index_products
 from backend.shopify import graphql
 from backend.vectors import ensure_collection
 
 PAGE_SIZE = 10
-PAUSE = 5  # seconds after each embedding call: stays under Gemini's free 30k tokens a minute
 
 PRODUCTS_QUERY = (
     """
@@ -28,19 +32,29 @@ query ($cursor: String, $size: Int!) {
 )
 
 
+# Repeating a page is safe: what is already stored is skipped.
+index_page = retry(
+    retry=retry_if_exception_type(
+        (httpx.TransportError, httpx2.TransportError, ResponseHandlingException)
+    ),
+    wait=wait_exponential(max=30),
+    stop=stop_after_attempt(6),
+    reraise=True,
+)(index_products)
+
+
 async def main() -> None:
     await ensure_collection()
-    cursor, seen, embedded = None, 0, 0
+    cursor, seen, embedded, no_photo = None, 0, 0, 0
     while True:
         page = (await graphql(PRODUCTS_QUERY, cursor=cursor, size=PAGE_SIZE))["products"]
-        count = await index_products(page["nodes"])
+        count = await index_page(page["nodes"])
         seen, embedded = seen + len(page["nodes"]), embedded + count
-        print(f"{seen} products checked, {embedded} texts embedded")
+        no_photo += sum(p["featuredMedia"] is None for p in page["nodes"])
+        print(f"{seen} products checked, {embedded} embedded, {no_photo} without a photo")
         if not page["pageInfo"]["hasNextPage"]:
             return
         cursor = page["pageInfo"]["endCursor"]
-        if count:
-            await asyncio.sleep(PAUSE)
 
 
 if __name__ == "__main__":

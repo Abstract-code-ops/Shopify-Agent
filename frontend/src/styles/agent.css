@@ -215,8 +215,9 @@ a.sa-card-link:hover .sa-card-title { text-decoration: underline; text-underline
   width: 100%;
   max-width: 760px;
   margin: 0 auto;
-  padding: 0.75rem 1.25rem 1.25rem;
+  padding: 0.75rem 1.25rem 0.5rem;
 }
+.sa-credit { margin: 0 auto; padding: 0 1.25rem 0.75rem; font-size: 0.75rem; color: var(--muted); text-align: center; }
 .sa-composer textarea {
   flex: 1;
   font: inherit;
@@ -279,7 +280,7 @@ a.sa-card-link:hover .sa-card-title { text-decoration: underline; text-underline
   .sa-actions { flex-wrap: nowrap; gap: 0; }
   .sa-btn-quiet { padding: 0.35rem 0.45rem; font-size: 0.8rem; }
   .sa-column { padding: 1.25rem 0.9rem 0.5rem; }
-  .sa-composer { padding: 0.6rem 0.9rem 0.9rem; }
+  .sa-composer { padding: 0.6rem 0.9rem 0.5rem; }
   .sa-shelf { grid-auto-columns: 160px; }
 }
 @media (prefers-reduced-motion: reduce) {

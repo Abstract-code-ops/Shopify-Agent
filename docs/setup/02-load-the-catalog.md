@@ -1,0 +1,79 @@
+# Setup guide 2 — Load the catalog
+
+**Goal:** the 3,000 selected ABO products are in the Shopify store and searchable in the app.
+
+Run everything in Cloud Shell, inside the repo. Every command can be stopped and run again: it
+carries on where it left off. Cloud Shell disconnects after about 40 minutes without typing.
+
+## 1. Write the product texts
+
+Gemini writes each title, description and set of labels from the photo and the seller's text.
+
+```bash
+uv sync
+python3 pipelines/abo_select.py select --total 3000
+uv run python -m pipelines.describe --limit 30      # a mix of jewelry and shoes
+uv run python -m pipelines.load_store --preview     # read them; nothing is changed in the store
+uv run python -m pipelines.describe                 # the rest
+```
+
+Answers are saved as they arrive. If it stops at Gemini's daily limit, run it again the next day.
+It also stops by itself at $4 for all texts together (`BUDGET` in `pipelines/describe.py`). As a
+second guard, set a monthly spend cap for the project in Google AI Studio, on the Spend page.
+
+## 2. A small first load
+
+```bash
+uv run python -m pipelines.load_store --limit 20
+```
+
+Open **Products** in the Shopify admin. After a minute or two the photos should be there. Then:
+
+```bash
+uv run python -m pipelines.ingest
+```
+
+The first run downloads the photo model (370 MB). The last line should say
+`20 products checked, 20 embedded, 0 without a photo`.
+
+## 3. The rest
+
+```bash
+uv run python -m pipelines.load_store
+```
+
+Shopify fetches the photos in the background. Wait about 10 minutes after it finishes, then:
+
+```bash
+uv run python -m pipelines.ingest
+```
+
+- Products `without a photo`: Shopify was still fetching them. Run it again later.
+- Stopped by `429 RESOURCE_EXHAUSTED`: Gemini's limit is reached. Run it again in a minute, or the
+  next day if it is the daily one.
+
+## 4. Release and switch on updates
+
+```bash
+./scripts/deploy.sh
+uv run python -m pipelines.register_webhooks https://YOUR-APP.run.app
+```
+
+Use the address deploy.sh prints. Register the webhooks only now: during the load they would have
+sent thousands of updates.
+
+## 5. Put the products on the storefront
+
+In the Shopify admin: **Products**, tick the box at the top, **Select all**, then
+**⋯ → Include in sales channels → Online Store**. Until then the links on the product cards lead to
+a "not found" page.
+
+## 6. Find the lookalikes
+
+```bash
+uv run python -m pipelines.lookalikes
+cloudshell download data/abo/lookalikes.html
+```
+
+Open the page and scroll down to the score where the pairs stop being the same design. That score
+goes into the evals.

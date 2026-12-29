@@ -164,7 +164,7 @@ export default function Chat() {
             case 'products':
               // A turn can hold several searches: add to what is already shown.
               for (const p of ev.products || []) {
-                if (!products.some((x) => x.variant_gid === p.variant_gid)) products.push(p);
+                if (!products.some((x) => x.product_gid === p.product_gid)) products.push(p);
               }
               updateAssistant(turnId, () => ({ products: [...products] }));
               updateTurn(turnId, { products: [...products] });
@@ -266,7 +266,7 @@ export default function Chat() {
                       {m.products && (
                         <div className="sa-shelf" role="list">
                           {m.products.map((p, idx) => (
-                            <ProductCard key={p.variant_gid || idx} product={p} />
+                            <ProductCard key={p.product_gid || idx} product={p} />
                           ))}
                         </div>
                       )}
@@ -309,6 +309,9 @@ export default function Chat() {
               </button>
             )}
           </form>
+          <p className="sa-credit" dir="ltr">
+            Demo store. Product data and images: Amazon Berkeley Objects (CC BY-NC 4.0). Prices and stock are made up.
+          </p>
         </main>
 
         {showInspector && <Inspector turns={turns} sessionId={sessionIdRef.current} onClose={() => setShowInspector(false)} />}

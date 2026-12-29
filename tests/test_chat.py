@@ -49,7 +49,7 @@ async def test_events_arrive_in_the_order_things_happen():
     assert events[1]["products"][0]["image_url"] == "https://cdn/1.jpg"
     # The model gets the short version, without photos and ids.
     assert set(fake_model.saw["products"][0]) == {
-        "title", "brand", "price", "stock", "options", "description",
+        "title", "brand", "price", "stock", "options_in_stock", "description",
     }  # fmt: skip
 
 

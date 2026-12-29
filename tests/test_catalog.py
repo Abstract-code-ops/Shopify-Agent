@@ -4,7 +4,7 @@ import hmac
 import json
 
 from conftest import make_product
-from httpx import ASGITransport, AsyncClient
+from httpx import ASGITransport, AsyncClient, ConnectError
 
 from backend import catalog
 from backend.main import app
@@ -17,21 +17,31 @@ async def stored() -> dict:
     return {p.payload["product_gid"].split("/")[-1]: p.payload for p in points}
 
 
-async def test_ingest_pages_through_the_store_and_skips_unchanged(store, embedded, monkeypatch):
-    monkeypatch.setattr(ingest, "PAUSE", 0)
+async def test_ingest_pages_through_the_store_and_skips_unchanged(store, embedded):
     store.add(*(make_product(n, f"Chain {n}", "Gold") for n in range(23)))
     await ingest.main()
-    assert len(await stored()) == 23 and len(embedded) == 23
+    assert len(await stored()) == 23 and len(embedded) == 46  # a text and a photo each
     await ingest.main()
-    assert len(embedded) == 23
+    assert len(embedded) == 46
 
 
 async def test_price_change_updates_without_embedding_again(embedded):
     await catalog.index_products([make_product(1, "Chain", "Gold")])
     await catalog.index_products([make_product(1, "Chain", "Gold", price="99.00")])
-    assert (await stored())["1"]["price"] == "99.00" and len(embedded) == 1
+    assert (await stored())["1"]["variants"][0]["price"] == "99.00" and len(embedded) == 2
     await catalog.index_products([make_product(1, "New chain", "Gold")])
-    assert (await stored())["1"]["title"] == "New chain" and len(embedded) == 2
+    assert (await stored())["1"]["title"] == "New chain" and len(embedded) == 4
+
+
+async def test_photo_that_arrives_later_is_picked_up():
+    async def vectors():
+        points, _ = await qdrant.scroll(COLLECTION, with_vectors=True)
+        return set(points[0].vector)
+
+    await catalog.index_products([make_product(1, "Chain", "Gold", featuredMedia=None)])
+    assert await vectors() == {"text"}
+    await catalog.index_products([make_product(1, "Chain", "Gold")])
+    assert await vectors() == {"text", "image"}
 
 
 async def test_draft_products_and_removed_variants_are_taken_out():
@@ -67,3 +77,18 @@ async def test_webhook_with_wrong_signature_is_refused(store):
     store.add(make_product(1, "Chain", "Gold"))
     assert (await post_webhook(1, secret="wrong")).status_code == 401
     assert await stored() == {}
+
+
+async def test_ingest_survives_a_lost_connection(store, monkeypatch):
+    working, failures = catalog.embed, [ConnectError("Temporary failure in name resolution")]
+
+    async def flaky(texts):
+        if failures:
+            raise failures.pop()
+        return await working(texts)
+
+    monkeypatch.setattr(catalog, "embed", flaky)
+    monkeypatch.setattr(ingest.index_page.retry, "wait", lambda _: 0)
+    store.add(make_product(1, "Chain", "Gold"))
+    await ingest.main()
+    assert len(await stored()) == 1

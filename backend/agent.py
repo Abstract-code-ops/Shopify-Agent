@@ -20,6 +20,7 @@ You are a concise, helpful assistant for a Shopify store. You help shoppers find
 
 - Use search_products for anything about products. Never invent a product or a price.
 - When the shopper names a brand, type, color, size or material, pass it as a filter.
+- A jewelry product's color is its metal. Put a stone's color in the query, not in the filter.
 - The shopper sees product cards with photos next to your answer, so keep it short: one line
   per product with name, price and availability. Give more detail only when asked.
 - If nothing fits, say so plainly and suggest another search.
@@ -30,7 +31,7 @@ You are a concise, helpful assistant for a Shopify store. You help shoppers find
 
 @agent.instructions
 async def available_filters() -> str:
-    lines = [f"- {field}: {', '.join(v[:30])}" for field, v in (await filter_values()).items() if v]
+    lines = [f"- {field}: {', '.join(v[:50])}" for field, v in (await filter_values()).items() if v]
     return "Available filters:\n" + "\n".join(lines) if lines else "No filters are available."
 
 
@@ -56,8 +57,8 @@ async def search_products(
                     "brand": p["vendor"],
                     "price": p["price"],
                     "stock": p["inventory_quantity"],
-                    "options": {o["name"]: o["value"] for o in p["selected_options"]},
-                    "description": p["description"][:200],
+                    "options_in_stock": p["options"],
+                    "description": p["description"],
                 }
                 for p in products
             ],
