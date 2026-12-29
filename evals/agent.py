@@ -21,7 +21,6 @@ from io import BytesIO
 
 import httpx
 import logfire
-from genai_prices import Usage, calc_price
 from PIL import Image, ImageEnhance, ImageFilter
 from pydantic import BaseModel, Field
 from pydantic_ai import Agent, NativeOutput
@@ -33,6 +32,8 @@ from backend.agent import CURRENCY, GID, for_model
 from backend.catalog import split_option
 from backend.config import settings
 from backend.main import app
+from backend.shopify import access_token
+from backend.vectors import COLLECTION, gemini, qdrant
 from evals.data import DATA, REAL, download_real
 from evals.gemini import picture
 from pipelines.describe import ask
@@ -192,11 +193,6 @@ def sent_photo(say: Say) -> bytes:
     return file.getvalue()
 
 
-def price(usage: dict, model: str) -> float:
-    use = Usage(input_tokens=usage["input"], output_tokens=usage["output"])
-    return float(calc_price(use, model_ref=model, provider_id="google").total_price)
-
-
 async def run_chat(turns: list[Say]) -> list[Reply]:
     session, replies = f"eval-{id(turns)}", []
     async with httpx.AsyncClient(
@@ -220,7 +216,7 @@ async def run_chat(turns: list[Say]) -> list[Reply]:
                         reply.products += event["products"]
                         reply.found_with += [tools[event["id"]]] if event["products"] else []
                     case "usage":
-                        reply.cost = price(event, settings.chat_model.removeprefix("google:"))
+                        reply.cost = event["cost"] or 0
                     case "error":
                         raise RuntimeError(event["message"])
             replies.append(reply)
@@ -341,10 +337,9 @@ def summary(report) -> tuple[str, float]:
         if wrong := [f"  - {name}: {a.reason}" for name, a in c.assertions.items() if not a.value]:
             text = " ".join(c.output[-1].text.split())
             failures.append("\n".join([f"- **{c.name}**", *wrong, f"  > {text[:600]}"]))
-    broken = [f.name for f in report.failures] + [
-        c.name for c in report.cases if c.evaluator_failures
-    ]
-    failures += [f"- **{name}**: didn't finish" for name in broken]
+    broken = [(f.name, f.error_message) for f in report.failures]
+    broken += [(c.name, e.error_message) for c in report.cases for e in c.evaluator_failures]
+    failures += [f"- **{name}** didn't finish: {why}" for name, why in broken]
     done = [ok for oks in groups.values() for ok in oks]
     share = sum(done) / (len(done) + len(report.failures)) if done else 0
 
@@ -368,7 +363,22 @@ def summary(report) -> tuple[str, float]:
     return "\n\n".join(parts), share
 
 
+async def check_services() -> None:
+    """Stop with the reason when a key is wrong. Otherwise every chat fails without saying why."""
+    model = settings.chat_model.removeprefix("google:")
+    for name, call in {
+        "GEMINI_API_KEY": lambda: gemini.aio.models.get(model=model),
+        "QDRANT_URL and QDRANT_API_KEY": lambda: qdrant.count(COLLECTION),
+        "SHOPIFY_STORE_URL, SHOPIFY_CLIENT_ID and SHOPIFY_CLIENT_SECRET": access_token,
+    }.items():
+        try:
+            await call()
+        except Exception as error:
+            sys.exit(f"This doesn't work, check {name}:\n{type(error).__name__}: {error}")
+
+
 async def main(only: str, smoke: bool, minimum: float) -> None:
+    await check_services()
     cases = [c for c in CASES if only in c.name and (c.metadata["smoke"] or not smoke)]
     await download_real({say.photo for c in CASES for say in c.inputs if say.photo})
     chat.limiter.enabled = False
@@ -377,7 +387,7 @@ async def main(only: str, smoke: bool, minimum: float) -> None:
         token=settings.logfire_token,
         send_to_logfire="if-token-present",
         service_name="shopify-agent-evals",
-        console=False,
+        console=logfire.ConsoleOptions(min_log_level="error"),
     )
     dataset = Dataset(name="agent", cases=cases, evaluators=[Checks()])
     report = await dataset.evaluate(run_chat, max_concurrency=4)

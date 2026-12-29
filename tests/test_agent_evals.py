@@ -135,4 +135,13 @@ async def test_an_error_counts_as_a_failure(shop, monkeypatch):
         case = evals.case("Words", "test", "gold?")
         dataset = evals.Dataset(name="t", cases=[case], evaluators=[evals.Checks()])
         text, share = evals.summary(await dataset.evaluate(evals.run_chat, progress=False))
-    assert share == 0 and "didn't finish" in text
+    assert share == 0 and "**test** didn't finish: RuntimeError" in text
+
+
+async def test_a_wrong_key_stops_before_the_chats(monkeypatch):
+    async def rejected(**_):
+        raise ValueError("API key not valid")
+
+    monkeypatch.setattr(evals.gemini.aio.models, "get", rejected)
+    with pytest.raises(SystemExit, match="check GEMINI_API_KEY:\nValueError: API key not valid"):
+        await evals.main("", False, 0)

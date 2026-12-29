@@ -8,6 +8,7 @@ import logfire
 from cachetools import TTLCache
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
+from genai_prices import calc_price
 from PIL import Image
 from pydantic import Base64Bytes, BaseModel, Field
 from pydantic_ai import AgentRunResultEvent, BinaryContent
@@ -22,6 +23,7 @@ from pydantic_ai.messages import (
     ToolReturnPart,
     UserPromptPart,
 )
+from pydantic_ai.usage import RunUsage
 from slowapi import Limiter
 
 from backend import photos
@@ -105,11 +107,22 @@ async def stream(session_id: str, session: Session, prompt: list, photo_ms: int 
                             calls=use.requests,
                             input=use.input_tokens,
                             output=use.output_tokens,
+                            cost=cost(use),
+                            model=settings.chat_model,
                         )
     except Exception:
         logfire.exception("Chat failed")
         yield sse("error", message="Something went wrong. Please try again.")
     yield sse("done")
+
+
+def cost(usage: RunUsage) -> float | None:
+    """In dollars. None when the price list doesn't have the model."""
+    model = settings.chat_model.removeprefix("google:")
+    try:
+        return float(calc_price(usage, model_ref=model, provider_id="google").total_price)
+    except LookupError:
+        return None
 
 
 def ms_since(started: float) -> int:
