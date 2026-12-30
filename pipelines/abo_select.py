@@ -23,7 +23,7 @@ or the brand, title, color and model code once the size is taken out. Shoe sizes
 are kept as a list. Photos used by several products (gift boxes, size charts)
 are left out, so a photo search can't "win" by matching a shared picture.
 
-Licence: ABO is CC BY-NC 4.0 — non-commercial use, attribution required.
+Licence: ABO is CC BY 4.0, attribution required.
 """
 
 from __future__ import annotations

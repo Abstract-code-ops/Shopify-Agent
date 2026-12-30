@@ -1,11 +1,48 @@
 # Shopify Agent
 
-A shopping assistant for Shopify stores. Shoppers describe what they want or send a photo; the agent
-searches the catalog by meaning or by look, checks live prices and stock, and answers with product
-cards. For a photo it explains what each product shares with it and what differs
-([plan](docs/plans/shop-by-photo.md)).
+An AI shopping assistant for Shopify stores that finds products from a photo or a description. It explains
+why each product fits, reads price and stock live from Shopify, and shows its own work: every search,
+score, second and cent.
 
-**Built with** FastAPI, Pydantic AI, Gemini, Fashion SigLIP, Qdrant, Next.js, Logfire. Runs on Google Cloud Run.
+**Built with** FastAPI, Pydantic AI, Gemini, Fashion SigLIP, Qdrant, Next.js and Logfire, on Google Cloud Run.
+
+## What it does
+
+- **Shop by photo.** Send a photo of a shoe or a necklace and get the closest products, with what each one
+  shares with the photo and what differs. Three example photos are ready to try.
+- **Shop by words.** Color, size, material, type, brand and budget, in English or Arabic.
+- **Go on from any product.** "The same in black", "Find similar" on every card, and links in the answer
+  that lead to the card.
+- **Say no when that's the answer.** It doesn't invent products, discounts or features, and explains how
+  to retake a photo that is cut off or blurred.
+- **Show its work.** The Inspector follows the agent live: searches, filters, match scores, response time,
+  tokens and cost.
+- **Light and dark.** It follows the device, with a switch.
+
+## Results
+
+**Photo search.** 713 product photos the app had never seen, from a catalog of 2,980 products:
+
+| Model | Exact product first | In the top 5 |
+|---|---|---|
+| **Fashion SigLIP, in use** | **75%** (72 to 78) | **87%** |
+| SigLIP 2 | 67% (64 to 70) | 84% |
+| CLIP | 34% (30 to 37) | 48% |
+
+In brackets: the range the true number is in, 95 times out of 100. On 1,000 photos from the internet,
+some of things the store doesn't sell, a strict judge (Gemini) found a good match in the top 5 for 33%, 32%
+and 14%: there the two SigLIPs are equal.
+
+**The agent.** Real chats through the app's own endpoint, checked by code (right search, links, prices) and
+by a stronger model (true claims, does its job). All checks of a chat must pass:
+
+| Run | Chats passed |
+|---|---|
+| 10 most important, on GitHub, 29 Dec 2026 | 9: links, prices and claims were right in all 10 |
+| Full run before the last fixes, 29 Dec 2026 | 29 of 36 |
+
+Half the replies took under 3.9 seconds, and one costs $0.0018. The 10 chats run again when
+a pull request that touches the backend is opened. How to run it all: [evals guide](docs/setup/03-evals.md).
 
 ## How it works
 
@@ -23,9 +60,8 @@ Shopify ── webhook when a product changes ──► re-index that product
   A value that doesn't exist is dropped and reported, not guessed.
 - **Photos are compared with photos.** Fashion SigLIP turns the shopper's photo into a vector on our own
   CPU; Qdrant finds the product photos closest to it. Gemini sees the photo too, and explains the
-  match from the products' descriptions. "The same in blue" searches again with a filter.
-- **The photo model was chosen by test.** On 713 product photos the app had never seen, Fashion SigLIP
-  put the exact product first for 75%, SigLIP 2 for 67% and CLIP for 34% ([evals](docs/setup/03-evals.md)).
+  match from the products' descriptions. "The same in blue" searches again with a filter. The design is
+  in the [plan](docs/plans/shop-by-photo.md).
 - **A bad photo gets help, not random products.** Gemini checks the photo first. If the shoe is cut off,
   blurred or only shows its sole, it says so and explains how to take it again, without searching.
 - **"Find similar" on every card** costs no embedding: the product's photo vector is already stored.
@@ -34,13 +70,11 @@ Shopify ── webhook when a product changes ──► re-index that product
 - **No product is explained twice.** If a search brings back a product that Gemini already read in
   this chat, it gets only the name, live price and stock, not the whole description again.
 - **Shoppers' photos aren't kept.** The browser shrinks them, the server drops their metadata, and
-  they leave the chat's memory an hour after the last message. They stay out of the Logfire traces.
+  they leave the chat's memory an hour after the last message. They stay out of the traces in Logfire.
 - **Prices are live.** They are read from Shopify for every search (15-second cache). If Shopify is
   down, the last synced price is shown and marked.
 - **Only changes are embedded.** Each product stores a hash of its text, so a price change or a
   second ingest costs no embedding calls.
-- **The Inspector** beside the chat follows the agent live: each search, its filters, match scores and
-  timings, and what the reply cost in tokens and dollars. Full traces are in Logfire.
 
 ## Run it
 
@@ -72,7 +106,7 @@ To show the chat on a Shopify storefront, paste `frontend/embed/shopify-agent.li
 
 ## Photo credits
 
-Demo data and images: Amazon Berkeley Objects (CC BY-NC 4.0). Prices and stock are made up. Real test
+Demo data and images: Amazon Berkeley Objects (CC BY 4.0). Prices and stock are made up. Real test
 photos: Open Images, by the Flickr photographers named in `evals/real_photos.csv` (CC BY 2.0).
 
 The example photos on the start page are cropped or resized, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/):
