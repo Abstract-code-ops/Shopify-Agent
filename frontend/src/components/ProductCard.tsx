@@ -1,4 +1,5 @@
 import React from 'react';
+import type { Lang } from './Header';
 
 export interface Product {
   title: string;
@@ -8,7 +9,6 @@ export interface Product {
   compare_at_price?: string;
   inventory_quantity?: number;
   image_url?: string;
-  storefront_url?: string;
   score?: number;
   options?: Record<string, string[]>;
   price_is_stale?: boolean;
@@ -28,42 +28,54 @@ export function formatPrice(value?: string | null): string | null {
   return value ? PRICE.format(Number(value)) : null;
 }
 
-function stockLabel(p: Product): { text: string; tone: 'ok' | 'low' | 'unknown' } {
-  if (p.price_is_stale) return { text: 'Price and stock not confirmed', tone: 'unknown' };
-  const q = p.inventory_quantity;
-  // Untracked items report 0 but are still for sale — availability decides.
-  if (typeof q === 'number' && q > 0 && q <= 5) return { text: `Only ${q} left`, tone: 'low' };
-  return { text: 'In stock', tone: 'ok' };
+const COPY = {
+  en: {
+    inStock: 'In stock',
+    left: (n: number) => `Only ${n} left`,
+    unsure: 'Price and stock not confirmed',
+    sizes: (n: number, first: string, last: string) => `${n} sizes, ${first} to ${last}`,
+  },
+  ar: {
+    inStock: 'متوفر',
+    left: (n: number) => `بقي ${n} فقط`,
+    unsure: 'السعر والمخزون غير مؤكدين',
+    sizes: (n: number, first: string, last: string) => `${n} مقاسات، من ${first} إلى ${last}`,
+  },
+} as const;
+
+/** Untracked items report 0 but are still for sale: only products in stock get here. */
+export function Stock({ quantity, stale, lang }: { quantity?: number; stale?: boolean; lang: Lang }) {
+  const t = COPY[lang];
+  if (stale) return <p className="sa-stock tone-unknown">{t.unsure}</p>;
+  if (quantity && quantity > 0 && quantity <= 5) return <p className="sa-stock tone-low">{t.left(quantity)}</p>;
+  return <p className="sa-stock tone-ok">{t.inStock}</p>;
+}
+
+/** Many titles begin with the brand, which has its own line. */
+export function withoutBrand({ title, vendor }: Pick<Product, 'title' | 'vendor'>): string {
+  return vendor && title.toLowerCase().startsWith(`${vendor.toLowerCase()} `) ? title.slice(vendor.length + 1) : title;
 }
 
 export default function ProductCard({
   product: p,
+  lang,
   turnId,
-  similar,
-  onSimilar,
+  children,
 }: {
   product: Product;
-  turnId: number;
-  similar: string;
-  onSimilar?: () => void;
+  lang: Lang;
+  turnId?: number; // in the chat, where a link opens a new tab so that the chat stays open
+  children?: React.ReactNode;
 }) {
   const price = formatPrice(p.price);
   const was = formatPrice(p.compare_at_price);
   const onSale = was !== null && Number(p.compare_at_price) > Number(p.price);
   const { Size: sizes = [], ...others } = p.options || {};
   const variant = Object.values(others).map((values) => values.join(', ')).join(' / ');
-  const stock = stockLabel(p);
-  // Many titles begin with the brand, which has its own line on the card.
-  const branded = p.vendor && p.title.toLowerCase().startsWith(`${p.vendor.toLowerCase()} `);
-  const name = branded ? p.title.slice(p.vendor!.length + 1) : p.title;
-  const Wrapper = p.storefront_url ? 'a' : 'div';
 
   return (
     <article className="sa-card" role="listitem" data-product={productId(p)} data-turn={turnId}>
-      <Wrapper
-        className="sa-card-link"
-        {...(p.storefront_url ? { href: p.storefront_url, target: '_blank', rel: 'noopener noreferrer' } : {})}
-      >
+      <a className="sa-card-link" href={`/products/${productId(p)}`} target={turnId ? '_blank' : undefined}>
         <div className="sa-card-img">
           {p.image_url ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -73,12 +85,12 @@ export default function ProductCard({
           )}
         </div>
         <div className="sa-card-body">
-          {p.vendor && <p className="sa-card-vendor">{p.vendor}</p>}
-          <h3 className="sa-card-title">{name}</h3>
+          {p.vendor && <p className="sa-card-vendor"><bdi>{p.vendor}</bdi></p>}
+          <h3 className="sa-card-title">{withoutBrand(p)}</h3>
           {variant && <p className="sa-card-variant">{variant}</p>}
           {sizes.length > 0 && (
             <p className="sa-card-variant">
-              {sizes.length > 1 ? `${sizes.length} sizes, ${sizes[0]} to ${sizes[sizes.length - 1]}` : sizes[0]}
+              {sizes.length > 1 ? COPY[lang].sizes(sizes.length, sizes[0], sizes[sizes.length - 1]) : sizes[0]}
             </p>
           )}
           {price && (
@@ -86,14 +98,10 @@ export default function ProductCard({
               {price} {onSale && <s>{was}</s>}
             </p>
           )}
-          <p className={`sa-stock tone-${stock.tone}`}>{stock.text}</p>
+          <Stock quantity={p.inventory_quantity} stale={p.price_is_stale} lang={lang} />
         </div>
-      </Wrapper>
-      {p.image_url && (
-        <button type="button" className="sa-similar" onClick={onSimilar} disabled={!onSimilar}>
-          {similar}
-        </button>
-      )}
+      </a>
+      {children}
     </article>
   );
 }

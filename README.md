@@ -15,6 +15,8 @@ score, second and cent.
   that lead to the card.
 - **Say no when that's the answer.** It doesn't invent products, discounts or features, and explains how
   to retake a photo that is cut off or blurred.
+- **Browse the store.** A shop with filters, and a page for each product with live sizes, prices and similar
+  products. They are the app's own pages, because Shopify hides a development store behind a password.
 - **Show its work.** The Inspector follows the agent live: searches, filters, match scores, response time,
   tokens and cost.
 - **Light and dark.** It follows the device, with a switch.
@@ -73,6 +75,9 @@ Shopify ── webhook when a product changes ──► re-index that product
   they leave the chat's memory an hour after the last message. They stay out of the traces in Logfire.
 - **Prices are live.** They are read from Shopify for every search (15-second cache). If Shopify is
   down, the last synced price is shown and marked.
+- **The store needs no AI call.** Filters and their counts come from Qdrant, similar products from the photo
+  vectors already stored, and prices from Shopify. A product's name and photo are in its page's HTML, so a
+  link shared on LinkedIn shows them.
 - **Only changes are embedded.** Each product stores a hash of its text, so a price change or a
   second ingest costs no embedding calls.
 

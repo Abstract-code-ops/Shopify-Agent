@@ -7,7 +7,8 @@ const nextConfig: NextConfig =
     ? { output: "export" }
     : {
         async rewrites() {
-          return ["/api/:path*", "/health"].map((source) => ({ source, destination: `http://127.0.0.1:8000${source}` }));
+          const api = ["/api/:path*", "/health"].map((source) => ({ source, destination: `http://127.0.0.1:8000${source}` }));
+          return [...api, { source: "/products/:number", destination: "/product" }];
         },
       };
 
