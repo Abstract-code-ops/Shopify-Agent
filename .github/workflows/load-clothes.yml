@@ -47,6 +47,7 @@ jobs:
           set -o pipefail
           mkdir -p data
           {
+            uv run python -m pipelines.register_webhooks  # the live app isn't told about clothes
             uv run python -m pipelines.clothes $LIMIT
             sleep 300
             uv run python -m pipelines.ingest

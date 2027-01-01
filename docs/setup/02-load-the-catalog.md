@@ -104,6 +104,11 @@ The load takes a few hours, so it runs on GitHub's servers and emails you when i
 for a first try and check those on the shop page; then run it again with the box empty. The email
 begins with how many were created, failed and skipped, with the full log and the skipped list attached.
 
+The live app is not told about these products while they load: its webhooks leave out handles that
+start with `livo` or `demo`. If you edit one of them in Shopify later, its price and stock are
+right at once, and a new title, description or photo is searchable after the next
+`pipelines.ingest`.
+
 **Before the app is shared:** the demo data's images are for private use only. Run the same
 workflow with **remove the demo products**, or on your computer:
 
