@@ -87,7 +87,7 @@ To see what will be loaded, changing nothing:
 uv run python -m pipelines.clothes --preview
 ```
 
-The load is long, so it runs on GitHub's servers and emails you when it ends.
+The load takes about 25 minutes. It runs on GitHub's servers and emails you when it ends.
 
 **Once: let GitHub send email from your Gmail.**
 

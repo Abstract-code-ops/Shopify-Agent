@@ -25,7 +25,7 @@ def folder(tmp_path, monkeypatch):
 
 def test_the_cases_are_sound(folder):
     names = [c.name for c in evals.CASES]
-    assert len(set(names)) == len(names) == 35
+    assert len(set(names)) == len(names) == 41
     assert folder <= {row["id"] for row in data.credits()}
     assert 8 <= sum(c.metadata["smoke"] for c in evals.CASES) <= 12
 

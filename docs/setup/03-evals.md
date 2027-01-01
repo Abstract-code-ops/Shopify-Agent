@@ -34,7 +34,8 @@ photographer is named. The list has the name and page of each one, and goes into
 How they were picked: 400 necklaces and 600 shoes (boots, high heels, sandals, other shoes), by
 Google's own labels. One item that fills at least a tenth of the photo; no drawings, groups or items
 cut off; no labelled face inside the cut; at most two photos per photographer. Open Images has no label
-for bracelets or anklets on their own.
+for bracelets or anklets on their own. Three clothes photos at the end of the list are for the agent's
+chats (step 6).
 
 ## 3. Score all three photo models
 
@@ -98,8 +99,8 @@ To see what went wrong, start `evals.judge` again and add `/misses` to its addre
 ## 6. Test the agent
 
 ```bash
-uv run python -m evals.agent             # all 35 chats, about $0.14
-uv run python -m evals.agent --smoke     # the 10 most important, about $0.04
+uv run python -m evals.agent             # all 41 chats, about $0.20
+uv run python -m evals.agent --smoke     # the 12 most important, about $0.06
 uv run python -m evals.agent --only sole # chats with "sole" in their name
 ```
 
@@ -119,7 +120,7 @@ chance; the same chat failing twice is a problem.
 ## 7. On GitHub
 
 `Checks` runs the code checks, the tests and the page build on every pull request. `Agent evals` runs the
-10 chats when a pull request that touches the backend is opened, and fails below 80%. To run it by hand,
+12 chats when a pull request that touches the backend is opened, and fails below 80%. To run it by hand,
 use **Actions → Agent evals → Run workflow**. It needs these repository secrets, with the values from
 `.env`, under **Settings → Secrets and variables → Actions**:
 

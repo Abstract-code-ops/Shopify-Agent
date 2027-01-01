@@ -32,7 +32,7 @@ class Listing(Filters):
 @limiter.limit("60/minute")
 async def listing(request: Request, asked: Annotated[Listing, Query()]) -> dict:
     """One page of products, and for each filter the values left to choose from, with counts."""
-    chosen = asked.model_dump(exclude_none=True, exclude={"after"})
+    chosen = asked.model_dump(exclude_none=True, exclude={"after", "max_price"})
 
     def where(fields: dict) -> models.Filter:
         return models.Filter(must=[match(f, v) for f, v in fields.items()])

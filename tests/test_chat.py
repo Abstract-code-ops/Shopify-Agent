@@ -248,6 +248,7 @@ async def test_similar_products_without_the_product_itself(store, embedded):
     assert [p["title"] for p in events[1]["products"]] == ["Gold rope chain"]
     assert embedded == []  # the photo's vector is already stored
     assert "A Gold Gold chain" in fake_model.saw["note"]  # what to compare the results with
+    assert "remember" in fake_model.saw  # the rule against invented details, next to the data
     await send("similar to #3")
     assert fake_model.saw["note"] == ""  # already described in this chat
 

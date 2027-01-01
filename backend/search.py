@@ -24,6 +24,7 @@ class Filters(BaseModel):
     color: str | None = None
     size: str | None = Field(None, description='With its system, e.g. "UK 8" or "EU 42"')
     material: str | None = None
+    max_price: float | None = Field(None, description="The most the shopper wants to pay")
 
 
 async def filter_values() -> dict[str, list[str]]:
@@ -54,7 +55,9 @@ async def search(
     using = "text" if isinstance(query, str) else "image"
     available = await filter_values()
     chosen, unknown = {}, []
-    for field, wanted in (filters.model_dump(exclude_none=True) if filters else {}).items():
+    asked = filters.model_dump(exclude_none=True) if filters else {}
+    max_price = asked.pop("max_price", None)
+    for field, wanted in asked.items():
         value = next((v for v in available.get(field, []) if v.lower() == wanted.lower()), None)
         if value:
             chosen[field] = value
@@ -66,7 +69,7 @@ async def search(
     # Nothing in stock with all filters: keep the color, size and material before giving up on all.
     options = {f: v for f, v in chosen.items() if f in OPTION_FILTERS}
     for kept in (chosen, options, {}):
-        products = await _find(vector, using, kept, limit)
+        products = await _find(vector, using, kept, limit, max_price)
         if products:
             break
     if dropped := [f"{f}={v}" for f, v in chosen.items() if f not in kept]:
@@ -92,20 +95,29 @@ async def similar(
     return others[:limit], note, found[0].payload
 
 
-async def _find(vector: list[float], using: str, filters: dict[str, str], limit: int) -> list[dict]:
+async def _find(
+    vector: list[float], using: str, filters: dict[str, str], limit: int, max_price: float | None
+) -> list[dict]:
+    spare = limit * 2  # because sold-out ones are dropped below
     result = await qdrant.query_points(
         COLLECTION,
         query=vector,
         using=using,
         query_filter=models.Filter(must=[match(f, v) for f, v in filters.items()]),
-        limit=limit * 2,  # spare results, because sold-out ones are dropped below
+        limit=200 if max_price else spare,
     )
-    payloads = [point.payload for point in result.points]
+    points = result.points
+    if max_price:  # by the stored prices first, so that only a few are looked up in Shopify
+        points = [
+            p for p in points if min(float(v["price"]) for v in p.payload["variants"]) <= max_price
+        ][:spare]
+    payloads = [point.payload for point in points]
     all_variants, stale = await live_variants(payloads)
     options = {f: v for f, v in filters.items() if f in OPTION_FILTERS}
     products = []
-    for point, variants in zip(result.points, all_variants, strict=True):
-        if product := card(point.payload, variants, stale, options):
+    for point, variants in zip(points, all_variants, strict=True):
+        product = card(point.payload, variants, stale, options)
+        if product and (not max_price or float(product["price"]) <= max_price):
             products.append(product | {"score": round(point.score, 4)})
     return products[:limit]
 
