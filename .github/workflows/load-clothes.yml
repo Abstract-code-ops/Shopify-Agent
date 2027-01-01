@@ -42,17 +42,13 @@ jobs:
       - uses: actions/checkout@v7
       - run: pipx install uv && uv sync --locked
       - if: inputs.job == 'load the clothes'
-        # Shopify fetches photos after a product is created, so a second ingest picks up the late ones.
         run: |
           set -o pipefail
           mkdir -p data
           {
             uv run python -m pipelines.register_webhooks  # the live app isn't told about clothes
             uv run python -m pipelines.clothes $LIMIT
-            sleep 300
-            uv run python -m pipelines.ingest
-            sleep 300
-            uv run python -m pipelines.ingest
+            uv run python -m pipelines.ingest  # also waits for the photos Shopify is still fetching
           } 2>&1 | tee data/run.log
       - if: inputs.job == 'remove the demo products'
         run: |

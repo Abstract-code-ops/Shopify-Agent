@@ -143,4 +143,4 @@ async def test_second_run_only_creates_what_is_missing(store, capsys):
     assert sorted(p["handle"] for p in store.created) == ["abo-a", "abo-c"]
     out = capsys.readouterr().out
     assert "abo-b: [{'message': 'bad title'}]" in out
-    assert "Result: 1 created, 1 failed, 1 already there" in out
+    assert "Result: 1 created in 0.0 min, 1 failed, 1 already there" in out

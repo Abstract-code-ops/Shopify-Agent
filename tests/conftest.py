@@ -112,9 +112,8 @@ class FakeShopify:
             )
         if "nodes(ids:" in body["query"]:
             variants = {v["id"]: v for p in self.products.values() for v in p["variants"]["nodes"]}
-            return httpx.Response(
-                200, json={"data": {"nodes": [variants.get(i) for i in variables["ids"]]}}
-            )
+            found = [(variants | self.products).get(i) for i in variables["ids"]]
+            return httpx.Response(200, json={"data": {"nodes": found}})
         if "product(id:" in body["query"]:
             return httpx.Response(
                 200, json={"data": {"product": self.products.get(variables["id"])}}

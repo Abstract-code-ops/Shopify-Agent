@@ -6,6 +6,7 @@ from qdrant_client import AsyncQdrantClient, models
 
 from backend import photos
 from backend.config import settings
+from backend.timing import timed
 
 COLLECTION = "products"
 OPTION_FILTERS = ("color", "size", "material")
@@ -21,11 +22,12 @@ qdrant = AsyncQdrantClient(settings.qdrant_url, api_key=settings.qdrant_api_key)
 async def embed(texts: list[str]) -> list[list[float]]:
     vectors = []
     for i in range(0, len(texts), 100):  # Gemini takes at most 100 texts per call
-        result = await gemini.aio.models.embed_content(
-            model=settings.embedding_model,
-            contents=texts[i : i + 100],
-            config=types.EmbedContentConfig(output_dimensionality=settings.embedding_dim),
-        )
+        with timed("Gemini"):
+            result = await gemini.aio.models.embed_content(
+                model=settings.embedding_model,
+                contents=texts[i : i + 100],
+                config=types.EmbedContentConfig(output_dimensionality=settings.embedding_dim),
+            )
         vectors += [e.values for e in result.embeddings]
     return vectors
 

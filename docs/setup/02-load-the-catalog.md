@@ -27,28 +27,25 @@ second guard, set a monthly spend cap for the project in Google AI Studio, on th
 uv run python -m pipelines.load_store --limit 20
 ```
 
-Open **Products** in the Shopify admin. After a minute or two the photos should be there. Then:
+Check them under **Products** in the Shopify admin. Then:
 
 ```bash
 uv run python -m pipelines.ingest
 ```
 
-The first run downloads the photo model (370 MB). The last line should say
-`20 products checked, 20 embedded, 0 without a photo`.
+The first run downloads the photo model (370 MB). Shopify fetches the photos in the background, so
+the ingest looks again every 30 seconds for the ones that aren't there yet. At the end it should say
+`20 products checked, 20 embedded, 0 without a photo`, then how long each step took.
 
 ## 3. The rest
 
 ```bash
 uv run python -m pipelines.load_store
-```
-
-Shopify fetches the photos in the background. Wait about 10 minutes after it finishes, then:
-
-```bash
 uv run python -m pipelines.ingest
 ```
 
-- Products `without a photo`: Shopify was still fetching them. Run it again later.
+- Products `without a photo`: none arrived for five minutes, so the ingest stopped waiting. They can
+  be found by words; run it again later for the photos.
 - Stopped by `429 RESOURCE_EXHAUSTED`: Gemini's limit is reached. Run it again in a minute, or the
   next day if it is the daily one.
 
@@ -90,7 +87,7 @@ To see what will be loaded, changing nothing:
 uv run python -m pipelines.clothes --preview
 ```
 
-The load takes a few hours, so it runs on GitHub's servers and emails you when it ends.
+The load is long, so it runs on GitHub's servers and emails you when it ends.
 
 **Once: let GitHub send email from your Gmail.**
 

@@ -14,6 +14,7 @@ import random
 import re
 from collections import Counter
 from html import escape
+from time import perf_counter
 
 import httpx
 
@@ -148,7 +149,7 @@ async def create_all(products: list[dict], limit: int | None) -> None:
     print(f"{len(products)} products, {loaded} already in the store, creating {len(todo)}")
 
     slots = asyncio.Semaphore(PARALLEL)
-    results = Counter()
+    results, started = Counter(), perf_counter()
 
     async def create(product: dict) -> None:
         async with slots:
@@ -164,8 +165,10 @@ async def create_all(products: list[dict], limit: int | None) -> None:
             print(f"{results.total()} of {len(todo)}")
 
     await asyncio.gather(*(create(p) for p in todo))
+    minutes = (perf_counter() - started) / 60
     print(
-        f"Result: {results['created']} created, {results['failed']} failed, {loaded} already there"
+        f"Result: {results['created']} created in {minutes:.1f} min, {results['failed']} failed, "
+        f"{loaded} already there"
     )
 
 
