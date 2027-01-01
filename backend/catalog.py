@@ -12,6 +12,7 @@ from qdrant_client import models
 
 from backend.photos import MODEL, embed_urls
 from backend.shopify import graphql
+from backend.timing import timed
 from backend.vectors import COLLECTION, OPTION_FILTERS, embed, qdrant
 
 PRODUCT_FIELDS = """
@@ -30,8 +31,13 @@ fragment ProductFields on Product {
 PRODUCT_QUERY = "query ($id: ID!) { product(id: $id) { ...ProductFields } }" + PRODUCT_FIELDS
 
 
-def build_payload(product: dict) -> dict:
+def photo_url(product: dict) -> str | None:
+    """None while Shopify is still fetching the photo."""
     image = ((product.get("featuredMedia") or {}).get("preview") or {}).get("image") or {}
+    return image.get("url")
+
+
+def build_payload(product: dict) -> dict:
     variants = [
         {
             "id": v["id"],
@@ -57,7 +63,7 @@ def build_payload(product: dict) -> dict:
         "vendor": product["vendor"],
         "category": (product.get("category") or {}).get("fullName"),
         "tags": product["tags"],
-        "image_url": image.get("url"),
+        "image_url": photo_url(product),
         "variants": variants,
     }
     for name, values in all_options(variants).items():
@@ -121,7 +127,8 @@ async def index_products(products: list[dict]) -> int:
     if gone:
         await qdrant.delete(COLLECTION, points_selector=gone)
 
-    old = {str(p.id): p.payload for p in await qdrant.retrieve(COLLECTION, ids=list(new))}
+    with timed("Qdrant"):
+        old = {str(p.id): p.payload for p in await qdrant.retrieve(COLLECTION, ids=list(new))}
     changed = {
         i: p for i, p in new.items() if i not in old or old[i]["content_hash"] != p["content_hash"]
     }
@@ -138,7 +145,8 @@ async def index_products(products: list[dict]) -> int:
         for i, photo in zip(with_photo, photos, strict=True):
             vectors[i]["image"] = photo
         points = [models.PointStruct(id=i, vector=vectors[i], payload=changed[i]) for i in changed]
-        await qdrant.upsert(COLLECTION, points=points)
+        with timed("Qdrant"):
+            await qdrant.upsert(COLLECTION, points=points, timeout=60)
     return len(changed)
 
 

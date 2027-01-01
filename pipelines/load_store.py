@@ -14,6 +14,7 @@ import random
 import re
 from collections import Counter
 from html import escape
+from time import perf_counter
 
 import httpx
 
@@ -103,7 +104,7 @@ def build_product(abo: dict, text: dict, location_id: str) -> dict:
 HANDLES = """
 query ($cursor: String) {
   products(first: 250, after: $cursor) {
-    nodes { handle }
+    nodes { id handle }
     pageInfo { hasNextPage endCursor }
   }
 }
@@ -118,28 +119,37 @@ mutation ($handle: String!, $input: ProductSetInput!) {
 """
 
 
-async def existing_handles() -> set[str]:
-    handles, cursor, more = set(), None, True
+async def store_products() -> dict[str, str]:
+    """Handle → product ID of everything in the store."""
+    found, cursor, more = {}, None, True
     while more:
         page = (await graphql(HANDLES, cursor=cursor))["products"]
-        handles |= {p["handle"] for p in page["nodes"]}
+        found |= {p["handle"]: p["id"] for p in page["nodes"]}
         cursor, more = page["pageInfo"]["endCursor"], page["pageInfo"]["hasNextPage"]
-    return handles
+    return found
+
+
+async def location() -> str:
+    locations = await graphql("{ locations(first: 1) { nodes { id } } }")
+    return locations["locations"]["nodes"][0]["id"]
 
 
 async def load(described: list[tuple[dict, dict]], limit: int | None) -> None:
-    locations = await graphql("{ locations(first: 1) { nodes { id } } }")
-    location_id = locations["locations"]["nodes"][0]["id"]
-    done = await existing_handles()
-    products = [build_product(abo, text, location_id) for abo, text in described]
+    location_id = await location()
+    await create_all([build_product(abo, text, location_id) for abo, text in described], limit)
+
+
+async def create_all(products: list[dict], limit: int | None) -> None:
+    """Create the products the store doesn't have yet, at most `limit` of them."""
+    done = await store_products()
     missing = [p for p in products if p["handle"] not in done]
-    random.Random(1).shuffle(missing)  # so that a first few are a mix of jewelry and shoes
+    random.Random(1).shuffle(missing)  # so that a first few are a mix of kinds
     todo = missing[:limit]
     loaded = len(products) - len(missing)
-    print(f"{len(products)} described, {loaded} already in the store, creating {len(todo)}")
+    print(f"{len(products)} products, {loaded} already in the store, creating {len(todo)}")
 
     slots = asyncio.Semaphore(PARALLEL)
-    results = Counter()
+    results, started = Counter(), perf_counter()
 
     async def create(product: dict) -> None:
         async with slots:
@@ -155,7 +165,11 @@ async def load(described: list[tuple[dict, dict]], limit: int | None) -> None:
             print(f"{results.total()} of {len(todo)}")
 
     await asyncio.gather(*(create(p) for p in todo))
-    print(dict(results))
+    minutes = (perf_counter() - started) / 60
+    print(
+        f"Result: {results['created']} created in {minutes:.1f} min, {results['failed']} failed, "
+        f"{loaded} already there"
+    )
 
 
 def preview(described: list[tuple[dict, dict]]) -> None:

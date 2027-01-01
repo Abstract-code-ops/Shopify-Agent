@@ -111,7 +111,9 @@ To show the chat on a Shopify storefront, paste `frontend/embed/shopify-agent.li
 
 ## Photo credits
 
-Demo data and images: Amazon Berkeley Objects (CC BY 4.0). Prices and stock are made up. Real test
+Demo data and images: Amazon Berkeley Objects (CC BY 4.0) and the
+[Livostyle open catalog](https://github.com/arturayupov/womens-fashion-catalog-open-data) (MIT).
+Prices and stock are made up. Real test
 photos: Open Images, by the Flickr photographers named in `evals/real_photos.csv` (CC BY 2.0).
 
 The example photos on the start page are cropped or resized, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/):

@@ -1,6 +1,7 @@
 """Photo embeddings, computed on our own CPU with Fashion SigLIP."""
 
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
 from functools import cache
 from io import BytesIO
 
@@ -9,6 +10,8 @@ from fastembed.common.model_description import DenseModelDescription, ModelSourc
 from fastembed.image.onnx_embedding import OnnxImageEmbedding
 from PIL import Image, ImageOps
 from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
+
+from backend.timing import timed
 
 # Won our comparison with SigLIP 2 and CLIP (evals/run.py). After changing it, run the ingest.
 MODEL = "Marqo/marqo-fashionSigLIP"
@@ -72,16 +75,23 @@ def image_model() -> FashionSiglip:
     return FashionSiglip(MODEL)
 
 
+# One at a time: the model already uses every core, and is then loaded only once.
+model_thread = ThreadPoolExecutor(max_workers=1)
+
+
 async def embed_photos(photos: list[bytes]) -> list[list[float]]:
     def run() -> list[list[float]]:
-        images = [Image.open(BytesIO(p)).convert("RGB") for p in photos]
-        return [vector.tolist() for vector in image_model().embed(images)]
+        with timed("photo model"):
+            images = [Image.open(BytesIO(p)).convert("RGB") for p in photos]
+            return [vector.tolist() for vector in image_model().embed(images)]
 
-    return await asyncio.to_thread(run)  # keeps the event loop free
+    return await asyncio.get_running_loop().run_in_executor(model_thread, run)
 
 
 async def embed_urls(urls: list[str]) -> list[list[float]]:
     if not urls:
         return []
     # Shopify resizes on request: the model only looks at 224 pixels.
-    return await embed_photos(await asyncio.gather(*(fetch(url, width=448) for url in urls)))
+    with timed("photo downloads"):
+        files = await asyncio.gather(*(fetch(url, width=448) for url in urls))
+    return await embed_photos(files)

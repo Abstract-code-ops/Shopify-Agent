@@ -1,0 +1,62 @@
+# Loads the clothes on GitHub's servers and emails when it ends, so nothing depends on a computer
+# staying on. Run it by hand: Actions → Load clothes → Run workflow. It needs the same secrets as the
+# agent evals, plus GMAIL_ADDRESS and GMAIL_APP_PASSWORD (docs/setup/02-load-the-catalog.md, step 7).
+name: Load clothes
+
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: What to do
+        type: choice
+        options: [load the clothes, remove the demo products]
+        default: load the clothes
+      limit:
+        description: Load only this many (empty for all)
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catalog  # never two loads at once
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      SHOPIFY_STORE_URL: ${{ secrets.SHOPIFY_STORE_URL }}
+      SHOPIFY_CLIENT_ID: ${{ secrets.SHOPIFY_CLIENT_ID }}
+      SHOPIFY_CLIENT_SECRET: ${{ secrets.SHOPIFY_CLIENT_SECRET }}
+      QDRANT_URL: ${{ secrets.QDRANT_URL }}
+      QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
+      GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+      GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      LIMIT: ${{ inputs.limit && format('--limit {0}', inputs.limit) || '' }}
+    steps:
+      - if: env.GEMINI_API_KEY == '' || env.GMAIL_APP_PASSWORD == ''
+        run: echo "::error::A secret is missing. See docs/setup/02-load-the-catalog.md." && exit 1
+      - uses: actions/checkout@v7
+      - run: pipx install uv && uv sync --locked
+      - if: inputs.job == 'load the clothes'
+        run: |
+          set -o pipefail
+          mkdir -p data
+          {
+            uv run python -m pipelines.register_webhooks  # the live app isn't told about clothes
+            uv run python -m pipelines.clothes $LIMIT
+            uv run python -m pipelines.ingest  # also waits for the photos Shopify is still fetching
+          } 2>&1 | tee data/run.log
+      - if: inputs.job == 'remove the demo products'
+        run: |
+          set -o pipefail
+          mkdir -p data
+          uv run python -m pipelines.remove_demo 2>&1 | tee data/run.log
+      - if: always()
+        run: |
+          uv run python scripts/email_me.py \
+            "Shopify-Agent: ${{ inputs.job }} ${{ job.status == 'success' && 'finished' || 'FAILED' }}" \
+            data/run.log data/clothes/skipped.csv
