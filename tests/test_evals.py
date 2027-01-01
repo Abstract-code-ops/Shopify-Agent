@@ -237,7 +237,7 @@ def test_real_photos_are_cut_to_the_item(real_photos):
 
 def test_the_list_of_real_photos():
     rows = data.credits()
-    assert len({r["id"] for r in rows}) == 1000
+    assert len({r["id"] for r in rows}) == 1003
     assert {r["licence"] for r in rows} == {"https://creativecommons.org/licenses/by/2.0/"}
     assert all(r["author"] and r["page"].startswith("https://www.flickr.com/") for r in rows)
     for r in rows:

@@ -8,7 +8,7 @@ score, second and cent.
 
 ## What it does
 
-- **Shop by photo.** Send a photo of a shoe or a necklace and get the closest products, with what each one
+- **Shop by photo.** Send a photo of clothes, shoes or jewelry and get the closest products, with what each one
   shares with the photo and what differs. Three example photos are ready to try.
 - **Shop by words.** Color, size, material, type, brand and budget, in English or Arabic.
 - **Go on from any product.** "The same in black", "Find similar" on every card, and links in the answer
@@ -43,7 +43,7 @@ by a stronger model (true claims, does its job). All checks of a chat must pass:
 | 10 most important, on GitHub, 29 Dec 2026 | 9: links, prices and claims were right in all 10 |
 | Full run before the last fixes, 29 Dec 2026 | 29 of 36 |
 
-Half the replies took under 3.9 seconds, and one costs $0.0018. The 10 chats run again when
+Half the replies took under 3.9 seconds, and one costs $0.0018. The 12 most important run again when
 a pull request that touches the backend is opened. How to run it all: [evals guide](docs/setup/03-evals.md).
 
 ## How it works
@@ -95,7 +95,7 @@ uv run python -m pipelines.ingest    # Shopify → Qdrant (loading the demo cata
 | Command | What it does |
 |---|---|
 | `uv run pytest` | Tests; no keys or network needed |
-| `uv run python -m evals.agent` | Tests the agent with 35 real chats: right search, true claims, real links and prices ([guide](docs/setup/03-evals.md)) |
+| `uv run python -m evals.agent` | Tests the agent with 41 real chats: right search, true claims, real links and prices ([guide](docs/setup/03-evals.md)) |
 | `uv run python -m evals.run` | Scores the photo search and compares three photo models ([guide](docs/setup/03-evals.md)) |
 | `uv run pre-commit install` | Lint, format and secret scan before each commit |
 | `docker compose up` | The app as in production, on http://localhost:8080 |

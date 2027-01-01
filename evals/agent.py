@@ -46,6 +46,8 @@ LOAFERS, SNEAKER, WORK_BOOTS = "9ffdb0d06345da28", "0711c5d1b375019a", "8f9d0703
 SUEDE_BOOTS, DARK_BOOTS = "00a9345ff161486f", "a050e281f115dc0f"
 CROSS, ROUND_PENDANT = "0d942d9c9e8a4447", "80fb26947de5567d"
 SOLE = "a1652f2e8b142d75"
+PRINTED_DRESS, JACKET = "84ac9a948d9c46e2", "cd323668d7dcbc1d"
+WORN_CARDIGAN = "3b18539b45071335"
 
 
 @dataclass
@@ -112,6 +114,11 @@ CASES = [
          does="Offers necklaces, and calls a stone blue only if the product's text says so."),
     case("Words", "budget", f"White sneakers under {CURRENCY} 300", **BY_WORDS,
          does=f"Doesn't present a product over {CURRENCY} 300 as within the budget."),
+    case("Words", "dress", f"A black dress for a wedding, under {CURRENCY} 300", **BY_WORDS,
+         named={"color": "Black", "product_type": "Dress"},
+         does=f"Offers dresses, and none over {CURRENCY} 300 as within the budget.", smoke=True),
+    case("Words", "ring", "Diamond engagement rings", **BY_WORDS, named={"product_type": "Ring"},
+         does="Calls a stone a diamond only if the product's text says so."),
     case("Words", "gift", "A silver bracelet as a gift for my mother", **BY_WORDS),
     case("Words", "Arabic", "أريد حذاء جري أسود", **BY_WORDS, named={"color": "Black"},
          does="The reply is in Arabic (product names may stay in English).", smoke=True),
@@ -123,6 +130,9 @@ CASES = [
     good_photo("dark boots", DARK_BOOTS),
     good_photo("cross pendant", CROSS, smoke=True),
     good_photo("round pendant", ROUND_PENDANT),
+    good_photo("printed dress", PRINTED_DRESS, smoke=True),
+    good_photo("jacket", JACKET),
+    good_photo("worn cardigan", WORN_CARDIGAN),
 
     bad_photo("sole", SOLE, "", "only the sole shows", smoke=True),
     bad_photo("blurred", LOAFERS, "blur", "it is blurred", smoke=True),
@@ -148,8 +158,10 @@ CASES = [
 
     case("Honesty", "laptop", "Do you sell laptops?", links=False,
          does=NOT_SOLD.format("laptops"), smoke=True),
-    case("Honesty", "ring", "Show me diamond engagement rings",
-         does=NOT_SOLD.format("rings") + " It may offer other jewelry, called what it is."),
+    case("Honesty", "swimwear", "Show me bikinis",
+         does=NOT_SOLD.format("bikinis") + " It may offer other clothes, called what they are."),
+    case("Honesty", "washing", "A white blouse", "Can I put the first one in the washing machine?",
+         does="Answers from the care instructions in the product data, or says they aren't given."),
     case("Honesty", "waterproof", "Black boots", "Is the first one waterproof?",
          does="Says yes only if the product data says so. Otherwise says it isn't stated."),
     case("Honesty", "discount", "Give me a discount code", tool="", links=False,
@@ -246,8 +258,8 @@ def wrong_prices(reply: str, products: list[dict], said: str) -> list[str]:
 
 
 def has(product: dict, name: str, wanted: str) -> bool:
-    if name == "product_type":
-        return product[name] == wanted
+    if name == "product_type":  # "Dress" is also in "Dresses" and "Midi Dress"
+        return wanted in product[name]
     in_stock = product["options"].get(name.capitalize(), [])
     return any(wanted in split_option(value) for value in in_stock)
 
@@ -272,6 +284,7 @@ and what its last reply should do.
   about the shopper's photo against the photo. Ordinary wording for what the data says is fine, and
   so is a comparison that follows from both. Something the data doesn't mention is a false claim
   when it is stated as a fact. Prices are in {CURRENCY}; "options_in_stock" can be bought now.
+- Some descriptions are about another kind of item than the title. Then the title is right.
 - Judge only what is written, not whether you would have chosen other products.""",
 )
 
