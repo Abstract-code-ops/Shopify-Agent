@@ -79,7 +79,7 @@ export default function Header({
 export function Credit() {
   return (
     <p className="sa-credit" dir="ltr">
-      Demo store, nothing is sold. Product data and images: Amazon Berkeley Objects (CC BY 4.0). Prices and stock are made up.{' '}
+      Demo store, nothing is sold. Product data and images: Amazon Berkeley Objects (CC BY 4.0) and Livostyle (MIT). Prices and stock are made up.{' '}
       <a href="https://github.com/Abstract-code-ops/Shopify-Agent#photo-credits">Example photo credits</a>
     </p>
   );

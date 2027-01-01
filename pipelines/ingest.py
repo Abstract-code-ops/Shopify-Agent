@@ -51,9 +51,11 @@ async def main() -> None:
         count = await index_page(page["nodes"])
         seen, embedded = seen + len(page["nodes"]), embedded + count
         no_photo += sum(p["featuredMedia"] is None for p in page["nodes"])
-        print(f"{seen} products checked, {embedded} embedded, {no_photo} without a photo")
+        counts = f"{seen} products checked, {embedded} embedded, {no_photo} without a photo"
         if not page["pageInfo"]["hasNextPage"]:
+            print(f"Result: {counts}")
             return
+        print(counts)
         cursor = page["pageInfo"]["endCursor"]
 
 

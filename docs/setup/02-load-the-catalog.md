@@ -77,3 +77,40 @@ cloudshell download data/abo/lookalikes.html
 
 Open the page and scroll down to the score where the pairs stop being the same design. That score
 goes into the evals.
+
+## 7. Add the clothes
+
+Two open catalogs: Livostyle's women's clothes (MIT licence) and Shopify's theme demo data, with
+women's and men's designer clothes. Swimwear, underwear and anything whose photos don't load are
+left out, each listed with the reason in `data/clothes/skipped.csv`.
+
+To see what will be loaded, changing nothing:
+
+```bash
+uv run python -m pipelines.clothes --preview
+```
+
+The load takes a few hours, so it runs on GitHub's servers and emails you when it ends.
+
+**Once: let GitHub send email from your Gmail.**
+
+1. Turn on 2-Step Verification for the Google account, if it isn't on.
+2. Open myaccount.google.com/apppasswords, name it `Shopify-Agent` and copy the 16-letter password
+   without its spaces.
+3. On GitHub: the repository → **Settings → Secrets and variables → Actions → New repository
+   secret**. Add `GMAIL_ADDRESS` (your Gmail address) and `GMAIL_APP_PASSWORD` (the 16 letters).
+
+**Each time:** **Actions → Load clothes → Run workflow**. Type `20` under "Load only this many"
+for a first try and check those on the shop page; then run it again with the box empty. The email
+begins with how many were created, failed and skipped, with the full log and the skipped list attached.
+
+**Before the app is shared:** the demo data's images are for private use only. Run the same
+workflow with **remove the demo products**, or on your computer:
+
+```bash
+uv run python -m pipelines.remove_demo
+```
+
+It removes every product whose handle starts with `demo-` from the store and the search, and
+nothing else. The live app reads the same store and search, so until then anyone with its address
+sees them.
