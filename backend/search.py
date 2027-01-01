@@ -8,7 +8,6 @@ from pydantic import BaseModel, Field
 from qdrant_client import models
 
 from backend.catalog import all_options, point_id, split_option
-from backend.config import settings
 from backend.shopify import live_prices
 from backend.vectors import COLLECTION, FILTER_FIELDS, OPTION_FILTERS, embed, match, qdrant
 
@@ -101,35 +100,42 @@ async def _find(vector: list[float], using: str, filters: dict[str, str], limit:
         query_filter=models.Filter(must=[match(f, v) for f, v in filters.items()]),
         limit=limit * 2,  # spare results, because sold-out ones are dropped below
     )
-    try:
-        live = await live_prices([v["id"] for p in result.points for v in p.payload["variants"]])
-    except Exception:
-        logfire.exception("Live price lookup failed; using the last synced prices")
-        live = None
-
+    payloads = [point.payload for point in result.points]
+    all_variants, stale = await live_variants(payloads)
     options = {f: v for f, v in filters.items() if f in OPTION_FILTERS}
     products = []
-    for point in result.points:
-        variants = point.payload["variants"]
-        if live is not None:  # variants deleted in Shopify are not in live
-            variants = [v | live[v["id"]] for v in variants if v["id"] in live]
-        in_stock = [v for v in variants if v["available_for_sale"]]
-        wanted = [v for v in in_stock if has_options(v, options)]
-        if wanted:
-            cheapest = min(wanted, key=lambda v: float(v["price"]))
-            products.append(
-                {k: v for k, v in point.payload.items() if k != "variants"}
-                | {
-                    "price": cheapest["price"],
-                    "compare_at_price": cheapest["compare_at_price"],
-                    "inventory_quantity": sum(v["inventory_quantity"] or 0 for v in wanted),
-                    "options": all_options(in_stock),  # what can be bought now
-                    "storefront_url": f"https://{settings.shopify_store_url}/products/{point.payload['handle']}",
-                    "score": round(point.score, 4),
-                    "price_is_stale": live is None,
-                }
-            )
+    for point, variants in zip(result.points, all_variants, strict=True):
+        if product := card(point.payload, variants, stale, options):
+            products.append(product | {"score": round(point.score, 4)})
     return products[:limit]
+
+
+async def live_variants(payloads: list[dict]) -> tuple[list[list[dict]], bool]:
+    """Each product's variants with today's price and stock. True when Shopify is down and
+    they are from the last sync."""
+    try:
+        live = await live_prices([v["id"] for p in payloads for v in p["variants"]])
+    except Exception:
+        logfire.exception("Live price lookup failed; using the last synced prices")
+        return [p["variants"] for p in payloads], True
+    # Variants deleted in Shopify are not in live.
+    return [[v | live[v["id"]] for v in p["variants"] if v["id"] in live] for p in payloads], False
+
+
+def card(payload: dict, variants: list[dict], stale: bool, options: dict[str, str]) -> dict | None:
+    """What a product card shows, or None when nothing with these options is in stock."""
+    in_stock = [v for v in variants if v["available_for_sale"]]
+    wanted = [v for v in in_stock if has_options(v, options)]
+    if not wanted:
+        return None
+    cheapest = min(wanted, key=lambda v: float(v["price"]))
+    return {k: v for k, v in payload.items() if k != "variants"} | {
+        "price": cheapest["price"],
+        "compare_at_price": cheapest["compare_at_price"],
+        "inventory_quantity": sum(v["inventory_quantity"] or 0 for v in wanted),
+        "options": all_options(in_stock),  # what can be bought now
+        "price_is_stale": stale,
+    }
 
 
 def has_options(variant: dict, wanted: dict[str, str]) -> bool:

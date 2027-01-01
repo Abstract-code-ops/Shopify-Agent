@@ -1,6 +1,4 @@
-"""The web app: chat API, webhooks, health check and the built chat page."""
-
-from pathlib import Path
+"""The web app: chat API, store, webhooks, health check and the built pages."""
 
 import logfire
 from fastapi import FastAPI
@@ -8,11 +6,9 @@ from fastapi.staticfiles import StaticFiles
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
-from backend import chat, webhooks
+from backend import chat, shop, webhooks
 from backend.config import settings
 from backend.vectors import COLLECTION, qdrant
-
-UI = Path("frontend/out")
 
 app = FastAPI(title="Shopify Agent")
 
@@ -30,6 +26,7 @@ logfire.instrument_httpx()
 app.state.limiter = chat.limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.include_router(chat.router)
+app.include_router(shop.router)
 app.include_router(webhooks.router)
 
 
@@ -39,5 +36,5 @@ async def health() -> dict:
     return {"status": "ok", "products": (await qdrant.count(COLLECTION)).count}
 
 
-if UI.exists():  # built by the Dockerfile; in development Next.js serves it
-    app.mount("/", StaticFiles(directory=UI, html=True))
+if shop.UI.exists():
+    app.mount("/", StaticFiles(directory=shop.UI, html=True))

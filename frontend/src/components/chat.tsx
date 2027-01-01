@@ -1,5 +1,6 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react';
+import Header, { Credit, useLang } from './Header';
 import ProductCard, { productId, type Product } from './ProductCard';
 import Inspector, { type Turn } from './Inspector';
 import FormattedText, { inline, plain, productLink } from './FormattedText';
@@ -29,7 +30,6 @@ const EXAMPLES = ['boots', 'loafers', 'necklace'] as const;
 
 const COPY = {
   en: {
-    title: 'Product assistant',
     intro: 'Find shoes and jewelry from a photo',
     placeholder: 'What are you looking for?',
     send: 'Send',
@@ -54,11 +54,8 @@ const COPY = {
     stopped: 'Stopped.',
     unreachable: 'The assistant could not be reached. Please try again in a moment.',
     tooMany: 'Too many messages. Wait a minute, then send again.',
-    theme: 'Switch between light and dark',
-    lang: 'عربي',
   },
   ar: {
-    title: 'مساعد المنتجات',
     intro: 'اعثر على الأحذية والمجوهرات من صورة',
     placeholder: 'عمّ تبحث؟',
     send: 'إرسال',
@@ -83,24 +80,12 @@ const COPY = {
     stopped: 'تم الإيقاف.',
     unreachable: 'تعذّر الوصول إلى المساعد. حاول مرة أخرى بعد قليل.',
     tooMany: 'رسائل كثيرة. انتظر دقيقة ثم أعد الإرسال.',
-    theme: 'التبديل بين الفاتح والداكن',
-    lang: 'English',
   },
 } as const;
 
 function newSessionId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-}
-
-/** Light or dark. _document.tsx applies the saved choice before the page is drawn. */
-function switchTheme() {
-  const { dataset } = document.documentElement;
-  const now = dataset.theme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-  dataset.theme = now === 'dark' ? 'light' : 'dark';
-  try {
-    localStorage.setItem('theme', dataset.theme);
-  } catch {} // storage is off: the choice lasts until the page is closed
 }
 
 function Camera({ size }: { size: number }) {
@@ -113,7 +98,7 @@ function Camera({ size }: { size: number }) {
 }
 
 export default function Chat() {
-  const [lang, setLang] = useState<'en' | 'ar'>('en');
+  const [lang, switchLang] = useLang();
   const t = COPY[lang];
   const [items, setItems] = useState<ChatItem[]>([]);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -134,6 +119,12 @@ export default function Chat() {
   useEffect(() => {
     sessionIdRef.current = newSessionId();
     setShowInspector(window.matchMedia('(min-width: 1024px)').matches);
+    // From a product page: the shopper finishes the question.
+    const product = new URLSearchParams(window.location.search).get('about');
+    if (product) {
+      setInput(`${product}: `);
+      inputRef.current?.focus();
+    }
     return () => abortRef.current?.abort();
   }, []);
 
@@ -336,34 +327,14 @@ export default function Chat() {
         addPhoto(e.dataTransfer.files);
       }}
     >
-      <header className="sa-topbar">
-        <h1 className="sa-brand">
-          <span className="sa-orb" aria-hidden="true" />
-          {t.title}
-        </h1>
-        <div className="sa-actions">
-          <button type="button" className="sa-btn-quiet" aria-label={t.theme} title={t.theme} onClick={switchTheme}>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-              <circle cx="12" cy="12" r="8.5" />
-              <path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" />
-            </svg>
-          </button>
-          <button type="button" className="sa-btn-quiet" onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}>
-            {t.lang}
-          </button>
-          <button type="button" className="sa-btn-quiet" onClick={resetChat} disabled={items.length === 0}>
-            {t.newChat}
-          </button>
-          <button
-            type="button"
-            className="sa-btn-quiet"
-            aria-pressed={showInspector}
-            onClick={() => setShowInspector((v) => !v)}
-          >
-            {t.inspector}
-          </button>
-        </div>
-      </header>
+      <Header page="assistant" lang={lang} onLang={switchLang}>
+        <button type="button" className="sa-btn-quiet" onClick={resetChat} disabled={items.length === 0}>
+          {t.newChat}
+        </button>
+        <button type="button" className="sa-btn-quiet" aria-pressed={showInspector} onClick={() => setShowInspector((v) => !v)}>
+          {t.inspector}
+        </button>
+      </Header>
 
       <div className={`sa-body ${showInspector ? 'with-inspector' : ''}`}>
         <main className="sa-main">
@@ -428,13 +399,18 @@ export default function Chat() {
                       {m.products && (
                         <div className="sa-shelf" role="list">
                           {m.products.map((p, idx) => (
-                            <ProductCard
-                              key={p.product_gid || idx}
-                              product={p}
-                              turnId={m.turnId}
-                              similar={t.similar}
-                              onSimilar={busy ? undefined : () => send(`${t.similarTo} ${productLink(p.title, productId(p))}`, '')}
-                            />
+                            <ProductCard key={p.product_gid || idx} product={p} lang={lang} turnId={m.turnId}>
+                              {p.image_url && (
+                                <button
+                                  type="button"
+                                  className="sa-similar"
+                                  disabled={busy}
+                                  onClick={() => send(`${t.similarTo} ${productLink(p.title, productId(p))}`, '')}
+                                >
+                                  {t.similar}
+                                </button>
+                              )}
+                            </ProductCard>
                           ))}
                         </div>
                       )}
@@ -509,10 +485,7 @@ export default function Chat() {
               </button>
             )}
           </form>
-          <p className="sa-credit" dir="ltr">
-            Demo store. Product data and images: Amazon Berkeley Objects (CC BY 4.0). Prices and stock are made up.{' '}
-            <a href="https://github.com/Abstract-code-ops/Shopify-Agent#photo-credits">Example photo credits</a>
-          </p>
+          <Credit />
         </main>
 
         {/* The browser closes it on Escape; a click anywhere does too. */}

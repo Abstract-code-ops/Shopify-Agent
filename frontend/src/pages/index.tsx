@@ -5,7 +5,7 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>Product assistant</title>
+        <title>Shopping assistant</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
       <Chat />
