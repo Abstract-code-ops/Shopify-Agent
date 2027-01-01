@@ -1,7 +1,7 @@
 import pytest
 from conftest import make_product, with_sizes
 
-from backend import catalog
+from backend import catalog, shopify
 from backend.search import Filters, search
 
 
@@ -73,3 +73,14 @@ async def test_size_filter_needs_that_size_in_stock(store):
     assert titles((products, note)) == ["Loafer"] and products[0]["inventory_quantity"] == 3
     products, note = await search("loafer", Filters(size="UK 8"), 8)
     assert "left out: size=UK 8" in note
+
+
+async def test_budget_looks_past_the_closest_and_uses_the_live_price(store):
+    dear = [make_product(n, f"Gold chain {n}", "Gold", "900.00") for n in range(10, 40)]
+    await catalog.index_products(store.add(*dear))
+    products, note = await search("gold", Filters(color="Gold", max_price=300), 8)
+    assert titles((products, note)) == ["Gold chain"] and note == ""
+    store.products["gid://shopify/Product/1"]["variants"]["nodes"][0]["price"] = "301.00"
+    shopify._live_cache.clear()
+    products, note = await search("gold", Filters(color="Gold", max_price=300), 8)
+    assert "Gold chain" not in titles((products, note)) and "left out: color=Gold" in note
