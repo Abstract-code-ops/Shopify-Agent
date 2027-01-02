@@ -100,6 +100,10 @@ class FakeShopify:
             if not errors:
                 self.created.append(variables["input"])
             return httpx.Response(200, json={"data": {"productSet": {"userErrors": errors}}})
+        if "productUpdate(" in body["query"]:
+            product = variables["product"]
+            self.products[product["id"]] |= product
+            return httpx.Response(200, json={"data": {"productUpdate": {"userErrors": []}}})
         if "productDelete(" in body["query"]:
             gid = variables["id"]
             self.created = [p for p in self.created if f"gid://{p['handle']}" != gid]

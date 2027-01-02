@@ -106,6 +106,14 @@ start with `livo` or `demo`. If you edit one of them in Shopify later, its price
 right at once, and a new title, description or photo is searchable after the next
 `pipelines.ingest`.
 
+**Types:** the two catalogs have 259 names for about 40 types, such as Dress, Dresses and Midi
+Dress. New loads get one name for each. For clothes loaded before that, run the same workflow once
+with **merge the types**. To see what would change first:
+
+```bash
+uv run python -m pipelines.merge_types --preview
+```
+
 **Before the app is shared:** the demo data's images are for private use only. Run the same
 workflow with **remove the demo products**, or on your computer:
 

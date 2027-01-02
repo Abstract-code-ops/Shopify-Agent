@@ -1,9 +1,10 @@
 import httpx
+from conftest import make_product
 from qdrant_client import models
 
 from backend.catalog import point_id
 from backend.vectors import COLLECTION, qdrant
-from pipelines import clothes, load_store, remove_demo
+from pipelines import clothes, load_store, merge_types, remove_demo
 
 
 def livo(**changes) -> dict:
@@ -176,3 +177,38 @@ def test_the_result_is_emailed_with_the_skipped_list(monkeypatch, tmp_path):
     assert body.startswith("20 created, 1 failed\n")  # though long before the end of the log
     assert "line 99" in body and "line 39" not in body  # only the end of the log
     assert [a.get_filename() for a in message.iter_attachments()] == ["run.log", "skipped.csv"]
+
+
+def test_each_type_has_one_name():
+    names = {
+        "Dress": [("Dresses", ""), ("Sweater Mini Dress", ""), ("T-Shirt Dress", "")],
+        "Matching set": [("T-Shirt and Shorts Set", ""), ("Sweatsuit", "")],
+        "Coats & jackets": [("Shirt Jacket", ""), ("Outerwear", "Frech Bomber")],
+        "Earrings": [("Jewelry", "US Flag Drop Earrings")],
+        "Sneakers": [("Shoes", "Low Top Sneaker")],
+        "Shoes": [("Shoes", "Donna Low Top")],
+        "Belt": [("Accessories", "Ring Belt")],
+        "Clothing": [("", "Second Skin in Nude")],
+    }
+    for name, examples in names.items():
+        for kind, title in examples:
+            assert clothes.one_type(kind, title) == name
+            assert clothes.one_type(name, title) == name  # running it again changes nothing
+
+
+async def test_merge_types_changes_only_the_clothes(store, capsys):
+    store.add(
+        make_product(1, "Wrap dress", "Red", handle="livo-wrap", productType="Midi Dress"),
+        make_product(2, "Silk dress", "Red", handle="demo-silk", productType="Dress"),
+        make_product(3, "Oxford", "Black", handle="abo-oxford", productType="Dress shoes"),
+    )
+
+    def types():
+        return [p["productType"] for p in store.products.values()]
+
+    await merge_types.main(preview=True)
+    assert types() == ["Midi Dress", "Dress", "Dress shoes"]
+    await merge_types.main(preview=False)
+    assert types() == ["Dress", "Dress", "Dress shoes"]
+    out = capsys.readouterr().out
+    assert "Dress: Midi Dress 1" in out and "Result: 1 types changed, 0 failed" in out

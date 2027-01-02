@@ -145,3 +145,12 @@ async def test_a_wrong_key_stops_before_the_chats(monkeypatch):
     monkeypatch.setattr(evals.gemini.aio.models, "get", rejected)
     with pytest.raises(SystemExit, match="check GEMINI_API_KEY:\nValueError: API key not valid"):
         await evals.main("", False, 0)
+
+
+async def test_a_chat_can_be_repeated(shop):
+    shop.says = "[Gold chain](#1), AED 545.00: a gold chain."
+    dataset = evals.Dataset(
+        name="t", cases=[evals.case("Words", "test", "gold?")], evaluators=[evals.Checks()]
+    )
+    report = await dataset.evaluate(evals.run_chat, progress=False, repeat=3)
+    assert "3 of 3 chats passed" in evals.summary(report)[0] and len(shop.read) == 3

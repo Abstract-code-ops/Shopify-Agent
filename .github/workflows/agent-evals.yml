@@ -13,6 +13,12 @@ on:
         description: Run all chats, not just the smoke test
         type: boolean
         default: false
+      only:
+        description: Only chats with this in their name (also tick "all" if it isn't in the smoke test)
+        default: ""
+      repeat:
+        description: Run each chat this many times
+        default: "1"
 
 permissions:
   contents: read
@@ -34,6 +40,8 @@ jobs:
       QDRANT_URL: ${{ secrets.QDRANT_URL }}
       QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
       SMOKE: ${{ inputs.all && ' ' || '--smoke' }}
+      ONLY: ${{ inputs.only }}
+      REPEAT: ${{ inputs.repeat || '1' }}
     steps:
       - if: env.GEMINI_API_KEY == ''
         run: echo "::error::The secrets are not set. See docs/setup/03-evals.md." && exit 1
@@ -41,6 +49,6 @@ jobs:
       - run: |
           pipx install uv
           uv sync --locked
-          uv run python -m evals.agent $SMOKE --minimum 0.8
+          uv run python -m evals.agent $SMOKE --only "$ONLY" --repeat "$REPEAT" --minimum 0.8
       - if: always()
         run: cat data/evals/agent.md >> "$GITHUB_STEP_SUMMARY" || true
