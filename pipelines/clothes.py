@@ -49,6 +49,52 @@ SECTIONS = ("Why you'll reach for it", "Fabric & care", "Fit & sizing", "Wear it
 SIZE_TABLE = re.compile(r"(?<=[.!?]) Size (?:(?! Wear it with).)*")
 DETAILS = {"material": "Material", "fit": "Fit", "style": "Style", "season": "Season"}
 PHOTO_CHECKS = 20  # at the same time
+# One name for each type, so that a filter on "Dress" finds every dress. The first that fits wins.
+TYPES = {
+    name: re.compile(words, re.IGNORECASE)
+    for name, words in {
+        "Loungewear": r"lounge|pajama|night|robe|sleep|blanket",
+        "Boots": r"\bboots?\b",
+        "Sandals": r"sandal",
+        "Sneakers": r"sneaker",
+        "Loafers": r"loafer",
+        "Heels": r"\bheels?\b|pumps?\b|wedge",
+        "Flats": r"\bflats\b",
+        "Jewelry set": r"ring and necklace|jewelry set",
+        "Earrings": r"earring",
+        "Bracelet": r"bracelet",
+        "Necklace": r"necklace",
+        "Belt": r"\bbelts?\b",
+        "Ring": r"\brings?\b",
+        "Sunglasses": r"sunglasses",
+        "Hat": r"\b(hats?|caps?|beanies?|visor)\b|earmuff",
+        "Scarf": r"scar(f|ves)",
+        "Socks": r"socks?\b|stocking|leg warmer",
+        "Bag": r"bags?\b|clutch",
+        "Accessories": r"brooch|glove|headband|scrunch",
+        "Matching set": r"\bset\b|track ?suit|sweatsuit|two-piece",
+        "Bodysuit": r"bodysuit",
+        "Romper": r"romper",
+        "Jumpsuit": r"jumpsuit",
+        "Overalls": r"overall",
+        "Dress": r"\bdress(es)?\b",
+        "Skirt": r"skirt|skort",
+        "Shorts": r"shorts",
+        "Jeans": r"\bjeans?\b|^denim$",
+        "Leggings": r"legging|yoga pants",
+        "Pants": r"pants?\b|trouser|jogger",
+        "Vest": r"\bvests?\b",
+        "Coats & jackets": r"jacket|coat|shacket|blazer|bomber|windbreaker|kimono|poncho",
+        "Knitwear": r"sweater|cardigan|knitwear|knits|turtleneck|\bwrap\b",
+        "Hoodie": r"hoodie",
+        "Sweatshirt": r"sweatshirt",
+        "T-shirt": r"t-shirt|\btee\b",
+        "Tank top": r"\btank|\bcami|sleeveless top|halter",
+        "Blouse": r"blouse",
+        "Shirt": r"shirt|button.up",
+        "Top": r"(?<!low )(?<!high )\btops?\b|tunic",
+    }.items()
+}
 
 
 def download() -> None:
@@ -63,6 +109,15 @@ def download() -> None:
 
 def aed(usd: float) -> str:
     return f"{round(usd * AED_PER_USD)}.00"
+
+
+def one_type(kind: str, title: str) -> str:
+    """The type's one name. When the type says too little ("Shoes", "Denim"), the title decides."""
+    for text in (kind, title):
+        for name, words in TYPES.items():
+            if words.search(text):
+                return name
+    return kind or "Clothing"
 
 
 def product(
@@ -86,7 +141,7 @@ def product(
             f"<p>{html.escape(part)}</p>" for part in description.split("\n\n")
         ),
         "vendor": vendor,
-        "productType": kind,
+        "productType": one_type(kind, title),
         "tags": shoppers,
         "status": "ACTIVE",
         "files": [

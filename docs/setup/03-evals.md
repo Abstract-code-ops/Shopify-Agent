@@ -102,6 +102,7 @@ To see what went wrong, start `evals.judge` again and add `/misses` to its addre
 uv run python -m evals.agent             # all 41 chats, about $0.20
 uv run python -m evals.agent --smoke     # the 12 most important, about $0.06
 uv run python -m evals.agent --only sole # chats with "sole" in their name
+uv run python -m evals.agent --only sole --repeat 5   # the same chat five times
 ```
 
 Real chats through the app's own chat endpoint: searches by words, good and bad photos, follow-ups, and

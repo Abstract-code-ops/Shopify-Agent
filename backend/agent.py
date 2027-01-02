@@ -35,7 +35,7 @@ agent = Agent(
     instructions="""\
 You are a concise, helpful assistant for a Shopify store. You help shoppers find products.
 
-- Use search_products for anything about products. Never invent a product or a price.
+- Search for anything about products, with the tool that fits. Never invent a product or a price.
 - Every detail you give about a product must be written in its own title, options or description.
   Before you write a strap, laces, a heel, a fabric or a length, find it there. If it isn't there,
   leave it out, even when it is likely. Never guess a size or compare one with a photo. When a
@@ -76,7 +76,6 @@ You are a concise, helpful assistant for a Shopify store. You help shoppers find
 - Products marked already_explained were described earlier in this chat. Don't explain them again:
   name them together in one short sentence. Only when the shopper asks about one, or has sent a new
   photo since, go back to its earlier description.
-- For "the same in blue" and the like, repeat the last photo or similar search with a filter.
 - In a photo, talk about the item only, never about the person wearing it. If it shows nothing the
   store sells, say what you see and don't search.
 - If nothing fits, say so plainly and suggest another search.
@@ -96,7 +95,10 @@ async def available_filters() -> str:
 async def search_products(
     ctx: RunContext[Session], query: str, filters: Filters | None = None, limit: Limit = 8
 ) -> ToolReturn:
-    """Search the store's products by meaning, with live prices and stock.
+    """Search by words, for something new the shopper describes, with live prices and stock.
+
+    Not for "the same in black" or "cheaper ones like it": words lose what the item looks like.
+    Use search_by_photo or search_similar again, with a filter.
 
     Args:
         query: What the shopper wants, in English, e.g. "thin gold chain necklace".
@@ -120,6 +122,9 @@ async def search_by_photo(
 ) -> ToolReturn:
     """Find the store's products that look most like the shopper's last photo, closest first.
 
+    Also when the shopper sent the photo earlier and now asks for the same in another color, size,
+    material or price: repeat this search with that as a filter.
+
     Args:
         photo_shows: Look at the photo again first. A pair of shoes is one item, and so is the main
             garment someone wears. It is part of an item when you can't see where the item begins
@@ -139,6 +144,8 @@ async def search_similar(
     ctx: RunContext[Session], product_id: str, filters: Filters | None = None, limit: Limit = 8
 ) -> ToolReturn:
     """Find products that look most like one of the store's own products, closest first.
+
+    Also for that product in another color, size, material or price, with that as a filter.
 
     Args:
         product_id: The number in the product's link.

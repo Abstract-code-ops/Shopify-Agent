@@ -3,6 +3,7 @@
     uv run python -m evals.agent               # all chats
     uv run python -m evals.agent --smoke       # the few that run on every pull request
     uv run python -m evals.agent --only sole   # chats with this in their name
+    uv run python -m evals.agent --only sole --repeat 5   # is it chance, or a problem?
 
 Every chat goes through the app's own chat endpoint, with the real Gemini, Qdrant and Shopify. Plain
 code checks what can be checked exactly: the search, products, links and prices. A stronger Gemini
@@ -15,6 +16,7 @@ import base64
 import json
 import re
 import sys
+import uuid
 from collections import defaultdict
 from dataclasses import dataclass, field
 from io import BytesIO
@@ -206,7 +208,7 @@ def sent_photo(say: Say) -> bytes:
 
 
 async def run_chat(turns: list[Say]) -> list[Reply]:
-    session, replies = f"eval-{id(turns)}", []
+    session, replies = f"eval-{uuid.uuid4()}", []
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app), base_url="http://eval", timeout=120
     ) as client:
@@ -390,7 +392,7 @@ async def check_services() -> None:
             sys.exit(f"This doesn't work, check {name}:\n{type(error).__name__}: {error}")
 
 
-async def main(only: str, smoke: bool, minimum: float) -> None:
+async def main(only: str, smoke: bool, minimum: float, repeat: int = 1) -> None:
     await check_services()
     cases = [c for c in CASES if only in c.name and (c.metadata["smoke"] or not smoke)]
     await download_real({say.photo for c in CASES for say in c.inputs if say.photo})
@@ -403,7 +405,7 @@ async def main(only: str, smoke: bool, minimum: float) -> None:
         console=logfire.ConsoleOptions(min_log_level="error"),
     )
     dataset = Dataset(name="agent", cases=cases, evaluators=[Checks()])
-    report = await dataset.evaluate(run_chat, max_concurrency=4)
+    report = await dataset.evaluate(run_chat, max_concurrency=4, repeat=repeat)
     text, share = summary(report)
     (DATA / "agent.md").write_text(text)
     print(f"\n{text}")
@@ -416,5 +418,6 @@ if __name__ == "__main__":
     parser.add_argument("--only", default="")
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--minimum", type=float, default=0, help="fail below this share, e.g. 0.8")
+    parser.add_argument("--repeat", type=int, default=1, help="run each chat this many times")
     args = parser.parse_args()
-    asyncio.run(main(args.only, args.smoke, args.minimum))
+    asyncio.run(main(args.only, args.smoke, args.minimum, args.repeat))
